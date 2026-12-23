@@ -232,8 +232,8 @@ function makeBeachPath(parent, points) {
     const dx = next[0] - prev[0];
     const dz = next[1] - prev[1];
     const length = Math.hypot(dx, dz) || 1;
-    const offsetX = -dz / length * 0.48;
-    const offsetZ = dx / length * 0.48;
+    const offsetX = -dz / length * 0.36;
+    const offsetZ = dx / length * 0.36;
     left.push([points[i][0] + offsetX, points[i][1] + offsetZ]);
     right.push([points[i][0] - offsetX, points[i][1] - offsetZ]);
   }
@@ -244,7 +244,7 @@ function makeBeachPath(parent, points) {
   path.closePath();
   const mesh = new THREE.Mesh(
     new THREE.ShapeGeometry(path),
-    new THREE.MeshStandardMaterial({ color: '#e9d6ae', roughness: 1, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: '#d9c38f', roughness: 1, side: THREE.DoubleSide }),
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = 0.065;

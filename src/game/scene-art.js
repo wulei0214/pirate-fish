@@ -47,7 +47,7 @@ export function createIslandOutline(radius, seed = 1, segments = 48, style = 'na
 }
 
 export const PORT_LAYOUT = Object.freeze({
-  dock: Object.freeze({ x: 16.4, z: 0.1, angle: Math.PI / 2 }),
+  dock: Object.freeze({ x: 13.4, z: 0.1, angle: Math.PI / 2 }),
   houses: Object.freeze([
     Object.freeze({ x: -3.1, z: 0.7, scale: 1.65, roof: '#397d72', wall: '#e8d1a5', angle: -0.2 }),
     Object.freeze({ x: 5.1, z: -3.8, scale: 0.92, roof: '#d47c55', wall: '#d9bd91', angle: 0.35 }),
@@ -63,7 +63,7 @@ export const PORT_LAYOUT = Object.freeze({
   ]),
   rockPatches: Object.freeze([[-11.3, 1.4, 0.6], [-8.4, 8.5, 0.56], [10.8, 3.0, 0.68]]),
   coralPatches: Object.freeze([[-14.4, -3.2, 0.82], [-10.0, 11.8, 0.9], [11.7, -9.7, 0.86]]),
-  beachPath: Object.freeze([[-10, 8], [-5.1, 12.7], [3.2, 13.1], [12.2, 5.1]]),
+  beachPath: Object.freeze([[-8.9, 7.2], [-7.2, 9.2], [-4.4, 10.8], [-1.2, 11.5], [2, 11.2], [5.2, 9.7], [7.8, 7.6], [9.8, 4.8]]),
   seaGrassPatches: Object.freeze([[-14, 8], [-16, -2], [-9, -12], [5, -15], [14, 8]]),
 });
 
