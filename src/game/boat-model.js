@@ -66,7 +66,7 @@ export async function loadBoatVisual(world) {
   group.userData.wakeFoam = [foamA, foamB];
   const wakeGeometry = new THREE.BufferGeometry();
   wakeGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WAKE_VERTEX_CAPACITY * 3), 3));
-  wakeGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(WAKE_VERTEX_CAPACITY * 3), 3));
+  wakeGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(WAKE_VERTEX_CAPACITY * 4), 4));
   const indices = [];
   for (let i = 0; i < WAKE_MAX_POINTS - 1; i += 1) {
     const left = i * 2;
@@ -75,9 +75,20 @@ export async function loadBoatVisual(world) {
   wakeGeometry.setIndex(indices);
   wakeGeometry.setDrawRange(0, 0);
   const wakeTrail = new THREE.Mesh(wakeGeometry, new THREE.MeshBasicMaterial({
-    color: '#b7fbf4', vertexColors: true, transparent: true, opacity: .42,
+    color: '#ffffff', vertexColors: true, transparent: true, opacity: .78,
     depthWrite: false, side: THREE.DoubleSide,
   }));
+  // 两条向外扩散的尾浪臂，复用同一批采样点。
+  wakeTrail.userData.arms = [-1, 1].map(sign => {
+    const geometry = wakeGeometry.clone();
+    const arm = new THREE.Mesh(geometry, wakeTrail.material);
+    arm.userData.sign = sign;
+    arm.renderOrder = 2;
+    arm.frustumCulled = false;
+    wakeTrail.add(arm);
+    return arm;
+  });
+  wakeTrail.frustumCulled = false;
   wakeTrail.name = 'boat-world-wake';
   wakeTrail.renderOrder = 2;
   world.add(wakeTrail);
@@ -95,36 +106,39 @@ export function updateBoatWake(boatGroup, speed) {
   }
 }
 
-export function updateBoatWakeTrail(mesh, points, now) {
+// side: 0 = 中央泡沫带；-1 / 1 = 左右尾浪臂。
+function writeRibbon(mesh, points, now, side) {
   const positions = mesh.geometry.attributes.position.array;
-  const colors = mesh.geometry.attributes.color.array;
+  const { array: colors, itemSize: stride } = mesh.geometry.attributes.color;
   for (let i = 0; i < points.length; i += 1) {
     const previous = points[Math.max(0, i - 1)];
     const next = points[Math.min(points.length - 1, i + 1)];
     const dx = next.x - previous.x;
     const dz = next.z - previous.z;
     const length = Math.hypot(dx, dz) || 1;
-    const age = Math.max(0, 1 - (now - points[i].time) / WAKE_LIFETIME);
-    const width = .055 + age * .09;
-    const offsetX = dz / length * width;
-    const offsetZ = -dx / length * width;
-    const vertex = i * 2;
-    positions[vertex * 3] = points[i].x + offsetX;
-    positions[vertex * 3 + 1] = .035;
-    positions[vertex * 3 + 2] = points[i].z + offsetZ;
-    positions[(vertex + 1) * 3] = points[i].x - offsetX;
-    positions[(vertex + 1) * 3 + 1] = .035;
-    positions[(vertex + 1) * 3 + 2] = points[i].z - offsetZ;
-    const intensity = age * age;
-    for (let side = 0; side < 2; side += 1) {
-      const colorIndex = (vertex + side) * 3;
-      colors[colorIndex] = .68 * intensity;
-      colors[colorIndex + 1] = .98 * intensity;
-      colors[colorIndex + 2] = .96 * intensity;
+    const nx = dz / length;
+    const nz = -dx / length;
+    const fresh = Math.max(0, 1 - (now - points[i].time) / WAKE_LIFETIME);
+    const old = 1 - fresh;
+    // 中央带越旧越宽越淡；尾浪臂随时间向两侧张开。
+    const ripple = .82 + .18 * Math.sin(i * 2.3);
+    const width = side ? .05 + fresh * .1 : (.26 + old * .75) * ripple;
+    const shift = side * (.45 + old * 2.3);
+    const cx = points[i].x + nx * shift;
+    const cz = points[i].z + nz * shift;
+    positions.set([cx + nx * width, .035, cz + nz * width, cx - nx * width, .035, cz - nz * width], i * 6);
+    // 淡出只改 alpha。改 RGB 会在普通混合下把旧尾迹变成黑线。
+    const alpha = side ? fresh * .9 : Math.pow(fresh, 1.6) * ripple;
+    for (let v = 0; v < 2; v += 1) {
+      colors.set(stride === 4 ? [.86, .98, .96, alpha] : [.86, .98, .96], (i * 2 + v) * stride);
     }
   }
   mesh.geometry.attributes.position.needsUpdate = true;
   mesh.geometry.attributes.color.needsUpdate = true;
   mesh.geometry.setDrawRange(0, Math.max(0, points.length - 1) * 6);
-  mesh.geometry.computeBoundingSphere();
+}
+
+export function updateBoatWakeTrail(mesh, points, now) {
+  writeRibbon(mesh, points, now, 0);
+  for (const arm of mesh.userData.arms ?? []) writeRibbon(arm, points, now, arm.userData.sign);
 }
