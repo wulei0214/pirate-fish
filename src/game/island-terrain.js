@@ -1,11 +1,65 @@
 import * as THREE from 'three';
-import { createIslandOutline } from './scene-art.js';
+import { createIslandOutline, getIslandOutlineRadius } from './scene-art.js';
 
 export const ISLAND_TERRAIN = Object.freeze({
   shoreInner: 0.78, shoreBeach: 0.96, shoreWet: 0.90, shoreOuter: 1.08,
   shoreWaterDepth: 0.58, wetSandColor: '#c6b688', shallowSandColor: '#7fc4b4',
   airStart: 20, airEnd: 85, airMix: 0.24, airColor: '#91a9b5', cloudShade: 0.10,
 });
+
+// 岸坡 5 环共用同一组比例与高度：网格生成与 groundHeightAt 插值都从这里取值。
+const SHORE_RING_SCALES = Object.freeze([
+  ISLAND_TERRAIN.shoreInner / ISLAND_TERRAIN.shoreBeach,
+  ISLAND_TERRAIN.shoreWet / ISLAND_TERRAIN.shoreBeach,
+  1,
+  ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach,
+  1.46 / ISLAND_TERRAIN.shoreBeach,
+]);
+const SHORE_RING_HEIGHTS = Object.freeze([0.14, 0.045, 0.005, -ISLAND_TERRAIN.shoreWaterDepth, -3.5]);
+export const DEEP_SEA_GROUND_Y = SHORE_RING_HEIGHTS[SHORE_RING_HEIGHTS.length - 1];
+
+// 按世界坐标返回岸坡／海床高度（不含 RELIEF 微地形与草甸 0.17 台面）。
+// islands 缺省或空时返回深海裙边高度；默认 seed = 数组下标 + 3，与 createSceneWorld 一致。
+export function groundHeightAt(x, z, islands = []) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('groundHeightAt requires finite x and z');
+  if (!Array.isArray(islands) || islands.length === 0) return DEEP_SEA_GROUND_Y;
+  let nearest = null;
+  for (let index = 0; index < islands.length; index += 1) {
+    const island = islands[index];
+    if (!island || !Number.isFinite(island.x) || !Number.isFinite(island.z)
+      || !Number.isFinite(island.radius) || island.radius <= 0) continue;
+    const style = island.type === 'port' ? 'port' : island.type;
+    if (!style) continue;
+    const seed = Number.isInteger(island.seed) ? island.seed : index + 3;
+    const dx = x - island.x;
+    const dz = z - island.z;
+    const distance = Math.hypot(dx, dz);
+    const rawAngle = Math.atan2(dz, dx);
+    const angle = rawAngle < 0 ? rawAngle + Math.PI * 2 : rawAngle;
+    const beachRadius = getIslandOutlineRadius(island.radius * ISLAND_TERRAIN.shoreBeach, seed, angle, style);
+    // 用「到最近岸线的有符号距离」选主岛，避免两岛重叠区在轮廓边界跳变。
+    const shoreGap = distance - beachRadius;
+    if (nearest && shoreGap >= nearest.shoreGap) continue;
+    const radii = [
+      getIslandOutlineRadius(island.radius * ISLAND_TERRAIN.shoreInner, seed + 1, angle, style),
+      beachRadius * SHORE_RING_SCALES[1],
+      beachRadius * SHORE_RING_SCALES[2],
+      beachRadius * SHORE_RING_SCALES[3],
+      beachRadius * SHORE_RING_SCALES[4],
+    ];
+    nearest = { shoreGap, distance, radii };
+  }
+  if (!nearest) return DEEP_SEA_GROUND_Y;
+  const { distance, radii } = nearest;
+  if (distance <= radii[0]) return SHORE_RING_HEIGHTS[0];
+  for (let ring = 1; ring < radii.length; ring += 1) {
+    if (distance > radii[ring]) continue;
+    const span = radii[ring] - radii[ring - 1];
+    const t = span > 0 ? (distance - radii[ring - 1]) / span : 1;
+    return SHORE_RING_HEIGHTS[ring - 1] + (SHORE_RING_HEIGHTS[ring] - SHORE_RING_HEIGHTS[ring - 1]) * t;
+  }
+  return DEEP_SEA_GROUND_Y;
+}
 
 const RELIEF = Object.freeze({
   port: { radius: 0.19, height: 1.2, shift: [-0.5, -4.2], aspect: [1, 0.7], phase: 0.4, lobe: 3, color: '#8f9b70' },
@@ -23,13 +77,13 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
   const outline = createIslandOutline(radius * ISLAND_TERRAIN.shoreBeach, seed, 48, style);
   const landEdge = createIslandOutline(radius * ISLAND_TERRAIN.shoreInner, seed + 1, 48, style);
   const rings = [
-    { scale: ISLAND_TERRAIN.shoreInner / ISLAND_TERRAIN.shoreBeach, y: 0.14, color: '#d8d5a8' },
-    { scale: ISLAND_TERRAIN.shoreWet / ISLAND_TERRAIN.shoreBeach, y: 0.045, color: '#e4d7ae' },
-    { scale: 1, y: 0.005, color: ISLAND_TERRAIN.wetSandColor },
-    { scale: ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach, y: -ISLAND_TERRAIN.shoreWaterDepth, color: ISLAND_TERRAIN.shallowSandColor },
+    { scale: SHORE_RING_SCALES[0], y: SHORE_RING_HEIGHTS[0], color: '#d8d5a8' },
+    { scale: SHORE_RING_SCALES[1], y: SHORE_RING_HEIGHTS[1], color: '#e4d7ae' },
+    { scale: SHORE_RING_SCALES[2], y: SHORE_RING_HEIGHTS[2], color: ISLAND_TERRAIN.wetSandColor },
+    { scale: SHORE_RING_SCALES[3], y: SHORE_RING_HEIGHTS[3], color: ISLAND_TERRAIN.shallowSandColor },
   ];
   if (type === 'sand') rings[3].color = '#8cc6b0';
-  rings.push({ scale: 1.46 / ISLAND_TERRAIN.shoreBeach, y: -3.5, color: '#69ad9e' });
+  rings.push({ scale: SHORE_RING_SCALES[4], y: SHORE_RING_HEIGHTS[4], color: '#69ad9e' });
   const positions = [], colors = [], indices = [];
   const colorA = new THREE.Color();
   for (const [ringIndex, ring] of rings.entries()) {

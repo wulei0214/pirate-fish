@@ -26,6 +26,8 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// 手动累计 renderer.info：一帧含水下目标 pass 与主 pass，autoReset 会在每个 pass 开头清空读数。
+renderer.info.autoReset = false;
 
 const { world, islands, obstacles, palmGroups, seaGrass, routeMarkers } = createSceneWorld(scene, quality);
 const ocean = createWater({ islands, quality });
@@ -42,10 +44,25 @@ let boatObject = null;
 const boatWakeTrail = createWakeTrail();
 let fishSystem = null;
 let renderedFrames = 0;
+let framePasses = {
+  underwater: { calls: 0, triangles: 0 },
+  main: { calls: 0, triangles: 0 },
+  total: { calls: 0, triangles: 0 },
+};
 
 function renderFrame() {
+  renderer.info.reset();
   renderUnderwater(ocean, renderer, scene, camera);
+  const underwaterCalls = renderer.info.render.calls;
+  const underwaterTriangles = renderer.info.render.triangles;
   renderer.render(scene, camera);
+  const totalCalls = renderer.info.render.calls;
+  const totalTriangles = renderer.info.render.triangles;
+  framePasses = {
+    underwater: { calls: underwaterCalls, triangles: underwaterTriangles },
+    main: { calls: totalCalls - underwaterCalls, triangles: totalTriangles - underwaterTriangles },
+    total: { calls: totalCalls, triangles: totalTriangles },
+  };
 }
 
 function makePointerMarker() {
@@ -188,7 +205,17 @@ window.__pirateGame = {
     return {
       meshes,
       groups,
-        render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, renderedFrames, targetFps: 30 },
+      render: {
+        calls: framePasses.main.calls,
+        triangles: framePasses.main.triangles,
+        renderedFrames,
+        targetFps: 30,
+        passes: {
+          underwater: { ...framePasses.underwater },
+          main: { ...framePasses.main },
+          total: { ...framePasses.total },
+        },
+      },
       boat: {
         source: boatObject?.userData.modelSource ?? null,
         parts: boatObject?.children.length ?? 0,
