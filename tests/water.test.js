@@ -28,10 +28,18 @@ test('water shader gates shore foam by shallow depth instead of whitening deep s
   material.dispose();
 });
 
-test('water shader suppresses refracted seabed in deep water and keeps shallow clarity', () => {
+test('water shader reads depth-based underwater clarity instead of Water2 reflection textures', () => {
   const shader = water.createWaterShader({ islands: scene.ISLANDS, quality: { name: 'high' } });
-  assert.match(shader.fragmentShader, /float transmission = mix\(0\.02, 0\.39, shallow\);/);
-  assert.doesNotMatch(shader.fragmentShader, /max\(shallow, nearBoat\)/);
+  assert.equal(typeof water.renderUnderwater, 'function');
+  assert.match(shader.fragmentShader, /uniform sampler2D tUnderwater;/);
+  assert.match(shader.fragmentShader, /uniform sampler2D tUnderwaterDepth;/);
+  assert.match(shader.fragmentShader, /float clarity = min\(exp\(-thickness \* 0\.52\), 0\.78\);/);
+  assert.doesNotMatch(shader.fragmentShader, /tReflectionMap|tRefractionMap/);
+  const material = new THREE.ShaderMaterial(shader);
+  assert.ok(material.uniforms.tUnderwater);
+  assert.ok(material.uniforms.tUnderwaterDepth);
+  assert.equal(material.uniforms.cameraRange.value, 500);
+  material.dispose();
 });
 
 function waterMaterial(name = 'high') {

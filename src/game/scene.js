@@ -497,7 +497,7 @@ function makeSeabed(world, seaGrass) {
   mesh.receiveShadow = true;
   world.add(mesh);
 
-  const sandColors = ['#c8d6a4', '#86c6aa', '#75bd9d', '#d8d1a2'];
+  const sandColors = ['#74b2a0', '#66a99c', '#6daf9b', '#76b09e'];
   const patchParts = [];
   for (let i = 0; i < 74; i += 1) {
     const x = Math.sin(i * 12.989) * 78;

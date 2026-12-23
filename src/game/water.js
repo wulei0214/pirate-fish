@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { Water as Water2 } from 'three/addons/objects/Water2.js';
 import { getIslandShoreRadiusRatio, PORT_SHORE } from './scene-art.js';
 
 export const WATER_PALETTE = Object.freeze({
@@ -18,12 +17,9 @@ const VERTEX = /* glsl */`
   #include <common>
   #include <fog_pars_vertex>
   #include <logdepthbuf_pars_vertex>
-  uniform mat4 textureMatrix;
-  varying vec4 vCoord;
   varying vec3 vToEye;
   varying vec3 vWorld;
   void main() {
-    vCoord = textureMatrix * vec4(position, 1.0);
     vec4 worldPosition = modelMatrix * vec4(position, 1.0);
     vWorld = worldPosition.xyz;
     vToEye = cameraPosition - worldPosition.xyz;
@@ -38,8 +34,11 @@ const FRAGMENT = /* glsl */`
   #include <common>
   #include <fog_pars_fragment>
   #include <logdepthbuf_pars_fragment>
-  uniform sampler2D tReflectionMap;
-  uniform sampler2D tRefractionMap;
+  uniform sampler2D tUnderwater;
+  uniform sampler2D tUnderwaterDepth;
+  uniform vec2 resolution;
+  uniform float cameraRange;
+  uniform vec3 skyColor;
   uniform sampler2D tNormalMap0;
   uniform sampler2D tNormalMap1;
   uniform vec4 config;
@@ -60,7 +59,6 @@ const FRAGMENT = /* glsl */`
   uniform vec3 deepColor;
   uniform vec3 abyssColor;
   uniform vec3 foamColor;
-  varying vec4 vCoord;
   varying vec3 vToEye;
   varying vec3 vWorld;
 
@@ -127,10 +125,11 @@ const FRAGMENT = /* glsl */`
     // 正交相机所有像素共享视线；透视相机才使用逐像素 eye 向量。
     vec3 toEye = normalize(mix(vToEye, waterViewDirection, orthographicView));
     float fresnel = reflectivity + (1.0 - reflectivity) * pow(1.0 - max(dot(toEye, normal), 0.0), 5.0);
-    vec3 coord = vCoord.xyz / vCoord.w;
-    vec2 uv = clamp(coord.xy + normal.xz * 0.012, vec2(0.002), vec2(0.998));
-    vec3 reflected = texture2D(tReflectionMap, vec2(1.0 - uv.x, uv.y)).rgb;
-    vec3 refracted = texture2D(tRefractionMap, uv).rgb;
+    // 正交相机的深度是线性的：水底深度减水面深度 = 视线穿过的水层厚度。
+    vec2 uv = clamp(gl_FragCoord.xy / resolution + normal.xz * 0.012, vec2(0.002), vec2(0.998));
+    float thickness = max(texture2D(tUnderwaterDepth, uv).r - gl_FragCoord.z, 0.0) * cameraRange;
+    float clarity = min(exp(-thickness * 0.52), 0.78);
+    vec3 underwater = texture2D(tUnderwater, uv).rgb;
 
     float shore = 1000.0;
     for (int i = 0; i < 4; i++) {
@@ -147,10 +146,9 @@ const FRAGMENT = /* glsl */`
     base = mix(base, lagoonColor, (1.0 - smoothstep(0.0, 4.5, noisyDepth)) * 0.7);
     base = mix(base, abyssColor, smoothstep(30.0, 95.0, boatDistance) * (1.0 - shallow) * 0.45);
     base = mix(base, shallowColor, nearBoat * (1.0 - shallow) * 0.3);
-    // 深水接近不透明，只在浅水带透出海床，避免均匀浅色底斑铺满外海。
-    float transmission = mix(0.02, 0.39, shallow);
-    vec3 waterColor = mix(base, refracted * mix(vec3(1.0), base, 0.28), transmission);
-    waterColor = mix(waterColor, mix(base, reflected, 0.65), min(fresnel, 0.28));
+    // 越浅越透：鱼、珊瑚、水下沙坡可见；深处由水色和深度衰减吞没。
+    vec3 waterColor = mix(base, underwater * mix(vec3(1.0), base * 1.6, 0.35), clarity);
+    waterColor = mix(waterColor, skyColor, min(fresnel, 0.28));
 
     vec3 halfway = normalize(sunDirection + toEye);
     float sunDot = max(dot(normal, halfway), 0.0);
@@ -184,10 +182,12 @@ export function createWaterShader({ islands, quality }) {
     name: 'PirateWater2Shader',
     defines: { WATER_LOW_COST: quality.name === 'mobile' ? 1 : 0 },
     uniforms: {
-      color: { value: null }, reflectivity: { value: 0.035 },
-      tReflectionMap: { value: null }, tRefractionMap: { value: null },
+      reflectivity: { value: 0.035 },
+      tUnderwater: { value: null }, tUnderwaterDepth: { value: null },
+      resolution: { value: new THREE.Vector2(1, 1) }, cameraRange: { value: 500 },
+      skyColor: { value: new THREE.Color('#bfe6ee') },
       tNormalMap0: { value: null }, tNormalMap1: { value: null },
-      textureMatrix: { value: null }, config: { value: new THREE.Vector4() },
+      config: { value: new THREE.Vector4() },
       time: { value: 0 }, boatData: { value: new THREE.Vector4(-30, 35, Math.PI, 0) },
       sunDirection: { value: new THREE.Vector3(-50, 70, 30).normalize() },
       waterViewDirection: { value: new THREE.Vector3(0, 1, 0) }, orthographicView: { value: 1 },
@@ -245,24 +245,73 @@ export function updateWater(water, time, boat) {
 
 export function createWater({ islands, quality }) {
   const loader = new THREE.TextureLoader();
+  const loadNormal = url => {
+    const texture = loader.load(url);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    return texture;
+  };
   const geometry = new THREE.PlaneGeometry(260, 260, quality.oceanSegments, quality.oceanSegments);
   geometry.rotateX(-Math.PI / 2);
   const shader = createWaterShader({ islands, quality });
-  const water = new Water2(geometry, {
-    textureWidth: quality.waterTextureSize, textureHeight: quality.waterTextureSize,
-    clipBias: 0.003,
-    normalMap0: loader.load('/textures/water_normal_0.png'),
-    normalMap1: loader.load('/textures/water_normal_1.png'),
-    reflectivity: 0.035, scale: quality.waterNormalScale, shader,
-  });
-  // Water2 不转发自定义 defines，创建后显式应用。
-  Object.assign(water.material.defines, shader.defines);
-  const renderWater = water.onBeforeRender;
-  water.onBeforeRender = function (renderer, scene, camera) {
-    camera.getWorldDirection(water.material.uniforms.waterViewDirection.value).negate();
-    water.material.uniforms.orthographicView.value = camera.isOrthographicCamera ? 1 : 0;
-    renderWater.call(this, renderer, scene, camera);
-  };
-  water.name = 'ocean-water2';
+  const material = new THREE.ShaderMaterial({ ...shader, fog: true });
+  material.uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]);
+  Object.assign(material.uniforms, shader.uniforms);
+  material.uniforms.tNormalMap0.value = loadNormal('/textures/water_normal_0.png');
+  material.uniforms.tNormalMap1.value = loadNormal('/textures/water_normal_1.png');
+  material.uniforms.config.value.set(0, 0, 0, quality.waterNormalScale);
+
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  target.depthTexture = new THREE.DepthTexture(1, 1);
+  material.uniforms.tUnderwater.value = target.texture;
+  material.uniforms.tUnderwaterDepth.value = target.depthTexture;
+
+  const water = new THREE.Mesh(geometry, material);
+  water.name = 'ocean-water';
+  water.isWater = true;
+  const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), ABOVE_EVERYTHING);
+  water.userData.underwater = { target, clip, planes: [clip], size: new THREE.Vector2(), width: quality.waterTextureSize * 2 };
   return water;
+}
+
+const ABOVE_EVERYTHING = 1e6;
+const WATER_CLIP_HEIGHT = 0.02;
+
+export function renderUnderwater(water, renderer, scene, camera) {
+  const pass = water.userData.underwater;
+  const { target, clip, planes, size, width: maxWidth } = pass;
+  // 整体高于水面的网格（树冠、房屋、栈桥面等）在水下通道里直接跳过，省 draw call。
+  // 首帧时模型已全部加载，只扫描一次。
+  if (!pass.dryMeshes) {
+    const box = new THREE.Box3();
+    pass.dryMeshes = [];
+    scene.traverse(object => {
+      if (object.isMesh && !object.isInstancedMesh && box.setFromObject(object).min.y > 0.1) pass.dryMeshes.push(object);
+    });
+  }
+  const u = water.material.uniforms;
+  renderer.getDrawingBufferSize(size);
+  const width = Math.max(1, Math.min(size.x, maxWidth));
+  const height = Math.max(1, Math.round(width * size.y / size.x));
+  if (target.width !== width || target.height !== height) target.setSize(width, height);
+  u.resolution.value.copy(size);
+  u.cameraRange.value = camera.far - camera.near;
+  camera.getWorldDirection(u.waterViewDirection.value).negate();
+  u.orthographicView.value = camera.isOrthographicCamera ? 1 : 0;
+
+  // 裁剪面常驻，只改高度，避免两遍渲染之间反复切换着色器变体。
+  renderer.clippingPlanes = planes;
+  clip.constant = WATER_CLIP_HEIGHT;
+  const previousTarget = renderer.getRenderTarget();
+  const previousShadowUpdate = renderer.shadowMap.autoUpdate;
+  water.visible = false;
+  renderer.shadowMap.autoUpdate = false;
+  const hidden = pass.dryMeshes.filter(mesh => mesh.visible);
+  for (const mesh of hidden) mesh.visible = false;
+  renderer.setRenderTarget(target);
+  renderer.render(scene, camera);
+  for (const mesh of hidden) mesh.visible = true;
+  renderer.setRenderTarget(previousTarget);
+  renderer.shadowMap.autoUpdate = previousShadowUpdate;
+  water.visible = true;
+  clip.constant = ABOVE_EVERYTHING;
 }

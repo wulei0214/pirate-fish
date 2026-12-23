@@ -23,6 +23,13 @@ test('shore bands join the existing beach and land boundaries without moving the
   g.dispose();
 });
 
+test('shore transition includes a deeper submerged sand skirt for underwater depth continuity', () => {
+  const g = terrain.createShoreGeometry(16, 3, 'port');
+  const p = g.getAttribute('position');
+  assert.ok(Array.from({ length: p.count }, (_, i) => p.getY(i)).some(y => Math.abs(y + 3.5) < 1e-6));
+  g.dispose();
+});
+
 test('all four islands have named shore and distinct relief with matching obstacle outlines', () => {
   const scene = new THREE.Scene();
   const {world,obstacles}=createSceneWorld(scene,{shadows:false,shadowMapSize:512});

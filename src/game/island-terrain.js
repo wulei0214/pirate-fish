@@ -29,6 +29,7 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
     { scale: ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach, y: -ISLAND_TERRAIN.shoreWaterDepth, color: ISLAND_TERRAIN.shallowSandColor },
   ];
   if (type === 'sand') rings[3].color = '#9ab9a3';
+  rings.push({ scale: 1.46 / ISLAND_TERRAIN.shoreBeach, y: -3.5, color: '#69ad9e' });
   const positions = [], colors = [], indices = [];
   const colorA = new THREE.Color();
   for (const [ringIndex, ring] of rings.entries()) {

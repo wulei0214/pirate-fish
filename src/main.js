@@ -3,7 +3,7 @@ import { createBoatState, getSailingInput, stepBoat, START_POSITION } from './ga
 import { getQualityProfile } from './game/quality.js';
 import { DEFAULT_CAMERA_DISTANCE, clampCameraDistance, getCameraPose, getOrthographicBounds } from './game/view.js';
 import { createSceneWorld, ISLANDS } from './game/scene.js';
-import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater } from './game/water.js';
+import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater, renderUnderwater } from './game/water.js';
 import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
 import { loadPalmVisual } from './game/palm-model.js';
@@ -42,6 +42,11 @@ let boatObject = null;
 const boatWakeTrail = createWakeTrail();
 let fishSystem = null;
 let renderedFrames = 0;
+
+function renderFrame() {
+  renderUnderwater(ocean, renderer, scene, camera);
+  renderer.render(scene, camera);
+}
 
 function makePointerMarker() {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .85, 32), new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: .9, side: THREE.DoubleSide }));
@@ -201,8 +206,7 @@ window.__pirateGame = {
       water: {
         isWater: Boolean(ocean.isWater),
         type: ocean.type,
-        hasReflection: Boolean(ocean.material.uniforms.tReflectionMap?.value),
-        hasRefraction: Boolean(ocean.material.uniforms.tRefractionMap?.value),
+        hasUnderwaterPass: Boolean(ocean.material.uniforms.tUnderwater.value),
         palette: ['lagoonColor', 'shallowColor', 'deepColor', 'abyssColor'].map(key => ocean.material.uniforms[key].value.getHexString()),
       },
     };
@@ -266,7 +270,7 @@ async function start() {
     fishSystem.update(dt, boat);
     updateCamera(dt);
     updateWater(ocean, t, boat);
-    renderer.render(scene, camera);
+    renderFrame();
     renderedFrames += 1;
     animationFrame = requestAnimationFrame(frame);
   }
