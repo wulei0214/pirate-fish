@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#082b40" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>海盗惊鱼 · 海上探索</title>
+</head>
+<body>
+  <main id="app" aria-label="海盗惊鱼海上探索游戏">
+    <canvas id="game-canvas"></canvas>
+    <section class="hud hud-top" aria-live="polite">
+      <div class="level-card"><strong>海盗惊鱼</strong></div>
+      <button id="reset-camera" class="reset-button" aria-label="复位镜头">复位</button>
+    </section>
+    <section class="touch-controls" aria-label="触控驾驶">
+      <button data-key="left" aria-label="向左转">◀</button><button data-key="up" aria-label="前进">▲</button><button data-key="down" aria-label="减速">▼</button><button data-key="right" aria-label="向右转">▶</button>
+    </section>
+    <div id="loading" class="loading"><div class="loading-card"><div class="spinner"></div><strong>正在展开海图</strong><span>船、潮汐与鱼群即将就位</span></div></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

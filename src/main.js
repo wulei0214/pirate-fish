@@ -1,0 +1,290 @@
+import * as THREE from 'three';
+import { createBoatState, getSailingInput, stepBoat, START_POSITION } from './game/boat.js';
+import { getQualityProfile } from './game/quality.js';
+import { DEFAULT_CAMERA_DISTANCE, clampCameraDistance, getCameraPose, getOrthographicBounds } from './game/view.js';
+import { createSceneWorld, ISLANDS } from './game/scene.js';
+import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater } from './game/water.js';
+import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
+import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
+import { loadPalmVisual } from './game/palm-model.js';
+import { createFishSystem } from './game/fish-school.js';
+import { bindControls } from './game/controls.js';
+import { shouldRenderFrame } from './game/render-budget.js';
+import './styles.css';
+
+const canvas = document.querySelector('#game-canvas');
+const quality = getQualityProfile();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#78d2d2');
+scene.fog = new THREE.FogExp2('#70c8ca', 0.0014);
+
+const initialBounds = getOrthographicBounds(DEFAULT_CAMERA_DISTANCE, innerWidth / innerHeight);
+const camera = new THREE.OrthographicCamera(initialBounds.left, initialBounds.right, initialBounds.top, initialBounds.bottom, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: 'high-performance' });
+renderer.setPixelRatio(quality.pixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = quality.shadows;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const { world, islands, obstacles, palmGroups, seaGrass, routeMarkers } = createSceneWorld(scene, quality);
+const ocean = createWater({ islands, quality });
+ocean.position.y = 0;
+world.add(ocean);
+
+const boat = createBoatState(START_POSITION);
+const keys = new Set();
+const marker = makePointerMarker();
+let autoTarget = null;
+let cameraDistance = DEFAULT_CAMERA_DISTANCE;
+let currentIsland = '主港岛';
+let boatObject = null;
+const boatWakeTrail = createWakeTrail();
+let fishSystem = null;
+let renderedFrames = 0;
+
+function makePointerMarker() {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .85, 32), new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: .9, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = .24;
+  ring.visible = false;
+  world.add(ring);
+  return ring;
+}
+
+function updateCameraProjection() {
+  const bounds = getOrthographicBounds(cameraDistance, innerWidth / innerHeight);
+  camera.left = bounds.left;
+  camera.right = bounds.right;
+  camera.top = bounds.top;
+  camera.bottom = bounds.bottom;
+  camera.updateProjectionMatrix();
+}
+
+function snapCamera() {
+  const pose = getCameraPose(boat, cameraDistance, innerWidth / innerHeight);
+  camera.position.set(pose.position.x, pose.position.y, pose.position.z);
+  camera.lookAt(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z);
+}
+
+function updateCamera(dt) {
+  const pose = getCameraPose(boat, cameraDistance, innerWidth / innerHeight);
+  const desired = new THREE.Vector3(pose.position.x, pose.position.y, pose.position.z);
+  camera.position.lerp(desired, 1 - Math.pow(.0008, dt));
+  camera.lookAt(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z);
+}
+
+function resetCamera() {
+  cameraDistance = DEFAULT_CAMERA_DISTANCE;
+  updateCameraProjection();
+  snapCamera();
+}
+
+function setPointerTarget(point) {
+  autoTarget = { x: point.x, z: point.z };
+  marker.position.set(point.x, .24, point.z);
+  marker.visible = true;
+}
+
+function clearPointerTarget() {
+  autoTarget = null;
+  marker.visible = false;
+}
+
+function updateIslandStatus() {
+  let nearest = { name: '开放海域', d: Infinity, radius: 0 };
+  for (const item of islands) {
+    const d = Math.hypot(boat.x - item.x, boat.z - item.z);
+    if (d < nearest.d) nearest = { name: item.name, d, radius: item.radius };
+  }
+  currentIsland = nearest.d < nearest.radius * 1.7 ? nearest.name : '开放海域';
+}
+
+function updateBoat(dt) {
+  const hasKeyboard = keys.size > 0;
+  let moveX = 0;
+  let moveZ = 0;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) moveX -= 1;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) moveX += 1;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) moveZ -= 1;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) moveZ += 1;
+  if (autoTarget && !hasKeyboard) {
+    const dx = autoTarget.x - boat.x;
+    const dz = autoTarget.z - boat.z;
+    const distance = Math.hypot(dx, dz);
+    moveX = dx;
+    moveZ = dz;
+    const scale = Math.max(Math.hypot(moveX, moveZ), 1);
+    moveX /= scale;
+    moveZ /= scale;
+    if (distance < .9) {
+      clearPointerTarget();
+      moveX = 0;
+      moveZ = 0;
+    }
+  }
+  const sailing = getSailingInput(moveX, moveZ, boat.heading);
+  stepBoat(boat, { ...sailing, dt }, { obstacles });
+  if (boatObject) {
+    const time = performance.now() / 1000;
+    const pose = getBoatMotionPose(boat, time);
+    boatObject.position.set(boat.x, pose.y, boat.z);
+    boatObject.rotation.set(pose.pitch, boat.heading, pose.roll);
+    updateBoatWake(boatObject, boat.speed);
+    updateBoatWakeTrail(boatObject.userData.wakeTrail, updateWakeTrail(boatWakeTrail, boat, time), time);
+  }
+  updateIslandStatus();
+}
+
+updateCameraProjection();
+snapCamera();
+bindControls({
+  canvas,
+  camera,
+  keys,
+  getOcean: () => ocean,
+  onTarget: setPointerTarget,
+  onClearTarget: clearPointerTarget,
+  onZoom: delta => {
+    cameraDistance = clampCameraDistance(cameraDistance + delta);
+    updateCameraProjection();
+  },
+  onReset: resetCamera,
+});
+
+window.__pirateGame = {
+  getWaterParameters: () => getWaterParameters(ocean),
+  setWaterParameters: parameters => setWaterParameters(ocean, parameters),
+  setWaterDetail: detail => setWaterDetail(ocean, detail),
+  getState: () => ({
+    boat: {
+      x: boat.x,
+      z: boat.z,
+      speed: boat.speed,
+      heading: boat.heading,
+      headingVelocity: boat.headingVelocity,
+      velocity: { x: boat.vx, z: boat.vz },
+    },
+    fish: fishSystem ? fishSystem.getStats() : { total: 0, animated: 0, instanced: 0, fleeing: 0, recovering: 0, clipCount: 0 },
+    island: currentIsland,
+    autoTarget: autoTarget ? { ...autoTarget } : null,
+    quality: quality.name,
+  }),
+  getCameraState: () => ({
+    distance: cameraDistance,
+    position: camera.position.toArray(),
+    direction: camera.getWorldDirection(new THREE.Vector3()).toArray(),
+    bounds: [camera.left, camera.right, camera.top, camera.bottom],
+  }),
+  getSceneStats: () => {
+    let meshes = 0;
+    let groups = 0;
+    scene.traverse(object => { if (object.isMesh) meshes += 1; if (object.isGroup) groups += 1; });
+    return {
+      meshes,
+      groups,
+        render: { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, renderedFrames, targetFps: 30 },
+      boat: {
+        source: boatObject?.userData.modelSource ?? null,
+        parts: boatObject?.children.length ?? 0,
+        scale: boatObject?.scale.x ?? 0,
+        wakeOpacity: boatObject?.userData.wake?.material.opacity ?? 0,
+      },
+      palms: {
+        count: palmGroups.length,
+        source: palmGroups[0]?.userData.modelSource ?? null,
+      },
+      harborRoute: {
+        buoyCount: routeMarkers.length,
+        buoyIds: routeMarkers.map(marker => marker.userData.routeId),
+      },
+      water: {
+        isWater: Boolean(ocean.isWater),
+        type: ocean.type,
+        hasReflection: Boolean(ocean.material.uniforms.tReflectionMap?.value),
+        hasRefraction: Boolean(ocean.material.uniforms.tRefractionMap?.value),
+        palette: ['lagoonColor', 'shallowColor', 'deepColor', 'abyssColor'].map(key => ocean.material.uniforms[key].value.getHexString()),
+      },
+    };
+  },
+  getIslandDistances: () => ISLANDS.map(item => ({ name: item.name, distance: Math.hypot(boat.x - item.x, boat.z - item.z), radius: item.radius })),
+  setAutoTarget: (x, z) => setPointerTarget({ x, z }),
+  setBoatPosition: (x, z) => {
+    boat.x = x;
+    boat.z = z;
+    if (boatObject) boatObject.position.set(x, .06, z);
+  },
+  step: (dt = 1 / 60) => {
+    updateBoat(dt);
+    fishSystem?.update(dt, boat);
+    return window.__pirateGame.getState();
+  },
+};
+
+function resize() {
+  updateCameraProjection();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', resize);
+
+async function start() {
+  const [visual, fish] = await Promise.all([
+    loadBoatVisual(world),
+    createFishSystem({ world, quality, obstacles }),
+    loadPalmVisual(palmGroups),
+  ]);
+  boatObject = visual;
+  fishSystem = fish;
+  world.add(boatObject);
+  boatObject.position.set(boat.x, .06, boat.z);
+  document.querySelector('#loading').style.display = 'none';
+
+  let last = performance.now();
+  let lastRenderedAt = null;
+  let animationFrame = 0;
+  const targetFps = 30;
+  function frame(now) {
+    if (document.hidden) {
+      animationFrame = 0;
+      return;
+    }
+    if (!shouldRenderFrame(now, lastRenderedAt, targetFps)) {
+      animationFrame = requestAnimationFrame(frame);
+      return;
+    }
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    lastRenderedAt = now;
+    const t = now / 1000;
+    for (const palm of palmGroups) {
+      palm.rotation.z = Math.sin(t * .7 + palm.userData.windPhase) * .025;
+      palm.userData.crown.rotation.x = Math.sin(t * .9 + palm.userData.windPhase) * .045;
+    }
+    for (const grass of seaGrass) grass.rotation.z = Math.sin(t * 1.2 + grass.userData.sway) * .14;
+    for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
+    updateBoat(dt);
+    fishSystem.update(dt, boat);
+    updateCamera(dt);
+    updateWater(ocean, t, boat);
+    renderer.render(scene, camera);
+    renderedFrames += 1;
+    animationFrame = requestAnimationFrame(frame);
+  }
+  function startLoop() {
+    if (document.hidden || animationFrame) return;
+    last = performance.now();
+    lastRenderedAt = null;
+    animationFrame = requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      return;
+    }
+    startLoop();
+  });
+  startLoop();
+}
+
+start();
