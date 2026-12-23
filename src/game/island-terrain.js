@@ -96,17 +96,30 @@ export function applyIslandAtmosphere(root) {
           .replace('#include <common>', '#include <common>\nvarying vec2 vIslandWorldXZ;')
           .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvIslandWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec2 vIslandWorldXZ;')
+          .replace('#include <common>', `#include <common>
+            varying vec2 vIslandWorldXZ;
+            float islandHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float islandNoise(vec2 p) {
+              vec2 i = floor(p), f = fract(p);
+              f = f * f * (3.0 - 2.0 * f);
+              return mix(mix(islandHash(i), islandHash(i + vec2(1.0, 0.0)), f.x),
+                mix(islandHash(i + vec2(0.0, 1.0)), islandHash(i + vec2(1.0)), f.x), f.y);
+            }`)
           .replace('#include <color_fragment>', `#include <color_fragment>
             float islandCloud = sin(vIslandWorldXZ.x * 0.095 + sin(vIslandWorldXZ.y * 0.071) * 1.8)
               * cos(vIslandWorldXZ.y * 0.083 - vIslandWorldXZ.x * 0.039);
-            diffuseColor.rgb *= 1.0 - max(islandCloud, 0.0) * ${ISLAND_TERRAIN.cloudShade.toFixed(3)};`)
+            diffuseColor.rgb *= 1.0 - max(islandCloud, 0.0) * ${ISLAND_TERRAIN.cloudShade.toFixed(3)};
+            // 两个尺度的颗粒：大块草色/沙色斑驳 + 细颗粒，打破纯色塑料面。
+            float islandPatch = islandNoise(vIslandWorldXZ * 0.55);
+            float islandGrain = islandNoise(vIslandWorldXZ * 3.1);
+            diffuseColor.rgb *= 1.0 + (islandPatch - 0.5) * 0.30 + (islandGrain - 0.5) * 0.20;
+            diffuseColor.r *= 1.0 + (islandPatch - 0.5) * 0.14;`)
           .replace('#include <opaque_fragment>', `
             float islandAir = smoothstep(${ISLAND_TERRAIN.airStart.toFixed(1)}, ${ISLAND_TERRAIN.airEnd.toFixed(1)}, length(cameraPosition.xz - vIslandWorldXZ));
             outgoingLight = mix(outgoingLight, vec3(${AIR_COLOR.r.toFixed(4)}, ${AIR_COLOR.g.toFixed(4)}, ${AIR_COLOR.b.toFixed(4)}), islandAir * ${ISLAND_TERRAIN.airMix.toFixed(3)});
             #include <opaque_fragment>`);
       };
-      copy.customProgramCacheKey = () => 'pirate-island-atmosphere-v2';
+      copy.customProgramCacheKey = () => 'pirate-island-atmosphere-v3';
       atmosphereMaterials.set(material, copy);
       return copy;
     });

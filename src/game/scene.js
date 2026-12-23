@@ -41,7 +41,7 @@ const MATERIAL = {
   seabedPatch: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
 };
 
-export const SCENE_LIGHTING = Object.freeze({ key: 2.65, fill: 0.45, hemisphere: 1.25 });
+export const SCENE_LIGHTING = Object.freeze({ key: 2.95, fill: 0.4, hemisphere: 0.95 });
 
 const tempObject = new THREE.Object3D();
 const colorCache = new Map();
