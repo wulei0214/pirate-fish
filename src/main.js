@@ -9,7 +9,7 @@ import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat
 import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
 import { bindControls } from './game/controls.js';
-import { shouldRenderFrame } from './game/render-budget.js';
+import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
 import './styles.css';
 
 const canvas = document.querySelector('#game-canvas');
@@ -258,7 +258,7 @@ async function start() {
     }
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
-    lastRenderedAt = now;
+    lastRenderedAt = advanceFrameMark(now, lastRenderedAt, targetFps);
     const t = now / 1000;
     for (const palm of palmGroups) {
       palm.rotation.z = Math.sin(t * .7 + palm.userData.windPhase) * .025;
