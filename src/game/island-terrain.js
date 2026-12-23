@@ -3,7 +3,7 @@ import { createIslandOutline } from './scene-art.js';
 
 export const ISLAND_TERRAIN = Object.freeze({
   shoreInner: 0.78, shoreBeach: 0.96, shoreWet: 0.90, shoreOuter: 1.08,
-  shoreWaterDepth: 0.58, wetSandColor: '#9eae88', shallowSandColor: '#8fbca7',
+  shoreWaterDepth: 0.58, wetSandColor: '#c6b688', shallowSandColor: '#7fc4b4',
   airStart: 20, airEnd: 85, airMix: 0.24, airColor: '#91a9b5', cloudShade: 0.10,
 });
 
@@ -28,7 +28,7 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
     { scale: 1, y: 0.005, color: ISLAND_TERRAIN.wetSandColor },
     { scale: ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach, y: -ISLAND_TERRAIN.shoreWaterDepth, color: ISLAND_TERRAIN.shallowSandColor },
   ];
-  if (type === 'sand') rings[3].color = '#9ab9a3';
+  if (type === 'sand') rings[3].color = '#8cc6b0';
   rings.push({ scale: 1.46 / ISLAND_TERRAIN.shoreBeach, y: -3.5, color: '#69ad9e' });
   const positions = [], colors = [], indices = [];
   const colorA = new THREE.Color();

@@ -126,7 +126,10 @@ const FRAGMENT = /* glsl */`
     vec3 toEye = normalize(mix(vToEye, waterViewDirection, orthographicView));
     float fresnel = reflectivity + (1.0 - reflectivity) * pow(1.0 - max(dot(toEye, normal), 0.0), 5.0);
     // 正交相机的深度是线性的：水底深度减水面深度 = 视线穿过的水层厚度。
-    vec2 uv = clamp(gl_FragCoord.xy / resolution + normal.xz * 0.012, vec2(0.002), vec2(0.998));
+    vec2 screenUv = gl_FragCoord.xy / resolution;
+    // 水越浅扰动越小：否则水线被法线贴图搅糊，岛边像一圈雾。
+    float rawThickness = max(texture2D(tUnderwaterDepth, screenUv).r - gl_FragCoord.z, 0.0) * cameraRange;
+    vec2 uv = clamp(screenUv + normal.xz * 0.012 * smoothstep(0.2, 2.0, rawThickness), vec2(0.002), vec2(0.998));
     float thickness = max(texture2D(tUnderwaterDepth, uv).r - gl_FragCoord.z, 0.0) * cameraRange;
     float clarity = min(exp(-thickness * 0.52), 0.78);
     vec3 underwater = texture2D(tUnderwater, uv).rgb;
@@ -143,7 +146,7 @@ const FRAGMENT = /* glsl */`
     float boatDistance = length(p - boatData.xy);
     float nearBoat = 1.0 - smoothstep(10.0, 34.0, boatDistance + (depthNoise - 0.5) * 4.0);
     vec3 base = mix(shallowColor, deepColor, smoothstep(4.0, 28.0, noisyDepth));
-    base = mix(base, lagoonColor, (1.0 - smoothstep(0.0, 4.5, noisyDepth)) * 0.7);
+    base = mix(base, lagoonColor, (1.0 - smoothstep(0.0, 3.0, noisyDepth)) * 0.4);
     base = mix(base, abyssColor, smoothstep(30.0, 95.0, boatDistance) * (1.0 - shallow) * 0.45);
     base = mix(base, shallowColor, nearBoat * (1.0 - shallow) * 0.3);
     // 越浅越透：鱼、珊瑚、水下沙坡可见；深处由水色和深度衰减吞没。
@@ -163,7 +166,7 @@ const FRAGMENT = /* glsl */`
     float shorePulse = sin(t * 0.9 + p.x * 0.11 + p.y * 0.07) * 0.12;
     float shoreFoam = (1.0 - smoothstep(0.06, 0.58, abs(shore - 0.28 - shorePulse)))
       * smoothstep(-0.18, 0.1, shore) * foamBreakup * shallow;
-    float surf = (1.0 - smoothstep(0.06, 0.38, abs(shore - 1.05 - shorePulse * 1.6))) * foamBreakup * 0.25 * shallow;
+    float surf = (1.0 - smoothstep(0.06, 0.38, abs(shore - 1.05 - shorePulse * 1.6))) * foamBreakup * 0.55 * shallow;
     // 船壳接水线是局部椭圆近似，只读取位置/朝向/速度，不生成碰撞或修改船。
     vec2 delta = p - boatData.xy;
     vec2 forward = vec2(sin(boatData.z), cos(boatData.z));
@@ -174,6 +177,9 @@ const FRAGMENT = /* glsl */`
     float boatFoam = contact * (0.12 + speed * 0.75) * (0.45 + foamBreakup * 0.55);
     float foam = max(max(shoreFoam, surf), boatFoam);
     waterColor = mix(waterColor, foamColor, min(foam * foamStrength, 0.45));
+    // 贴岸的一条清晰白沫线，勾出岛的轮廓；跟随 foamStrength，设 0 即关闭。
+    float lip = (1.0 - smoothstep(0.07, 0.24, abs(shore - 0.14 - shorePulse * 0.5))) * (0.3 + 0.7 * foamBreakup);
+    waterColor = mix(waterColor, foamColor, min(lip * foamStrength * 2.3, 0.72));
     gl_FragColor = vec4(waterColor, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
