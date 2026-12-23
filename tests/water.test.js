@@ -42,6 +42,17 @@ test('water shader reads depth-based underwater clarity instead of Water2 reflec
   material.dispose();
 });
 
+test('water shader adds low-frequency swell shading without the M4 glitter mask', () => {
+  const shader = water.createWaterShader({ islands: scene.ISLANDS, quality: { name: 'high' } });
+  assert.match(shader.fragmentShader, /float swell = noise2\(p \* 0\.03 \+ vec2\(t \* 0\.045, t \* 0\.027\)\) \* 0\.65/);
+  assert.match(shader.fragmentShader, /waterColor \*= 1\.0 \+ \(swell - 0\.5\) \* 0\.22 \* \(1\.0 - shallow \* 0\.6\);/);
+  assert.doesNotMatch(shader.fragmentShader, /float glitter =/);
+  const material = new THREE.ShaderMaterial(shader);
+  assert.equal(material.uniforms.waveStrength.value, 0.14);
+  assert.equal(material.uniforms.highlightStrength.value, 0.08);
+  material.dispose();
+});
+
 function waterMaterial(name = 'high') {
   assert.equal(typeof water.createWaterShader, 'function', 'water shader must be constructible without a browser');
   return new THREE.ShaderMaterial(water.createWaterShader({ islands: scene.ISLANDS, quality: { name } }));

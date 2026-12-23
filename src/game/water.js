@@ -155,6 +155,10 @@ const FRAGMENT = /* glsl */`
     float specular = pow(sunDot, 24.0) * 0.72 + pow(sunDot, 6.0) * 0.28;
     waterColor += vec3(1.0, 0.92, 0.78) * specular * highlightStrength;
 
+    float swell = noise2(p * 0.03 + vec2(t * 0.045, t * 0.027)) * 0.65
+      + noise2(mat2(0.6, 0.8, -0.8, 0.6) * p * 0.071 - vec2(t * 0.05, 0.0)) * 0.35;
+    waterColor *= 1.0 + (swell - 0.5) * 0.22 * (1.0 - shallow * 0.6);
+
     float foamBreakup = smoothstep(0.18, 0.76, fineNoise);
     float shorePulse = sin(t * 0.9 + p.x * 0.11 + p.y * 0.07) * 0.12;
     float shoreFoam = (1.0 - smoothstep(0.06, 0.58, abs(shore - 0.28 - shorePulse)))
