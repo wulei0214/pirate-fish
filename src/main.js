@@ -10,6 +10,18 @@ import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
 import { bindControls } from './game/controls.js';
 import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
+import {
+  FISH_SPECIES,
+  clearCodexState,
+  codexRows,
+  isManualDriving,
+  loadCodexState,
+  manualMove,
+  observationProgress,
+  persistCodexState,
+  stepObservation,
+} from './game/gameplay.js';
+import { createGameplayUI } from './game/gameplay-ui.js';
 import './styles.css';
 
 const canvas = document.querySelector('#game-canvas');
@@ -43,6 +55,8 @@ let currentIsland = '主港岛';
 let boatObject = null;
 const boatWakeTrail = createWakeTrail();
 let fishSystem = null;
+const codex = loadCodexState();
+let gameplayUI = null;
 let renderedFrames = 0;
 let framePasses = {
   underwater: { calls: 0, triangles: 0 },
@@ -123,13 +137,11 @@ function updateIslandStatus() {
 }
 
 function updateBoat(dt) {
-  const hasKeyboard = keys.size > 0;
-  let moveX = 0;
-  let moveZ = 0;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) moveX -= 1;
-  if (keys.has('KeyD') || keys.has('ArrowRight')) moveX += 1;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) moveZ -= 1;
-  if (keys.has('KeyS') || keys.has('ArrowDown')) moveZ += 1;
+  // 手动驾驶只认 WASD / 方向键；B 等按键不会取消点击自动航行。
+  const hasKeyboard = isManualDriving(keys);
+  const manual = manualMove(keys);
+  let moveX = manual.moveX;
+  let moveZ = manual.moveZ;
   if (autoTarget && !hasKeyboard) {
     const dx = autoTarget.x - boat.x;
     const dz = autoTarget.z - boat.z;
@@ -160,6 +172,17 @@ function updateBoat(dt) {
 
 updateCameraProjection();
 snapCamera();
+gameplayUI = createGameplayUI({
+  world,
+  codex,
+  actions: {
+    clearCodex: () => {
+      clearCodexState(codex);
+      persistCodexState(codex);
+      gameplayUI?.showToast('已清空图鉴记录');
+    },
+  },
+});
 bindControls({
   canvas,
   camera,
@@ -250,6 +273,24 @@ window.__pirateGame = {
   },
   getIslandDistances: () => ISLANDS.map(item => ({ name: item.name, distance: Math.hypot(boat.x - item.x, boat.z - item.z), radius: item.radius })),
   getReefStats: () => (reef ? reef.getStats() : null),
+  getCodexState: () => ({
+    discovered: [...codex.discovered],
+    count: codex.discovered.length,
+    total: FISH_SPECIES.length,
+    targetSchoolId: codex.targetSchoolId,
+    targetSpeciesId: codex.targetSpeciesId,
+    progress: observationProgress(codex),
+    rows: codexRows(codex),
+    ringVisible: Boolean(gameplayUI?.observationRing.visible),
+    ringY: gameplayUI?.observationRing.position.y ?? null,
+  }),
+  getSchoolStatus: () => fishSystem?.getSchoolStatus() ?? [],
+  clearCodex: () => {
+    clearCodexState(codex);
+    persistCodexState(codex);
+  },
+  setCodexPanel: open => gameplayUI?.setPanel(Boolean(open)),
+  isCodexPanelOpen: () => Boolean(gameplayUI?.isPanelOpen()),
   setAutoTarget: (x, z) => setPointerTarget({ x, z }),
   setBoatPosition: (x, z) => {
     boat.x = x;
@@ -259,6 +300,9 @@ window.__pirateGame = {
   step: (dt = 1 / 60) => {
     updateBoat(dt);
     fishSystem?.update(dt, boat, performance.now() / 1000);
+    const schools = fishSystem?.getSchoolStatus() ?? [];
+    stepObservation(codex, dt, { boat, schools });
+    gameplayUI?.update(dt, { schools });
     return window.__pirateGame.getState();
   },
 };
@@ -305,6 +349,15 @@ async function start() {
     for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
     updateBoat(dt);
     fishSystem.update(dt, boat, t);
+    const schools = fishSystem.getSchoolStatus();
+    const discoveryEvents = stepObservation(codex, dt, { boat, schools });
+    for (const event of discoveryEvents) {
+      if (event.type !== 'discovered') continue;
+      persistCodexState(codex);
+      const species = FISH_SPECIES.find(item => item.id === event.speciesId);
+      gameplayUI.showToast(`发现新鱼种：${species?.name ?? event.speciesId}`);
+    }
+    gameplayUI.update(dt, { schools });
     reef?.update(t);
     updateCamera(dt);
     updateWater(ocean, t, boat);

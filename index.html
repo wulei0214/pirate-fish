@@ -14,6 +14,19 @@
       <div class="level-card"><strong>海岛惊鱼</strong></div>
       <button id="reset-camera" class="reset-button" aria-label="复位镜头">复位</button>
     </section>
+    <section class="hud hud-codex" aria-label="图鉴">
+      <button id="codex-toggle" class="hud-button" type="button" aria-expanded="false" aria-controls="codex-panel">图鉴 0/5</button>
+    </section>
+    <aside id="codex-panel" class="codex-panel" aria-label="鱼群图鉴" hidden>
+      <h2>鱼群图鉴</h2>
+      <ul id="codex-list" class="codex-list"></ul>
+      <div class="codex-actions">
+        <button id="codex-clear" class="panel-button" type="button">清空记录</button>
+        <button id="codex-clear-confirm" class="panel-button is-danger" type="button" hidden>确认清空</button>
+        <button id="codex-clear-cancel" class="panel-button" type="button" hidden>取消</button>
+      </div>
+    </aside>
+    <div id="toast" class="toast" role="status" hidden></div>
     <section class="touch-controls" aria-label="触控驾驶">
       <button data-key="left" aria-label="向左转">◀</button><button data-key="up" aria-label="前进">▲</button><button data-key="down" aria-label="减速">▼</button><button data-key="right" aria-label="向右转">▶</button>
     </section>
