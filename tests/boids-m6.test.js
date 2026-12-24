@@ -52,6 +52,26 @@ test('a startled fish stays alert for its reaction delay before fleeing', () => 
   assert.equal(fish.state, 'flee', 'flees once the 0.2 s delay is used up');
 });
 
+test('a fish whose threat leaves while it is still alerting aborts back to school', () => {
+  const fish = createFish({ x: 0.6, y: -1.2, z: 0.6, homeX: 0.6, homeZ: 0.6, seed: 9 });
+  const params = { dt: 0.05, threatRadius: 2.4, schoolCenter, bounds, reactionDelay: 0.2, lateralSpread: 1, holdDuration: 1.5, regroupDuration: 2.5 };
+  stepFish(fish, { ...params, boat: threatBoat });
+  stepFish(fish, { ...params, boat: threatBoat });
+  assert.equal(fish.state, 'alert');
+  stepFish(fish, { ...params, boat: goneBoat });
+  assert.equal(fish.state, 'school', 'threat gone during alert: cancel the alert and do not scatter');
+  assert.equal(fish.panic, 0, 'alerting does not build panic');
+  assert.equal(fish.alertTime, 0, 'the alert timer is cleared');
+  for (let i = 0; i < 10; i += 1) stepFish(fish, { ...params, boat: goneBoat });
+  assert.equal(fish.state, 'school', 'stays schooling after the cancelled alert');
+  stepFish(fish, { ...params, boat: threatBoat });
+  assert.equal(fish.state, 'alert', 'a new threat must start the reaction delay from zero again');
+  for (let i = 0; i < 2; i += 1) stepFish(fish, { ...params, boat: threatBoat });
+  assert.equal(fish.state, 'alert', 'still alert at 0.15 s');
+  stepFish(fish, { ...params, boat: threatBoat });
+  assert.equal(fish.state, 'flee', 'flees once the 0.2 s delay is used up');
+});
+
 test('with the default reactionDelay a fish flees immediately like before', () => {
   const fish = createFish({ x: 0.6, y: -1.2, z: 0.6, homeX: 0.6, homeZ: 0.6, seed: 7 });
   stepFish(fish, { dt: 0.05, boat: threatBoat, threatRadius: 2.4, schoolCenter, bounds });
