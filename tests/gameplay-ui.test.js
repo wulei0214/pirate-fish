@@ -123,6 +123,9 @@ test('herd UI exposes start/abandon button, bay glow ring and in-bay counter out
   assert.match(ui, /BAY_FRAGMENT/);
   assert.match(ui, /herdButtonLabel/);
   assert.match(ui, /herdStatusText/);
+  assert.match(ui, /herdDisabledReason/, 'disabled button must carry a visible reason');
+  assert.match(ui, /herdToggle\.title = reason/, 'reason must be exposed on the button title');
+  assert.match(ui, /aria-disabled/, 'disabled state must be exposed to assistive tech');
   assert.match(ui, /abandonHerd/);
   assert.match(ui, /startHerd/);
   assert.match(ui, /bayRing\.visible/, 'the bay ring only shows while herding');
@@ -135,4 +138,5 @@ test('herd UI exposes start/abandon button, bay glow ring and in-bay counter out
   assert.match(main, /holdAnchor/);
   assert.match(main, /finishHerdReturn/);
   assert.match(main, /赶鱼成功/);
+  assert.match(main, /鱼群将在浅湾停留/, 'success toast must mention the hold');
 });

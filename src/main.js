@@ -200,7 +200,7 @@ function updateHerd(dt) {
     // 成功后：停止赶鱼，锚点停在浅湾 20 秒，再平滑返回原位
     fishSystem.setHerdSchool(null);
     fishSystem.holdAnchor(HERD_TARGET_SCHOOL, HERD_STAY_DURATION);
-    gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒`);
+    gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒 · 鱼群将在浅湾停留 ${HERD_STAY_DURATION} 秒`);
   }
   if (herd.phase === 'returning') {
     const anchor = fishSystem.getAnchors()[HERD_TARGET_SCHOOL];

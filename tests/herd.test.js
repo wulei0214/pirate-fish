@@ -9,6 +9,7 @@ import { groundHeightAt } from '../src/game/island-terrain.js';
 import {
   HERD_BAY,
   HERD_HOLD_DURATION,
+  HERD_RETURN_TIMEOUT,
   HERD_STAY_DURATION,
   HERD_SUCCESS_RATIO,
   HERD_TARGET_SCHOOL,
@@ -16,6 +17,7 @@ import {
   createHerdState,
   herdButtonLabel,
   herdBayContains,
+  herdDisabledReason,
   herdStatusText,
   startHerd,
   stepHerd,
@@ -109,8 +111,9 @@ test('herd counts fish inside the bay and succeeds only after 70% stay for one s
   assert.ok(Math.abs(events[0].elapsed - (5 + 0.5 + 0.1 + 1)) < 0.05, `elapsed ${events[0].elapsed} should keep counting the whole attempt`);
   assert.equal(state.phase, 'success');
   assert.ok(Math.abs(state.successAt - events[0].elapsed) < 1e-9);
-  assert.ok(/^入湾 7\/10 · 成功 \d+\.\d 秒$/.test(herdStatusText(state)));
+  assert.ok(/^入湾 7\/10 · 成功用时 \d+\.\d 秒 · 停留剩余 20\.0 秒$/.test(herdStatusText(state)));
   assert.equal(herdButtonLabel(state), '赶鱼');
+  assert.equal(herdDisabledReason(state), '鱼群在浅湾停留中，剩余 20.0 秒后返回');
 });
 
 test('a finished herd keeps the anchor 20 seconds and then releases it; abandon resets immediately', () => {
@@ -128,8 +131,20 @@ test('a finished herd keeps the anchor 20 seconds and then releases it; abandon 
   for (let i = 0; i < 120; i += 1) events.push(...stepHerd(state, 1 / 60, { fish: bayPositions(10, 8) }));
   assert.equal(events[0]?.type, 'herd-return');
   assert.equal(state.phase, 'returning');
+  assert.equal(herdStatusText(state), '鱼群归队中…');
+  assert.equal(herdDisabledReason(state), '鱼群归队中…');
+  // 归队阶段：计数仍在更新但不再成功/重置；超过安全上限会兜底回 idle（不卡在不可操作状态）
+  let returnEvents = [];
+  for (let i = 0; i < (HERD_RETURN_TIMEOUT - 1) * 60; i += 1) returnEvents.push(...stepHerd(state, 1 / 60, { fish: bayPositions(10, 8) }));
+  assert.deepEqual(returnEvents, [], 'returning alone must not flip state before the timeout');
+  assert.equal(state.phase, 'returning');
+  for (let i = 0; i < 61; i += 1) returnEvents.push(...stepHerd(state, 1 / 60, { fish: bayPositions(10, 8) }));
+  assert.equal(returnEvents[0]?.type, 'herd-idle');
+  assert.equal(state.phase, 'idle');
   assert.equal(herdStatusText(state), '');
-  assert.deepEqual(stepHerd(state, 1, { fish: bayPositions(10, 8) }), []);
+  assert.equal(herdDisabledReason(state), '');
+  assert.equal(herdButtonLabel(state), '赶鱼');
+  assert.equal(HERD_RETURN_TIMEOUT, 12);
 
   // 放弃：任意阶段立即回到 idle
   const quitting = createHerdState();

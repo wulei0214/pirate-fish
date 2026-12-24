@@ -239,6 +239,8 @@ export const HERD_BAY = Object.freeze({
 export const HERD_SUCCESS_RATIO = 0.7;
 export const HERD_HOLD_DURATION = 1;
 export const HERD_STAY_DURATION = 20;
+// 归队阶段的安全上限：正常锚点 1.0/s 返回，最多约 5 秒；超时兜底避免界面卡在“归队中”。
+export const HERD_RETURN_TIMEOUT = 12;
 // 边界判定容差：椭圆边界上的点（含 UI 网格顶点）算作区域内，避免浮点误差把边界排除在外。
 export const HERD_BAY_EPSILON = 1e-6;
 
@@ -253,6 +255,7 @@ export function createHerdState() {
     insideTime: 0,
     successAt: null,
     stay: 0,
+    returnTime: 0,
   };
 }
 
@@ -265,6 +268,7 @@ export function startHerd(state) {
   state.insideTime = 0;
   state.successAt = null;
   state.stay = 0;
+  state.returnTime = 0;
 }
 
 export function abandonHerd(state) {
@@ -276,10 +280,14 @@ export function abandonHerd(state) {
   state.insideTime = 0;
   state.successAt = null;
   state.stay = 0;
+  state.returnTime = 0;
 }
 
 export function finishHerdReturn(state) {
-  if (state.phase === 'returning') state.phase = 'idle';
+  if (state.phase === 'returning') {
+    state.phase = 'idle';
+    state.returnTime = 0;
+  }
 }
 
 // 浅湾椭圆的归一化坐标：<1 在区域内，=1 在边界，>1 在区域外。
@@ -328,7 +336,17 @@ export function stepHerd(state, dt, { fish = [] } = {}) {
   state.total = Array.isArray(fish) ? fish.length : 0;
   state.inside = countFishInBay(fish);
   state.insideRatio = state.total ? state.inside / state.total : 0;
-  if (state.phase === 'idle' || state.phase === 'returning') return events;
+  if (state.phase === 'idle') return events;
+  if (state.phase === 'returning') {
+    state.returnTime += step;
+    if (state.returnTime >= HERD_RETURN_TIMEOUT - 1e-9) {
+      // 兜底：即使锚点迟迟没回到原位，也不让界面卡在不可操作的“归队中”
+      state.returnTime = 0;
+      state.phase = 'idle';
+      events.push({ type: 'herd-idle' });
+    }
+    return events;
+  }
   if (state.phase === 'herding') {
     state.elapsed += step;
     if (state.insideRatio >= HERD_SUCCESS_RATIO - 1e-9) state.insideTime += step;
@@ -352,12 +370,20 @@ export function stepHerd(state, dt, { fish = [] } = {}) {
 }
 
 export function herdStatusText(state) {
-  if (state.phase === 'idle' || state.phase === 'returning') return '';
+  if (state.phase === 'idle') return '';
   const base = `入湾 ${state.inside}/${state.total}`;
-  if (state.phase === 'success') return `${base} · 成功 ${state.successAt.toFixed(1)} 秒`;
+  if (state.phase === 'returning') return '鱼群归队中…';
+  if (state.phase === 'success') return `${base} · 成功用时 ${state.successAt.toFixed(1)} 秒 · 停留剩余 ${state.stay.toFixed(1)} 秒`;
   return base;
 }
 
 export function herdButtonLabel(state) {
   return state.phase === 'herding' ? '放弃' : '赶鱼';
+}
+
+// 按钮禁用时的原因说明（同时用于 title 与可读提示）：空字符串表示按钮可用。
+export function herdDisabledReason(state) {
+  if (state.phase === 'success') return `鱼群在浅湾停留中，剩余 ${state.stay.toFixed(1)} 秒后返回`;
+  if (state.phase === 'returning') return '鱼群归队中…';
+  return '';
 }

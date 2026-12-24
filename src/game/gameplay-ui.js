@@ -6,6 +6,7 @@ import {
   codexRows,
   discoveredCount,
   herdButtonLabel,
+  herdDisabledReason,
   herdStatusText,
   observationProgress,
 } from './gameplay.js';
@@ -239,6 +240,9 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
         if (herdToggle) {
           setButtonText(herdToggle, herdButtonLabel(herd));
           herdToggle.disabled = herd.phase === 'success' || herd.phase === 'returning';
+          const reason = herdDisabledReason(herd);
+          if (herdToggle.title !== reason) herdToggle.title = reason;
+          herdToggle.setAttribute('aria-disabled', String(herdToggle.disabled));
         }
         const herdActive = herd.phase === 'herding' || herd.phase === 'success';
         bayRing.visible = herdActive;
