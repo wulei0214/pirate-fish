@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { FISH_SCHOOL_CENTERS, createFishSystem } from '../src/game/fish-school.js';
+import { FISH_SCHOOL_CENTERS, createFishSystem, fishDisplayY } from '../src/game/fish-school.js';
 import { createBoatState, stepBoat, START_POSITION } from '../src/game/boat.js';
 import { ISLANDS } from '../src/game/scene.js';
 import { createIslandOutline, getIslandCollisionRadius } from '../src/game/scene-art.js';
+import { groundHeightAt } from '../src/game/island-terrain.js';
 import {
   HERD_BAY,
   HERD_HOLD_DURATION,
@@ -14,6 +15,7 @@ import {
   abandonHerd,
   createHerdState,
   herdButtonLabel,
+  herdBayContains,
   herdStatusText,
   startHerd,
   stepHerd,
@@ -66,7 +68,8 @@ function driveSchoolTowardBay(system, boat, steps, dt = 1 / 60) {
 
 test('herd level constants follow the task book', () => {
   assert.equal(HERD_TARGET_SCHOOL, 0, 'school 0 near the spawn is the herd target');
-  assert.deepEqual({ ...HERD_BAY }, { x: -50, z: 43, radius: 7 });
+  // HDJY-GP-002 TASK-01：浅湾从 (-50,43) r7 深海＋超界区改为主港岛-沙洲之间浅水台地上的椭圆（地形校验见 bay-terrain.test.js）。
+  assert.deepEqual({ ...HERD_BAY }, { x: -49.5, z: 29, rx: 8.5, rz: 3.6, rotation: (155 * Math.PI) / 180 });
   assert.equal(HERD_SUCCESS_RATIO, 0.7);
   assert.equal(HERD_HOLD_DURATION, 1);
   assert.equal(HERD_STAY_DURATION, 20);
@@ -238,10 +241,10 @@ test('success hold keeps the anchor in the bay for 20 seconds before it returns'
 });
 
 // 机器人：先绕到鱼群背向浅湾一侧 5.5，再向浅湾推进；固定步长 1/60。
-async function runRobot(seed, { seconds = 90 } = {}) {
+async function runRobot(seed, { seconds = 90, fishPerSchool = 15 } = {}) {
   const dt = 1 / 60;
   const world = new THREE.Scene();
-  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 15 }, obstacles, rng: mulberry32(seed) });
+  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool }, obstacles, rng: mulberry32(seed), islands: ISLANDS });
   system.setHerdSchool(HERD_TARGET_SCHOOL);
   const herd = createHerdState();
   startHerd(herd);
@@ -283,7 +286,16 @@ async function runRobot(seed, { seconds = 90 } = {}) {
     elapsed += dt;
     const events = stepHerd(herd, dt, { fish: schoolFish(system).map(fishUnit => ({ x: fishUnit.x, z: fishUnit.z })) });
     const success = events.find(event => event.type === 'herd-success');
-    if (success) return { seed, success: true, elapsed: success.elapsed, inside: success.inside, total: success.total };
+    if (success) {
+      // 浅湾里鱼群必须能看见：湾内每条鱼的渲染高度都在当地海床之上（≥0.3 净空；逻辑 y 不变）
+      let minClearance = Infinity;
+      for (const fishUnit of schoolFish(system)) {
+        if (!herdBayContains(fishUnit.x, fishUnit.z)) continue;
+        minClearance = Math.min(minClearance, fishDisplayY(fishUnit, ISLANDS) - groundHeightAt(fishUnit.x, fishUnit.z, ISLANDS));
+      }
+      assert.ok(Number.isFinite(minClearance), 'success needs fish inside the bay');
+      return { seed, success: true, elapsed: success.elapsed, inside: success.inside, total: success.total, minClearance };
+    }
   }
   return { seed, success: false, elapsed, inside: herd.inside, total: herd.total, phase: herd.phase };
 }
@@ -295,5 +307,18 @@ test('a robot boat can herd school 0 into the bay in at least 4 of 5 seeded runs
   console.log('robot herd results:', results.map(result => result.success ? `${result.seed}:${result.elapsed.toFixed(1)}s` : `${result.seed}:fail(${result.inside}/${result.total})`).join(' '));
   assert.ok(successes.length >= 4, `robot must succeed at least 4/5, got ${successes.length}/5: ${JSON.stringify(results)}`);
   for (const result of successes) assert.ok(result.elapsed <= 90);
+  for (const result of successes) assert.ok(result.minClearance >= 0.3, `fish must stay visible above the seabed, got clearance ${result.minClearance}`);
   for (const result of results) assert.equal(result.total, 15, 'all 15 fish of school 0 were simulated');
+});
+
+// TASK-04：移动端鱼群数量档（8 鱼/群）同样要能被自然赶入浅湾，沿用 ≥4/5 标准。
+test('a robot boat can herd school 0 into the bay at the mobile fish count in at least 4 of 5 seeded runs', async () => {
+  const results = [];
+  for (const seed of [1, 2026, 777, 424242, 9001]) results.push(await runRobot(seed, { fishPerSchool: 8 }));
+  const successes = results.filter(result => result.success);
+  console.log('robot herd results (mobile 8 fish):', results.map(result => result.success ? `${result.seed}:${result.elapsed.toFixed(1)}s(${result.inside}/${result.total},clear=${result.minClearance.toFixed(2)})` : `${result.seed}:fail(${result.inside}/${result.total})`).join(' '));
+  assert.ok(successes.length >= 4, `robot must succeed at least 4/5 at 8 fish, got ${successes.length}/5: ${JSON.stringify(results)}`);
+  for (const result of successes) assert.ok(result.elapsed <= 90);
+  for (const result of successes) assert.ok(result.minClearance >= 0.3, `fish clearance ${result.minClearance}`);
+  for (const result of results) assert.equal(result.total, 8, 'all 8 fish per school were simulated');
 });

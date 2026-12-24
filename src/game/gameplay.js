@@ -225,10 +225,22 @@ export function stepObservation(state, dt, { boat, schools = [] } = {}) {
 // ---------- 赶鱼入湾（关卡状态机） ----------
 
 export const HERD_TARGET_SCHOOL = 0;
-export const HERD_BAY = Object.freeze({ x: -50, z: 43, radius: 7 });
+// 浅湾：主港岛与棕榈沙洲之间的浅水台地上的椭圆区域（x,z 为中心，rx/rz 为半轴，rotation 为长轴在 XZ 平面的朝向）。
+// 位置由 tests/bay-terrain.test.js 用 seabedHeightAt()/shoreDistanceAt() 采样锁定：全部落在浅水台地内、
+// 离 SEABED_FIELD 边界 ≥ 6u、在真实水域中；赶鱼判定（herdBayContains）、UI 环形提示（createHerdBayGeometry）
+// 与可视区域共用这一份定义。
+export const HERD_BAY = Object.freeze({
+  x: -49.5,
+  z: 29,
+  rx: 8.5,
+  rz: 3.6,
+  rotation: (155 * Math.PI) / 180,
+});
 export const HERD_SUCCESS_RATIO = 0.7;
 export const HERD_HOLD_DURATION = 1;
 export const HERD_STAY_DURATION = 20;
+// 边界判定容差：椭圆边界上的点（含 UI 网格顶点）算作区域内，避免浮点误差把边界排除在外。
+export const HERD_BAY_EPSILON = 1e-6;
 
 export function createHerdState() {
   return {
@@ -270,11 +282,40 @@ export function finishHerdReturn(state) {
   if (state.phase === 'returning') state.phase = 'idle';
 }
 
+// 浅湾椭圆的归一化坐标：<1 在区域内，=1 在边界，>1 在区域外。
+export function herdBayNorm(x, z, bay = HERD_BAY) {
+  const dx = x - bay.x;
+  const dz = z - bay.z;
+  const cos = Math.cos(bay.rotation);
+  const sin = Math.sin(bay.rotation);
+  const u = (dx * cos + dz * sin) / bay.rx;
+  const v = (-dx * sin + dz * cos) / bay.rz;
+  return u * u + v * v;
+}
+
+export function herdBayContains(x, z, bay = HERD_BAY) {
+  return herdBayNorm(x, z, bay) <= 1 + HERD_BAY_EPSILON;
+}
+
+// 浅湾边界的采样点（世界坐标）：测试用它校验「判定区域 = 显示区域」。
+export function herdBayBoundary(bay = HERD_BAY, segments = 64) {
+  const cos = Math.cos(bay.rotation);
+  const sin = Math.sin(bay.rotation);
+  const points = [];
+  for (let i = 0; i < segments; i += 1) {
+    const angle = (i / segments) * Math.PI * 2;
+    const lx = Math.cos(angle) * bay.rx;
+    const lz = Math.sin(angle) * bay.rz;
+    points.push({ x: bay.x + lx * cos - lz * sin, z: bay.z + lx * sin + lz * cos });
+  }
+  return points;
+}
+
 export function countFishInBay(fish) {
   let inside = 0;
   for (const item of fish ?? []) {
     if (!item || !Number.isFinite(item.x) || !Number.isFinite(item.z)) continue;
-    if (Math.hypot(item.x - HERD_BAY.x, item.z - HERD_BAY.z) <= HERD_BAY.radius) inside += 1;
+    if (herdBayContains(item.x, item.z)) inside += 1;
   }
   return inside;
 }

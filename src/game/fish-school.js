@@ -7,6 +7,7 @@ import {
   fishHoldDuration,
   fishRegroupDuration,
 } from './boids.js';
+import { groundHeightAt } from './island-terrain.js';
 
 export const FISH_SCHOOL_CENTERS = [[-39, 32], [-4, 11], [5, 8], [10, -7], [-14, -11], [36, 7]];
 // 两个原型：银白流线型（深水两群）与彩色圆润型（其余四群）。
@@ -167,8 +168,15 @@ function ensureVertexColors(geometry) {
 export const HERD_ANCHOR_FOLLOW_RATE = 1.5;
 // 放弃 / 成功后锚点平滑返回原位的速度。
 export const HERD_ANCHOR_RETURN_RATE = 1.0;
+// 鱼与海床的最小净空：鱼群进入浅湾时不会钻到海床/沙面以下（浅湾需要能看见鱼）。
+export const FISH_SEABED_CLEARANCE = 0.35;
+// 只影响渲染高度：逻辑 y 与 boids（含 3D 速度上限 / 逃散）保持原样，浅水湾里仍能看见鱼。
+export function fishDisplayY(fish, islands = []) {
+  const floor = Math.min(-0.45, groundHeightAt(fish.x, fish.z, islands) + FISH_SEABED_CLEARANCE);
+  return fish.y < floor ? floor : fish.y;
+}
 
-export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random }) {
+export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random, islands = [] }) {
   const loaded = await loadFishPrototypes();
   const uTime = { value: 0 };
   const units = [];
@@ -300,7 +308,8 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       const speed = Math.hypot(fish.vx, fish.vz);
       const angle = speed > .05 ? Math.atan2(fish.vx, fish.vz) : 0;
       const scale = fish.state === 'flee' ? 1.1 : 1;
-      instanceDummy.position.set(fish.x, fish.y, fish.z);
+      // 渲染高度不低于当地海床 + 净空：浅湾里鱼群可见；逻辑 y / boids 行为不变。
+      instanceDummy.position.set(fish.x, fishDisplayY(fish, islands), fish.z);
       instanceDummy.rotation.set(0, angle, 0);
       instanceDummy.scale.setScalar(scale * 1.05);
       instanceDummy.updateMatrix();

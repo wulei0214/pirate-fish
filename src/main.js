@@ -374,7 +374,7 @@ addEventListener('resize', resize);
 async function start() {
   const [visual, fish] = await Promise.all([
     loadBoatVisual(world),
-    createFishSystem({ world, quality, obstacles }),
+    createFishSystem({ world, quality, obstacles, islands }),
     loadPalmVisual(palmGroups),
   ]);
   boatObject = visual;

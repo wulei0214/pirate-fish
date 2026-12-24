@@ -42,27 +42,55 @@ const RING_FRAGMENT = `
 `;
 
 const BAY_VERTEX = `
-  varying vec2 vLocal;
+  attribute float aRadial;
+  varying float vRadial;
   void main() {
-    vLocal = position.xy;
+    vRadial = aRadial;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
+// 浅湾可视区域：与 herdBayContains 同一椭圆（中心淡光 + 边缘亮环），vRadial 为椭圆归一化半径。
 const BAY_FRAGMENT = `
   uniform float uTime;
   uniform vec3 uColor;
   uniform float uOpacity;
-  varying vec2 vLocal;
+  varying float vRadial;
   void main() {
-    float angle = atan(vLocal.y, vLocal.x);
-    float pulse = 0.68 + 0.32 * sin(uTime * 2.2 + angle * 3.0);
-    gl_FragColor = vec4(uColor, (0.34 + 0.24 * pulse) * uOpacity);
+    float rim = smoothstep(0.84, 0.965, vRadial) * (1.0 - smoothstep(0.985, 1.0, vRadial));
+    float pulse = 0.78 + 0.22 * sin(uTime * 2.2);
+    gl_FragColor = vec4(mix(uColor * 0.72, uColor, rim), (0.10 + 0.42 * rim) * pulse * uOpacity);
   }
 `;
 
-function makeRing({ name, inner, outer, segments, vertexShader, fragmentShader, color = '#ffe9a3', track = '#0d4f47' }) {
-  const geometry = new THREE.RingGeometry(inner, outer, segments, 1);
+// 浅湾椭圆网格（XZ 平面，原点在浅湾中心）：与 HERD_BAY / herdBayContains 共用同一份椭圆参数。
+export function createHerdBayGeometry(bay = HERD_BAY, segments = 72) {
+  const cos = Math.cos(bay.rotation);
+  const sin = Math.sin(bay.rotation);
+  const positions = [0, 0, 0];
+  const radials = [0];
+  for (let i = 0; i < segments; i += 1) {
+    const angle = (i / segments) * Math.PI * 2;
+    const lx = Math.cos(angle) * bay.rx;
+    const lz = Math.sin(angle) * bay.rz;
+    positions.push(lx * cos - lz * sin, 0, lx * sin + lz * cos);
+    radials.push(1);
+  }
+  const indices = [];
+  for (let i = 0; i < segments; i += 1) {
+    const next = (i + 1) % segments;
+    indices.push(0, 1 + next, 1 + i);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aRadial', new THREE.Float32BufferAttribute(radials, 1));
+  geometry.setIndex(indices);
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function makeRing({ name, geometry: suppliedGeometry = null, inner = 0, outer = 1, segments = 48, vertexShader, fragmentShader, color = '#ffe9a3', track = '#0d4f47' }) {
+  const geometry = suppliedGeometry ?? new THREE.RingGeometry(inner, outer, segments, 1);
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -112,9 +140,7 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
   world.add(observationRing);
   const bayRing = makeRing({
     name: 'herd-bay-ring',
-    inner: 6.25,
-    outer: 7.06,
-    segments: 72,
+    geometry: createHerdBayGeometry(HERD_BAY),
     vertexShader: BAY_VERTEX,
     fragmentShader: BAY_FRAGMENT,
     color: '#ffe08a',
