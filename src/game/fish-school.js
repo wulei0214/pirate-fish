@@ -119,6 +119,9 @@ function makeFallbackFish(color, scale = 1) {
 }
 
 async function loadFishPrototypes() {
+  // Node 测试环境没有页面 URL，相对 GLB 路径无法 fetch：直接走几何兜底。
+  // （FileLoader 在同步 throw 后会把 loading[url] 留在内部表里，重复调用会挂起。）
+  if (typeof location === 'undefined') return FISH_PROTOTYPES.map(() => null);
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
   return Promise.all(FISH_PROTOTYPES.map(prototype => new Promise(resolve => {
@@ -160,13 +163,23 @@ function ensureVertexColors(geometry) {
   return geometry;
 }
 
-export async function createFishSystem({ world, quality, obstacles = [] }) {
+// 赶鱼时锚点向鱼群实时中心靠近的速度：每步 min(1, 1.5 × dt)。
+export const HERD_ANCHOR_FOLLOW_RATE = 1.5;
+// 放弃 / 成功后锚点平滑返回原位的速度。
+export const HERD_ANCHOR_RETURN_RATE = 1.0;
+
+export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random }) {
   const loaded = await loadFishPrototypes();
   const uTime = { value: 0 };
   const units = [];
   const instancers = [];
   const schoolGroups = Array.from({ length: FISH_SCHOOL_CENTERS.length }, () => []);
   const plan = planFishInstances(quality);
+  // 可变锚点：初值即 FISH_SCHOOL_CENTERS（原常量不改）；每条鱼记录相对锚点的 home 偏移。
+  const baseAnchors = FISH_SCHOOL_CENTERS.map(([x, z]) => ({ x, z }));
+  const anchors = baseAnchors.map(anchor => ({ ...anchor }));
+  const anchorHolds = baseAnchors.map(() => 0);
+  let herdSchoolId = null;
 
   FISH_PROTOTYPES.forEach((prototype, index) => {
     const source = loaded[index];
@@ -192,20 +205,24 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
     const instancer = instancers[prototypeIndex];
     for (let i = 0; i < quality.fishPerSchool; i += 1) {
       const position = {
-        x: cx + (Math.random() - .5) * 8,
-        y: -0.62 - Math.random() * 0.7,
-        z: cz + (Math.random() - .5) * 6,
+        x: cx + (rng() - .5) * 8,
+        y: -0.62 - rng() * 0.7,
+        z: cz + (rng() - .5) * 6,
       };
       const instanceIndex = instancer.nextIndex;
       instancer.nextIndex += 1;
+      const homeX = cx + (rng() - .5) * 2.5;
+      const homeZ = cz + (rng() - .5) * 2.5;
       const fish = createFish({
         x: position.x,
         y: position.y,
         z: position.z,
-        homeX: cx + (Math.random() - .5) * 2.5,
-        homeZ: cz + (Math.random() - .5) * 2.5,
+        homeX,
+        homeZ,
         seed: school * 100 + i + 1,
       });
+      fish.anchorOffsetX = homeX - cx;
+      fish.anchorOffsetZ = homeZ - cz;
       fish.schoolId = school;
       fish.instance = instancer;
       fish.instanceIndex = instanceIndex;
@@ -225,14 +242,53 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
     uTime.value = Number.isFinite(time) ? time : uTime.value + dt;
     const boatThreat = { x: boat.x, y: 0, z: boat.z, heading: boat.heading };
     const threatRadius = 4.6 + Math.min(Math.abs(boat.speed) * .35, 3);
+    const safeDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    // 每群实时中心（推进锚点前先取鱼群当前均值）。
+    const centers = schoolGroups.map(schoolFish => {
+      let x = 0;
+      let z = 0;
+      for (const fish of schoolFish) {
+        x += fish.x;
+        z += fish.z;
+      }
+      return { x: x / Math.max(1, schoolFish.length), z: z / Math.max(1, schoolFish.length) };
+    });
+    for (let school = 0; school < anchors.length; school += 1) {
+      const anchor = anchors[school];
+      const base = baseAnchors[school];
+      if (anchorHolds[school] > 0) {
+        // 成功后停在浅湾：保持锚点不动，等待保持期结束
+        anchorHolds[school] = Math.max(0, anchorHolds[school] - safeDt);
+      } else if (herdSchoolId === school) {
+        // 赶鱼中：只有群内有鱼在 flee 时才把锚点拉向鱼群实时中心
+        if (schoolGroups[school].some(fish => fish.state === 'flee')) {
+          const k = Math.min(1, HERD_ANCHOR_FOLLOW_RATE * safeDt);
+          anchor.x += (centers[school].x - anchor.x) * k;
+          anchor.z += (centers[school].z - anchor.z) * k;
+        }
+      } else if (Math.hypot(anchor.x - base.x, anchor.z - base.z) > 1e-4) {
+        // 未开启赶鱼（含放弃 / 保持期结束）：锚点平滑返回原位
+        const k = Math.min(1, HERD_ANCHOR_RETURN_RATE * safeDt);
+        anchor.x += (base.x - anchor.x) * k;
+        anchor.z += (base.z - anchor.z) * k;
+        if (Math.hypot(anchor.x - base.x, anchor.z - base.z) < 0.02) {
+          anchor.x = base.x;
+          anchor.z = base.z;
+        }
+      }
+    }
     for (const fish of units) {
-      const center = FISH_SCHOOL_CENTERS[fish.schoolId];
+      const anchor = anchors[fish.schoolId];
+      // 每条鱼的家 = 当前锚点 + 相对偏移；群心 = 当前锚点
+      fish.homeX = anchor.x + fish.anchorOffsetX;
+      fish.homeZ = anchor.z + fish.anchorOffsetZ;
+      const center = anchor;
       const neighbors = schoolGroups[fish.schoolId];
       stepFish(fish, {
         dt,
         boat: boatThreat,
         threatRadius,
-        schoolCenter: { x: center[0], y: -1.2, z: center[1] },
+        schoolCenter: { x: center.x, y: -1.2, z: center.z },
         bounds: { x: 98, z: 98 },
         neighbors,
         obstacles,
@@ -255,6 +311,36 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
 
   function getStats() {
     return summarizeFishStats(units);
+  }
+
+  function setHerdSchool(id) {
+    if (id === null || id === undefined) {
+      herdSchoolId = null;
+      return;
+    }
+    const index = Number(id);
+    herdSchoolId = Number.isInteger(index) && index >= 0 && index < anchors.length ? index : null;
+  }
+
+  // 成功后让锚点停在当前位置：seconds 秒内不移动、也不返回原位；到期后平滑返回。
+  function holdAnchor(id, seconds) {
+    const index = Number(id);
+    if (!Number.isInteger(index) || index < 0 || index >= anchors.length) return;
+    anchorHolds[index] = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+  }
+
+  function getAnchors() {
+    return anchors.map((anchor, school) => ({
+      x: anchor.x,
+      z: anchor.z,
+      baseX: baseAnchors[school].x,
+      baseZ: baseAnchors[school].z,
+      hold: anchorHolds[school],
+    }));
+  }
+
+  function getSchoolFish(id) {
+    return schoolGroups[id] ?? [];
   }
 
   // 图鉴用：每群实时中心（鱼当前位置均值）、数量与 alert / flee 计数；只读，不改变鱼的行为。
@@ -283,5 +369,17 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
     });
   }
 
-  return { units, instancers, uTime, update, getStats, getSchoolStatus };
+  return {
+    units,
+    instancers,
+    uTime,
+    update,
+    getStats,
+    getSchoolStatus,
+    setHerdSchool,
+    holdAnchor,
+    getAnchors,
+    getSchoolFish,
+    getHerdSchool: () => herdSchoolId,
+  };
 }

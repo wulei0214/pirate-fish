@@ -107,3 +107,32 @@ test('mobile CSS keeps the codex buttons clear of the reset button and the touch
   assert.match(css, /\.hud-codex\s*\{[^}]*top:/);
   assert.match(css, /\.touch-controls\s*\{[^}]*bottom:/);
 });
+
+test('herd UI exposes start/abandon button, bay glow ring and in-bay counter outside aria-live', () => {
+  const html = read('index.html');
+  for (const id of ['herd-toggle', 'herd-status']) assert.match(html, new RegExp(`id="${id}"`), `missing #${id}`);
+  const liveSections = [...html.matchAll(/<section[^>]*aria-live="polite"[^>]*>[\s\S]*?<\/section>/g)].map(match => match[0]);
+  for (const id of ['herd-toggle', 'herd-status']) {
+    assert.ok(!liveSections[0].includes(`id="${id}"`), `#${id} must live outside the aria-live region`);
+  }
+  assert.match(html, /id="herd-toggle"[^>]*>赶鱼</);
+  const ui = read('src/game/gameplay-ui.js');
+  assert.match(ui, /#herd-toggle/);
+  assert.match(ui, /#herd-status/);
+  assert.match(ui, /herd-bay-ring/);
+  assert.match(ui, /BAY_FRAGMENT/);
+  assert.match(ui, /herdButtonLabel/);
+  assert.match(ui, /herdStatusText/);
+  assert.match(ui, /abandonHerd/);
+  assert.match(ui, /startHerd/);
+  assert.match(ui, /bayRing\.visible/, 'the bay ring only shows while herding');
+  const css = read('src/styles.css');
+  assert.match(css, /\.herd-status\s*\{/);
+  assert.match(css, /\.hud-button\[disabled\]/);
+  const main = read('src/main.js');
+  assert.match(main, /stepHerd/);
+  assert.match(main, /setHerdSchool/);
+  assert.match(main, /holdAnchor/);
+  assert.match(main, /finishHerdReturn/);
+  assert.match(main, /赶鱼成功/);
+});

@@ -12,13 +12,21 @@ import { bindControls } from './game/controls.js';
 import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
 import {
   FISH_SPECIES,
+  HERD_BAY,
+  HERD_STAY_DURATION,
+  HERD_TARGET_SCHOOL,
+  abandonHerd,
   clearCodexState,
   codexRows,
+  createHerdState,
+  finishHerdReturn,
   isManualDriving,
   loadCodexState,
   manualMove,
   observationProgress,
   persistCodexState,
+  startHerd,
+  stepHerd,
   stepObservation,
 } from './game/gameplay.js';
 import { createGameplayUI } from './game/gameplay-ui.js';
@@ -56,6 +64,7 @@ let boatObject = null;
 const boatWakeTrail = createWakeTrail();
 let fishSystem = null;
 const codex = loadCodexState();
+const herd = createHerdState();
 let gameplayUI = null;
 let renderedFrames = 0;
 let framePasses = {
@@ -170,17 +179,49 @@ function updateBoat(dt) {
   updateIslandStatus();
 }
 
+function beginHerd() {
+  if (!fishSystem || herd.phase !== 'idle') return;
+  startHerd(herd);
+  fishSystem.setHerdSchool(HERD_TARGET_SCHOOL);
+}
+
+function cancelHerd() {
+  if (herd.phase !== 'herding') return;
+  abandonHerd(herd);
+  fishSystem?.setHerdSchool(null);
+}
+
+function updateHerd(dt) {
+  if (!fishSystem) return;
+  const fish = fishSystem.getSchoolFish(HERD_TARGET_SCHOOL);
+  const events = stepHerd(herd, dt, { fish });
+  for (const event of events) {
+    if (event.type !== 'herd-success') continue;
+    // 成功后：停止赶鱼，锚点停在浅湾 20 秒，再平滑返回原位
+    fishSystem.setHerdSchool(null);
+    fishSystem.holdAnchor(HERD_TARGET_SCHOOL, HERD_STAY_DURATION);
+    gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒`);
+  }
+  if (herd.phase === 'returning') {
+    const anchor = fishSystem.getAnchors()[HERD_TARGET_SCHOOL];
+    if (!anchor || Math.hypot(anchor.x - anchor.baseX, anchor.z - anchor.baseZ) < 0.15) finishHerdReturn(herd);
+  }
+}
+
 updateCameraProjection();
 snapCamera();
 gameplayUI = createGameplayUI({
   world,
   codex,
+  herd,
   actions: {
     clearCodex: () => {
       clearCodexState(codex);
       persistCodexState(codex);
       gameplayUI?.showToast('已清空图鉴记录');
     },
+    startHerd: beginHerd,
+    abandonHerd: cancelHerd,
   },
 });
 bindControls({
@@ -289,6 +330,22 @@ window.__pirateGame = {
     clearCodexState(codex);
     persistCodexState(codex);
   },
+  getHerdState: () => ({
+    phase: herd.phase,
+    elapsed: herd.elapsed,
+    inside: herd.inside,
+    total: herd.total,
+    insideRatio: herd.insideRatio,
+    successAt: herd.successAt,
+    stay: herd.stay,
+    targetSchoolId: herd.targetSchoolId,
+    bay: { ...HERD_BAY },
+    anchor: fishSystem ? fishSystem.getAnchors()[HERD_TARGET_SCHOOL] : null,
+    bayRingVisible: Boolean(gameplayUI?.bayRing.visible),
+    buttonDisabled: Boolean(document.querySelector('#herd-toggle')?.disabled),
+  }),
+  startHerd: () => beginHerd(),
+  abandonHerd: () => cancelHerd(),
   setCodexPanel: open => gameplayUI?.setPanel(Boolean(open)),
   isCodexPanelOpen: () => Boolean(gameplayUI?.isPanelOpen()),
   setAutoTarget: (x, z) => setPointerTarget({ x, z }),
@@ -302,7 +359,8 @@ window.__pirateGame = {
     fishSystem?.update(dt, boat, performance.now() / 1000);
     const schools = fishSystem?.getSchoolStatus() ?? [];
     stepObservation(codex, dt, { boat, schools });
-    gameplayUI?.update(dt, { schools });
+    updateHerd(dt);
+    gameplayUI?.update(dt, { schools, time: performance.now() / 1000 });
     return window.__pirateGame.getState();
   },
 };
@@ -357,7 +415,8 @@ async function start() {
       const species = FISH_SPECIES.find(item => item.id === event.speciesId);
       gameplayUI.showToast(`发现新鱼种：${species?.name ?? event.speciesId}`);
     }
-    gameplayUI.update(dt, { schools });
+    updateHerd(dt);
+    gameplayUI.update(dt, { schools, time: t });
     reef?.update(t);
     updateCamera(dt);
     updateWater(ocean, t, boat);

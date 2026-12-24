@@ -221,3 +221,102 @@ export function stepObservation(state, dt, { boat, schools = [] } = {}) {
   }
   return events;
 }
+
+// ---------- 赶鱼入湾（关卡状态机） ----------
+
+export const HERD_TARGET_SCHOOL = 0;
+export const HERD_BAY = Object.freeze({ x: -50, z: 43, radius: 7 });
+export const HERD_SUCCESS_RATIO = 0.7;
+export const HERD_HOLD_DURATION = 1;
+export const HERD_STAY_DURATION = 20;
+
+export function createHerdState() {
+  return {
+    phase: 'idle',
+    targetSchoolId: HERD_TARGET_SCHOOL,
+    elapsed: 0,
+    inside: 0,
+    total: 0,
+    insideRatio: 0,
+    insideTime: 0,
+    successAt: null,
+    stay: 0,
+  };
+}
+
+export function startHerd(state) {
+  state.phase = 'herding';
+  state.elapsed = 0;
+  state.inside = 0;
+  state.total = 0;
+  state.insideRatio = 0;
+  state.insideTime = 0;
+  state.successAt = null;
+  state.stay = 0;
+}
+
+export function abandonHerd(state) {
+  state.phase = 'idle';
+  state.elapsed = 0;
+  state.inside = 0;
+  state.total = 0;
+  state.insideRatio = 0;
+  state.insideTime = 0;
+  state.successAt = null;
+  state.stay = 0;
+}
+
+export function finishHerdReturn(state) {
+  if (state.phase === 'returning') state.phase = 'idle';
+}
+
+export function countFishInBay(fish) {
+  let inside = 0;
+  for (const item of fish ?? []) {
+    if (!item || !Number.isFinite(item.x) || !Number.isFinite(item.z)) continue;
+    if (Math.hypot(item.x - HERD_BAY.x, item.z - HERD_BAY.z) <= HERD_BAY.radius) inside += 1;
+  }
+  return inside;
+}
+
+// 实时统计圈内鱼数；herding 中累计 ≥70% 保持 1 秒 → success；
+// success 保持 20 秒 → returning（锚点由 fish-school.js 平滑返回原位）。
+export function stepHerd(state, dt, { fish = [] } = {}) {
+  const step = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  const events = [];
+  state.total = Array.isArray(fish) ? fish.length : 0;
+  state.inside = countFishInBay(fish);
+  state.insideRatio = state.total ? state.inside / state.total : 0;
+  if (state.phase === 'idle' || state.phase === 'returning') return events;
+  if (state.phase === 'herding') {
+    state.elapsed += step;
+    if (state.insideRatio >= HERD_SUCCESS_RATIO - 1e-9) state.insideTime += step;
+    else state.insideTime = 0;
+    if (state.insideTime >= HERD_HOLD_DURATION - 1e-9) {
+      state.phase = 'success';
+      state.successAt = state.elapsed;
+      state.stay = HERD_STAY_DURATION;
+      state.insideTime = 0;
+      events.push({ type: 'herd-success', elapsed: state.elapsed, inside: state.inside, total: state.total });
+    }
+  } else if (state.phase === 'success') {
+    state.stay = Math.max(0, state.stay - step);
+    if (state.stay <= 1e-9) {
+      state.stay = 0;
+      state.phase = 'returning';
+      events.push({ type: 'herd-return' });
+    }
+  }
+  return events;
+}
+
+export function herdStatusText(state) {
+  if (state.phase === 'idle' || state.phase === 'returning') return '';
+  const base = `入湾 ${state.inside}/${state.total}`;
+  if (state.phase === 'success') return `${base} · 成功 ${state.successAt.toFixed(1)} 秒`;
+  return base;
+}
+
+export function herdButtonLabel(state) {
+  return state.phase === 'herding' ? '放弃' : '赶鱼';
+}

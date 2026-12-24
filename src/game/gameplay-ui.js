@@ -1,5 +1,14 @@
 import * as THREE from 'three';
-import { EMPTY_SPECIES_LABEL, FISH_SPECIES, codexRows, discoveredCount, observationProgress } from './gameplay.js';
+import {
+  EMPTY_SPECIES_LABEL,
+  FISH_SPECIES,
+  HERD_BAY,
+  codexRows,
+  discoveredCount,
+  herdButtonLabel,
+  herdStatusText,
+  observationProgress,
+} from './gameplay.js';
 
 // 观察进度环浮在水面以上的高度（与轨道指示环一致）。
 export const OBSERVATION_RING_Y = 0.24;
@@ -82,7 +91,7 @@ function setButtonText(button, text) {
   if (button && button.textContent !== text) button.textContent = text;
 }
 
-export function createGameplayUI({ world, codex, actions = {} }) {
+export function createGameplayUI({ world, codex, herd, actions = {} }) {
   const panel = document.querySelector('#codex-panel');
   const toggle = document.querySelector('#codex-toggle');
   const list = document.querySelector('#codex-list');
@@ -90,6 +99,8 @@ export function createGameplayUI({ world, codex, actions = {} }) {
   const confirmButton = document.querySelector('#codex-clear-confirm');
   const cancelButton = document.querySelector('#codex-clear-cancel');
   const toast = document.querySelector('#toast');
+  const herdToggle = document.querySelector('#herd-toggle');
+  const herdStatus = document.querySelector('#herd-status');
   const observationRing = makeRing({
     name: 'codex-observation-ring',
     inner: 1.25,
@@ -99,6 +110,18 @@ export function createGameplayUI({ world, codex, actions = {} }) {
     fragmentShader: RING_FRAGMENT,
   });
   world.add(observationRing);
+  const bayRing = makeRing({
+    name: 'herd-bay-ring',
+    inner: 6.25,
+    outer: 7.06,
+    segments: 72,
+    vertexShader: BAY_VERTEX,
+    fragmentShader: BAY_FRAGMENT,
+    color: '#ffe08a',
+    track: '#ffb347',
+  });
+  bayRing.position.set(HERD_BAY.x, OBSERVATION_RING_Y, HERD_BAY.z);
+  world.add(bayRing);
 
   let panelOpen = false;
   let toastLeft = 0;
@@ -164,10 +187,15 @@ export function createGameplayUI({ world, codex, actions = {} }) {
     setConfirming(false);
     renderCodex();
   });
+  herdToggle?.addEventListener('click', () => {
+    if (!herd) return;
+    if (herd.phase === 'herding') actions.abandonHerd?.();
+    else if (herd.phase === 'idle') actions.startHerd?.();
+  });
   renderCodex();
 
   return {
-    update(dt, { schools = [] } = {}) {
+    update(dt, { schools = [], time = 0 } = {}) {
       const targetId = codex.targetSchoolId;
       const progress = observationProgress(codex);
       const target = targetId == null ? null : schools.find(school => school.id === targetId);
@@ -181,6 +209,23 @@ export function createGameplayUI({ world, codex, actions = {} }) {
       const key = codex.discovered.join(',');
       if (key !== lastDiscoveredKey) renderCodex();
       setButtonText(toggle, formatCodexButton(codex));
+      if (herd) {
+        if (herdToggle) {
+          setButtonText(herdToggle, herdButtonLabel(herd));
+          herdToggle.disabled = herd.phase === 'success' || herd.phase === 'returning';
+        }
+        const herdActive = herd.phase === 'herding' || herd.phase === 'success';
+        bayRing.visible = herdActive;
+        if (herdActive) {
+          bayRing.position.set(HERD_BAY.x, OBSERVATION_RING_Y, HERD_BAY.z);
+          bayRing.material.uniforms.uTime.value = time;
+        }
+        if (herdStatus) {
+          const text = herdStatusText(herd);
+          if (herdStatus.textContent !== text) herdStatus.textContent = text;
+          herdStatus.hidden = text === '';
+        }
+      }
       if (toastLeft > 0) {
         toastLeft = Math.max(0, toastLeft - Math.max(0, Number.isFinite(dt) ? dt : 0));
         if (toastLeft === 0 && toast) toast.hidden = true;
@@ -190,11 +235,15 @@ export function createGameplayUI({ world, codex, actions = {} }) {
     setPanel,
     isPanelOpen: () => panelOpen,
     observationRing,
+    bayRing,
     dispose() {
       removeEventListener('keydown', onKeyDown);
       world.remove(observationRing);
+      world.remove(bayRing);
       observationRing.geometry.dispose();
       observationRing.material.dispose();
+      bayRing.geometry.dispose();
+      bayRing.material.dispose();
       if (toast) toast.hidden = true;
     },
   };
