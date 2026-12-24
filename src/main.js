@@ -187,7 +187,7 @@ window.__pirateGame = {
       headingVelocity: boat.headingVelocity,
       velocity: { x: boat.vx, z: boat.vz },
     },
-    fish: fishSystem ? fishSystem.getStats() : { total: 0, animated: 0, instanced: 0, fleeing: 0, recovering: 0, clipCount: 0 },
+    fish: fishSystem ? fishSystem.getStats() : { total: 0, animated: 0, instanced: 0, fleeing: 0, recovering: 0, pending: 0, clipCount: 0 },
     island: currentIsland,
     autoTarget: autoTarget ? { ...autoTarget } : null,
     quality: quality.name,

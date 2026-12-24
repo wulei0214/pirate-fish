@@ -1,11 +1,36 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createFish, stepFish } from './boids.js';
+import {
+  createFish,
+  stepFish,
+  fishReactionDelay,
+  fishHoldDuration,
+  fishRegroupDuration,
+} from './boids.js';
 
 export const FISH_SCHOOL_CENTERS = [[-39, 32], [-4, 11], [5, 8], [10, -7], [-14, -11], [36, 7]];
 const FISH_NAMES = ['reef-blue', 'sun-yellow', 'coral-pink', 'deep-indigo', 'mint-stripe', 'ember-orange'];
 const FALLBACK_COLORS = [0x2088c9, 0xf2ad2f, 0xec587b, 0x283780, 0x28b78f, 0xef5d2c];
 const instanceDummy = new THREE.Object3D();
+
+// getState().fish 的统计口径：保留旧字段，新增 pending（警觉错峰中）。
+export function summarizeFishStats(units) {
+  let animated = 0;
+  let instanced = 0;
+  let fleeing = 0;
+  let recovering = 0;
+  let pending = 0;
+  let clipCount = 0;
+  for (const fish of units) {
+    if (fish.object) animated += 1;
+    if (fish.instance) instanced += 1;
+    if (fish.state === 'flee') fleeing += 1;
+    if (fish.state === 'recover' || fish.state === 'regroup') recovering += 1;
+    if (fish.state === 'alert') pending += 1;
+    if (fish.mixer) clipCount += 1;
+  }
+  return { total: units.length, animated, instanced, fleeing, recovering, pending, clipCount };
+}
 
 function makeFallbackFish(color, scale = 1) {
   const group = new THREE.Group();
@@ -120,6 +145,9 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
       fish.baseScale = object ? object.scale.clone() : new THREE.Vector3(1.05, 1.05, 1.05);
       fish.instance = instance;
       fish.instanceIndex = instanceIndex;
+      fish.reactionDelay = fishReactionDelay(fish.seed);
+      fish.holdDuration = fishHoldDuration(fish.seed);
+      fish.regroupDuration = fishRegroupDuration(fish.seed);
       units.push(fish);
       schoolGroups[school].push(fish);
       if (object && source?.clips?.length) {
@@ -132,7 +160,7 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
   }
 
   function update(dt, boat) {
-    const boatThreat = { x: boat.x, y: 0, z: boat.z };
+    const boatThreat = { x: boat.x, y: 0, z: boat.z, heading: boat.heading };
     const threatRadius = 4.6 + Math.min(Math.abs(boat.speed) * .35, 3);
     for (const fish of units) {
       const center = FISH_SCHOOL_CENTERS[fish.schoolId];
@@ -145,6 +173,10 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
         bounds: { x: 98, z: 98 },
         neighbors,
         obstacles,
+        reactionDelay: fish.reactionDelay,
+        holdDuration: fish.holdDuration,
+        regroupDuration: fish.regroupDuration,
+        lateralSpread: 1,
       });
       const speed = Math.hypot(fish.vx, fish.vz);
       const angle = speed > .05 ? Math.atan2(fish.vx, fish.vz) : 0;
@@ -167,14 +199,7 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
   }
 
   function getStats() {
-    return {
-      total: units.length,
-      animated: units.filter(f => f.object).length,
-      instanced: units.filter(f => f.instance).length,
-      fleeing: units.filter(f => f.state === 'flee').length,
-      recovering: units.filter(f => f.state === 'recover').length,
-      clipCount: mixers.length,
-    };
+    return summarizeFishStats(units);
   }
 
   return { units, mixers, instancers, update, getStats };
