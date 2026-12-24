@@ -257,5 +257,31 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
     return summarizeFishStats(units);
   }
 
-  return { units, instancers, uTime, update, getStats };
+  // 图鉴用：每群实时中心（鱼当前位置均值）、数量与 alert / flee 计数；只读，不改变鱼的行为。
+  function getSchoolStatus() {
+    return FISH_SCHOOL_CENTERS.map((center, schoolId) => {
+      const schoolFish = schoolGroups[schoolId];
+      let x = 0;
+      let z = 0;
+      let alert = 0;
+      let flee = 0;
+      for (const fish of schoolFish) {
+        x += fish.x;
+        z += fish.z;
+        if (fish.state === 'alert') alert += 1;
+        if (fish.state === 'flee') flee += 1;
+      }
+      const count = schoolFish.length;
+      return {
+        id: schoolId,
+        x: count ? x / count : center[0],
+        z: count ? z / count : center[1],
+        count,
+        alert,
+        flee,
+      };
+    });
+  }
+
+  return { units, instancers, uTime, update, getStats, getSchoolStatus };
 }
