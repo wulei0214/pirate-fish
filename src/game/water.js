@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { getIslandShoreRadiusRatio, PORT_SHORE } from './scene-art.js';
 
 export const WATER_PALETTE = Object.freeze({
-  lagoon: '#afd8bf', shallow: '#53bdb7', deep: '#216f93', abyss: '#164b72',
+  lagoon: '#c2ecd9', shallow: '#5cc9bd', deep: '#1d7092', abyss: '#124662',
 });
 export const WATER_ART = Object.freeze({ caustic: 0.075, wavelet: 0.065, foamOpacity: 0.32 });
 export const WATER_SHORE_RADIUS = 0.96 * getIslandShoreRadiusRatio('port');
@@ -131,7 +131,9 @@ const FRAGMENT = /* glsl */`
     float rawThickness = max(texture2D(tUnderwaterDepth, screenUv).r - gl_FragCoord.z, 0.0) * cameraRange;
     vec2 uv = clamp(screenUv + normal.xz * 0.012 * smoothstep(0.2, 2.0, rawThickness), vec2(0.002), vec2(0.998));
     float thickness = max(texture2D(tUnderwaterDepth, uv).r - gl_FragCoord.z, 0.0) * cameraRange;
-    float clarity = min(exp(-thickness * 0.52), 0.78);
+    float clarity = min(exp(-thickness * 0.42), 0.92);
+    // 深水海床块淡出：只在厚度 2.4–3.4 的区间过渡，避免深水透出灰色海床块。
+    float seabedFade = 1.0 - smoothstep(2.4, 3.4, thickness);
     vec3 underwater = texture2D(tUnderwater, uv).rgb;
 
     float shore = 1000.0;
@@ -150,7 +152,7 @@ const FRAGMENT = /* glsl */`
     base = mix(base, abyssColor, smoothstep(30.0, 95.0, boatDistance) * (1.0 - shallow) * 0.45);
     base = mix(base, shallowColor, nearBoat * (1.0 - shallow) * 0.3);
     // 越浅越透：鱼、珊瑚、水下沙坡可见；深处由水色和深度衰减吞没。
-    vec3 waterColor = mix(base, underwater * mix(vec3(1.0), base * 1.6, 0.35), clarity);
+    vec3 waterColor = mix(base, underwater * mix(vec3(1.0), base * 1.6, 0.22), clarity * seabedFade);
     waterColor = mix(waterColor, skyColor, min(fresnel, 0.28));
 
     vec3 halfway = normalize(sunDirection + toEye);

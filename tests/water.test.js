@@ -33,12 +33,28 @@ test('water shader reads depth-based underwater clarity instead of Water2 reflec
   assert.equal(typeof water.renderUnderwater, 'function');
   assert.match(shader.fragmentShader, /uniform sampler2D tUnderwater;/);
   assert.match(shader.fragmentShader, /uniform sampler2D tUnderwaterDepth;/);
-  assert.match(shader.fragmentShader, /float clarity = min\(exp\(-thickness \* 0\.52\), 0\.78\);/);
+  assert.match(shader.fragmentShader, /float clarity = min\(exp\(-thickness \* 0\.42\), 0\.92\);/);
   assert.doesNotMatch(shader.fragmentShader, /tReflectionMap|tRefractionMap/);
   const material = new THREE.ShaderMaterial(shader);
   assert.ok(material.uniforms.tUnderwater);
   assert.ok(material.uniforms.tUnderwaterDepth);
   assert.equal(material.uniforms.cameraRange.value, 500);
+  material.dispose();
+});
+
+test('R2a water palette and underwater mix clear the shallows and deepen the sea', () => {
+  const shader = water.createWaterShader({ islands: scene.ISLANDS, quality: { name: 'high' } });
+  const material = new THREE.ShaderMaterial(shader);
+  assert.equal(material.uniforms.lagoonColor.value.getHexString(), 'c2ecd9');
+  assert.equal(material.uniforms.shallowColor.value.getHexString(), '5cc9bd');
+  assert.equal(material.uniforms.deepColor.value.getHexString(), '1d7092');
+  assert.equal(material.uniforms.abyssColor.value.getHexString(), '124662');
+  assert.match(shader.fragmentShader, /mix\(vec3\(1\.0\), base \* 1\.6, 0\.22\)/);
+  assert.match(shader.fragmentShader, /float seabedFade = 1\.0 - smoothstep\(2\.4, 3\.4, thickness\);/);
+  assert.match(shader.fragmentShader, /clarity \* seabedFade/);
+  assert.equal(material.uniforms.waveStrength.value, 0.14);
+  assert.equal(material.uniforms.highlightStrength.value, 0.08);
+  assert.equal(material.uniforms.foamStrength.value, 0.32);
   material.dispose();
 });
 
