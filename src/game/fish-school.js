@@ -8,6 +8,7 @@ import {
   fishRegroupDuration,
 } from './boids.js';
 import { groundHeightAt } from './island-terrain.js';
+import { SPLASH_GROUP_COOLDOWN } from './splash-particles.js';
 
 export const FISH_SCHOOL_CENTERS = [[-39, 32], [-4, 11], [5, 8], [10, -7], [-14, -11], [36, 7]];
 // 两个原型：银白流线型（深水两群）与彩色圆润型（其余四群）。
@@ -176,7 +177,7 @@ export function fishDisplayY(fish, islands = []) {
   return fish.y < floor ? floor : fish.y;
 }
 
-export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random, islands = [] }) {
+export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random, islands = [], onSplash = null }) {
   const loaded = await loadFishPrototypes();
   const uTime = { value: 0 };
   const units = [];
@@ -187,6 +188,9 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
   const baseAnchors = FISH_SCHOOL_CENTERS.map(([x, z]) => ({ x, z }));
   const anchors = baseAnchors.map(anchor => ({ ...anchor }));
   const anchorHolds = baseAnchors.map(() => 0);
+  // 惊散水花：按群聚合（每条鱼 state 从非 flee → flee 计一次“新惊散”），群级时钟与冷却。
+  const splashState = baseAnchors.map(() => ({ lastTime: -Infinity, bursts: 0 }));
+  let systemClock = 0;
   let herdSchoolId = null;
 
   FISH_PROTOTYPES.forEach((prototype, index) => {
@@ -251,6 +255,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     const boatThreat = { x: boat.x, y: 0, z: boat.z, heading: boat.heading };
     const threatRadius = 4.6 + Math.min(Math.abs(boat.speed) * .35, 3);
     const safeDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    systemClock += safeDt;
     // 每群实时中心（推进锚点前先取鱼群当前均值）。
     const centers = schoolGroups.map(schoolFish => {
       let x = 0;
@@ -285,6 +290,13 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
         }
       }
     }
+    // 惊散水花检测：记录推进前各群 flee 数，以及本步从非 flee 真正进入 flee 的鱼数。
+    const fleeBefore = schoolGroups.map(schoolFish => {
+      let count = 0;
+      for (const fish of schoolFish) if (fish.state === 'flee') count += 1;
+      return count;
+    });
+    const newlyFlee = schoolGroups.map(() => 0);
     for (const fish of units) {
       const anchor = anchors[fish.schoolId];
       // 每条鱼的家 = 当前锚点 + 相对偏移；群心 = 当前锚点
@@ -292,6 +304,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       fish.homeZ = anchor.z + fish.anchorOffsetZ;
       const center = anchor;
       const neighbors = schoolGroups[fish.schoolId];
+      const stateBefore = fish.state;
       stepFish(fish, {
         dt,
         boat: boatThreat,
@@ -305,6 +318,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
         regroupDuration: fish.regroupDuration,
         lateralSpread: 1,
       });
+      if (stateBefore !== 'flee' && fish.state === 'flee') newlyFlee[fish.schoolId] += 1;
       const speed = Math.hypot(fish.vx, fish.vz);
       const angle = speed > .05 ? Math.atan2(fish.vx, fish.vz) : 0;
       const scale = fish.state === 'flee' ? 1.1 : 1;
@@ -314,6 +328,32 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       instanceDummy.scale.setScalar(scale * 1.05);
       instanceDummy.updateMatrix();
       fish.instance.mesh.setMatrixAt(fish.instanceIndex, instanceDummy.matrix);
+    }
+    // 群级聚合：一群在一次连续惊散（此前没有鱼在 flee）且冷却已过时只发一次；错峰进入 flee 的鱼不再重复触发。
+    for (let school = 0; school < schoolGroups.length; school += 1) {
+      if (newlyFlee[school] <= 0 || fleeBefore[school] > 0) continue;
+      const state = splashState[school];
+      if (systemClock - state.lastTime < SPLASH_GROUP_COOLDOWN - 1e-9) continue;
+      state.lastTime = systemClock;
+      state.bursts += 1;
+      const group = schoolGroups[school];
+      let sumX = 0;
+      let sumZ = 0;
+      for (const fish of group) {
+        sumX += fish.x;
+        sumZ += fish.z;
+      }
+      const count = Math.max(1, group.length);
+      if (typeof onSplash === 'function') {
+        onSplash({
+          schoolId: school,
+          x: sumX / count,
+          z: sumZ / count,
+          time: systemClock,
+          newlyFlee: newlyFlee[school],
+          bursts: state.bursts,
+        });
+      }
     }
     for (const instance of instancers) instance.mesh.instanceMatrix.needsUpdate = true;
   }

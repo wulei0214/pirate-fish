@@ -8,6 +8,7 @@ import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
 import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
+import { createSplashSystem } from './game/splash-particles.js';
 import { bindControls } from './game/controls.js';
 import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
 import {
@@ -53,6 +54,8 @@ const { world, islands, obstacles, palmGroups, routeMarkers, reef, vegetation } 
 const ocean = createWater({ islands, quality });
 ocean.position.y = 0;
 world.add(ocean);
+// R1c-01：鱼群惊散水花（在首帧 renderUnderwater() 扫描之前创建；aboveWater=true，不进水下 Pass）。
+const splashSystem = createSplashSystem({ world, quality, seed: 0x51a5b1 });
 
 const boat = createBoatState(START_POSITION);
 const keys = new Set();
@@ -326,6 +329,7 @@ window.__pirateGame = {
     ringY: gameplayUI?.observationRing.position.y ?? null,
   }),
   getSchoolStatus: () => fishSystem?.getSchoolStatus() ?? [],
+  getSplashState: () => splashSystem.getStats(),
   clearCodex: () => {
     clearCodexState(codex);
     persistCodexState(codex);
@@ -367,6 +371,7 @@ window.__pirateGame = {
   step: (dt = 1 / 60) => {
     updateBoat(dt);
     fishSystem?.update(dt, boat, performance.now() / 1000);
+    splashSystem.update(dt);
     const schools = fishSystem?.getSchoolStatus() ?? [];
     stepObservation(codex, dt, { boat, schools });
     updateHerd(dt);
@@ -384,7 +389,13 @@ addEventListener('resize', resize);
 async function start() {
   const [visual, fish] = await Promise.all([
     loadBoatVisual(world),
-    createFishSystem({ world, quality, obstacles, islands }),
+    createFishSystem({
+      world,
+      quality,
+      obstacles,
+      islands,
+      onSplash: event => splashSystem.emitSplash({ x: event.x, z: event.z }),
+    }),
     loadPalmVisual(palmGroups),
   ]);
   boatObject = visual;
@@ -417,6 +428,7 @@ async function start() {
     for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
     updateBoat(dt);
     fishSystem.update(dt, boat, t);
+    splashSystem.update(dt);
     const schools = fishSystem.getSchoolStatus();
     const discoveryEvents = stepObservation(codex, dt, { boat, schools });
     for (const event of discoveryEvents) {

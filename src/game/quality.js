@@ -15,6 +15,7 @@ export function getQualityProfile({ width = globalThis.innerWidth ?? 1280, dpr =
       waterNormalScale: 3.8,
       fishPerSchool: 8,
       animatedFishPerSchool: 3,
+      splashCapacity: 32,
       maxLights: 2,
     };
   }
@@ -32,6 +33,7 @@ export function getQualityProfile({ width = globalThis.innerWidth ?? 1280, dpr =
       waterNormalScale: 4.2,
       fishPerSchool: 10,
       animatedFishPerSchool: 5,
+      splashCapacity: 64,
       maxLights: 3,
     };
   }
@@ -48,6 +50,7 @@ export function getQualityProfile({ width = globalThis.innerWidth ?? 1280, dpr =
       waterNormalScale: 4.5,
     fishPerSchool: 15,
     animatedFishPerSchool: 6,
+    splashCapacity: 96,
     maxLights: 3,
   };
 }
