@@ -346,6 +346,16 @@ window.__pirateGame = {
   }),
   startHerd: () => beginHerd(),
   abandonHerd: () => cancelHerd(),
+  // 证据/调试用：同步渲染一帧并导出当前画面；hideWater=true 时临时隐藏水面，看到水下地形与鱼群。
+  captureSceneDataUrl: ({ hideWater = false } = {}) => {
+    if (hideWater) ocean.visible = false;
+    renderer.info.reset();
+    renderer.render(scene, camera);
+    const dataUrl = renderer.domElement.toDataURL('image/png');
+    ocean.visible = true;
+    renderer.render(scene, camera);
+    return dataUrl;
+  },
   setCodexPanel: open => gameplayUI?.setPanel(Boolean(open)),
   isCodexPanelOpen: () => Boolean(gameplayUI?.isPanelOpen()),
   setAutoTarget: (x, z) => setPointerTarget({ x, z }),
