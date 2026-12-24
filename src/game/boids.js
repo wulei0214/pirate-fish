@@ -131,12 +131,21 @@ export function stepFish(fish, {
       }
     }
   } else {
+    // 保持期内不回家、不向群心靠拢，只靠水阻减速滑开，让散开的队形停留一会儿。
+    const holding = fish.state === 'flee' && holdDuration > 0;
     const homeDx = fish.homeX - fish.x;
     const homeDz = fish.homeZ - fish.z;
-    ax += homeDx * 0.75 + (schoolCenter.x - fish.x) * 0.18;
-    az += homeDz * 0.75 + (schoolCenter.z - fish.z) * 0.18;
-    ax += Math.sin(fish.age * 0.7 + fish.phase) * 0.9;
-    az += Math.cos(fish.age * 0.53 + fish.phase) * 0.9;
+    if (holding) {
+      ax -= fish.vx * 0.8;
+      az -= fish.vz * 0.8;
+    } else {
+      ax += homeDx * 0.75 + (schoolCenter.x - fish.x) * 0.18;
+      az += homeDz * 0.75 + (schoolCenter.z - fish.z) * 0.18;
+    }
+    if (!holding) {
+      ax += Math.sin(fish.age * 0.7 + fish.phase) * 0.9;
+      az += Math.cos(fish.age * 0.53 + fish.phase) * 0.9;
+    }
 
     let separateX = 0;
     let separateZ = 0;
@@ -163,7 +172,10 @@ export function stepFish(fish, {
       }
       neighborCount += 1;
     }
-    if (neighborCount > 0) {
+    if (holding) {
+      ax += separateX * 5.4;
+      az += separateZ * 5.4;
+    } else if (neighborCount > 0) {
       const recoveryScale = settling ? 1.35 : 1;
       ax += separateX * 5.4 * recoveryScale;
       az += separateZ * 5.4 * recoveryScale;

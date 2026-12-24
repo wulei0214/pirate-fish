@@ -139,3 +139,19 @@ test('fish stats keep legacy fields and add pending for delayed reactions', () =
   assert.equal(stats.pending, 1);
   assert.equal(stats.clipCount, 0);
 });
+
+test('a holding fish keeps drifting away instead of heading home before holdDuration ends', () => {
+  const fish = createFish({ x: 6, z: 0, homeX: 0, homeZ: 0, seed: 5 });
+  Object.assign(fish, { state: 'flee', panic: 1, vx: 4, vz: 0 });
+  const options = {
+    dt: 1 / 30, boat: { x: 100, y: 0, z: 100 }, threatRadius: 5,
+    schoolCenter: { x: 0, z: 0 }, bounds: { x: 98, z: 98 }, holdDuration: 1.5,
+  };
+  let previous = fish.x;
+  for (let i = 0; i < 40; i += 1) {
+    stepFish(fish, options);
+    assert.equal(fish.state, 'flee');
+    assert.ok(fish.x >= previous - 1e-9, `turned home during hold at step ${i}: ${fish.x} < ${previous}`);
+    previous = fish.x;
+  }
+});
