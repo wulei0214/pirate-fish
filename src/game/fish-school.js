@@ -15,8 +15,41 @@ export const FISH_PROTOTYPES = Object.freeze([
   { key: 'silver-streamline', file: '/models/fish/prototype-silver-streamline.glb', schools: [0, 4], tinted: false },
   { key: 'colorful-round', file: '/models/fish/prototype-colorful-round.glb', schools: [1, 2, 3, 5], tinted: true },
 ]);
-const SCHOOL_COLORS = [0x2088c9, 0xf2ad2f, 0xec587b, 0x283780, 0x28b78f, 0xef5d2c];
+export const SCHOOL_COLORS = Object.freeze([0x2088c9, 0xf2ad2f, 0xec587b, 0x283780, 0x28b78f, 0xef5d2c]);
+// 银白鱼群的主色（近白微冷），个体只在很小的冷暖/明暗范围内浮动。
+export const SILVER_COLOR = 0xf7fafc;
+const SILVER_SCHOOLS = FISH_PROTOTYPES[0].schools;
+const COLOR_VARIATION = Object.freeze({
+  colorful: { hue: 0.02, saturation: 0.05, lightness: 0.05 },
+  silver: { hue: 0.008, saturation: 0.01, lightness: 0.025 },
+});
 const instanceDummy = new THREE.Object3D();
+
+function seededUnit(seed, salt) {
+  const value = Math.sin(seed * 12.9898 + salt * 78.233) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function isSilverSchool(schoolId) {
+  return SILVER_SCHOOLS.includes(schoolId);
+}
+
+function baseColorForSchool(schoolId) {
+  return isSilverSchool(schoolId) ? SILVER_COLOR : SCHOOL_COLORS[schoolId];
+}
+
+// 确定性个体颜色：同群保持主色，每条鱼在色相/饱和度/明度上有小幅且可复现的偏移。
+export function fishInstanceColor(schoolId, seed) {
+  const color = new THREE.Color(baseColorForSchool(schoolId));
+  const hsl = { h: 0, s: 0, l: 0 };
+  color.getHSL(hsl, THREE.SRGBColorSpace);
+  const variation = isSilverSchool(schoolId) ? COLOR_VARIATION.silver : COLOR_VARIATION.colorful;
+  const hue = hsl.h + (seededUnit(seed, 11) - 0.5) * 2 * variation.hue;
+  const saturation = THREE.MathUtils.clamp(hsl.s + (seededUnit(seed, 23) - 0.5) * 2 * variation.saturation, 0, 1);
+  const lightness = THREE.MathUtils.clamp(hsl.l + (seededUnit(seed, 37) - 0.5) * 2 * variation.lightness, 0, 1);
+  color.setHSL(((hue % 1) + 1) % 1, saturation, lightness, THREE.SRGBColorSpace);
+  return color;
+}
 
 // getState().fish 的统计口径：保留旧字段，新增 pending（警觉错峰中）。
 export function summarizeFishStats(units) {
@@ -47,11 +80,11 @@ export function planFishInstances(quality) {
 }
 
 // 共享 uTime 的顶点着色器尾摆：尾端摆幅大、头部不动，零 JS 成本、零 Mixer。
+// 无光照 MeshBasic 材质：A/B 验证过 Standard/Lambert 在水色路径下会把鱼压暗、去饱和；
+// Basic 保留 vertexColors、DoubleSide、雾与默认 tone mapping，不引入自发光。
 export function createFishPrototypeMaterial(uTime = { value: 0 }) {
-  const material = new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshBasicMaterial({
     vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.08,
     side: THREE.DoubleSide,
   });
   material.onBeforeCompile = shader => {
@@ -157,7 +190,6 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
     const [cx, cz] = FISH_SCHOOL_CENTERS[school];
     const prototypeIndex = FISH_PROTOTYPES.findIndex(prototype => prototype.schools.includes(school));
     const instancer = instancers[prototypeIndex];
-    const tint = FISH_PROTOTYPES[prototypeIndex].tinted ? new THREE.Color(SCHOOL_COLORS[school]) : null;
     for (let i = 0; i < quality.fishPerSchool; i += 1) {
       const position = {
         x: cx + (Math.random() - .5) * 8,
@@ -166,7 +198,6 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
       };
       const instanceIndex = instancer.nextIndex;
       instancer.nextIndex += 1;
-      if (tint) instancer.mesh.setColorAt(instanceIndex, tint);
       const fish = createFish({
         x: position.x,
         y: position.y,
@@ -178,6 +209,7 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
       fish.schoolId = school;
       fish.instance = instancer;
       fish.instanceIndex = instanceIndex;
+      instancer.mesh.setColorAt(instanceIndex, fishInstanceColor(school, fish.seed));
       fish.reactionDelay = fishReactionDelay(fish.seed);
       fish.holdDuration = fishHoldDuration(fish.seed);
       fish.regroupDuration = fishRegroupDuration(fish.seed);
