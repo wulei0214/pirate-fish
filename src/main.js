@@ -247,7 +247,7 @@ window.__pirateGame = {
   },
   step: (dt = 1 / 60) => {
     updateBoat(dt);
-    fishSystem?.update(dt, boat);
+    fishSystem?.update(dt, boat, performance.now() / 1000);
     return window.__pirateGame.getState();
   },
 };
@@ -294,7 +294,7 @@ async function start() {
     for (const grass of seaGrass) grass.rotation.z = Math.sin(t * 1.2 + grass.userData.sway) * .14;
     for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
     updateBoat(dt);
-    fishSystem.update(dt, boat);
+    fishSystem.update(dt, boat, t);
     updateCamera(dt);
     updateWater(ocean, t, boat);
     renderFrame();

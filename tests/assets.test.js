@@ -27,18 +27,25 @@ test('boat is a real binary glTF with hull, cabin, glazing and motor meshes', ()
   assert.ok(gltf.bufferViews.every(view => view.byteOffset + view.byteLength <= gltf.buffers[0].byteLength));
 });
 
-test('six fish GLBs contain 3D geometry with colour attributes and swim animations', () => {
+test('two fish prototype GLBs contain 3D vertex-coloured geometry and no swim animation clips', () => {
+  for (const name of ['prototype-silver-streamline', 'prototype-colorful-round']) {
+    const gltf = readGlbJson(`models/fish/${name}.glb`);
+    const primitive = gltf.meshes[0]?.primitives?.[0];
+    assert.ok(primitive, `${name} has a mesh`);
+    assert.ok(primitive.attributes.POSITION !== undefined);
+    assert.ok(primitive.attributes.NORMAL !== undefined);
+    assert.ok(primitive.attributes.COLOR_0 !== undefined);
+    assert.ok(gltf.accessors[primitive.attributes.POSITION].count > 100, `${name} has real geometry`);
+    assert.equal(gltf.animations?.length ?? 0, 0, `${name} relies on the vertex sway shader, not clips`);
+  }
+});
+
+test('six original fish GLBs remain in the repo as the prototype fallback', () => {
   const species = ['reef-blue', 'sun-yellow', 'coral-pink', 'deep-indigo', 'mint-stripe', 'ember-orange'];
   for (const name of species) {
     const gltf = readGlbJson(`models/fish/${name}.glb`);
     const body = gltf.meshes.find(mesh => mesh.name.endsWith('Body'));
     assert.ok(body, `${name} has a body mesh`);
-    const primitive = body.primitives[0];
-    assert.ok(primitive.attributes.POSITION !== undefined);
-    assert.ok(primitive.attributes.NORMAL !== undefined);
-    assert.ok(primitive.attributes.COLOR_0 !== undefined);
-    assert.ok(gltf.accessors[primitive.attributes.POSITION].count > 100, `${name} body has real geometry`);
-    assert.ok(gltf.animations?.[0]?.channels?.some(channel => channel.target.path === 'rotation'), `${name} has swim rotation`);
     assert.ok(gltf.meshes.length >= 2, `${name} has body and tail meshes`);
   }
 });

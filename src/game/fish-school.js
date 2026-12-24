@@ -9,8 +9,13 @@ import {
 } from './boids.js';
 
 export const FISH_SCHOOL_CENTERS = [[-39, 32], [-4, 11], [5, 8], [10, -7], [-14, -11], [36, 7]];
-const FISH_NAMES = ['reef-blue', 'sun-yellow', 'coral-pink', 'deep-indigo', 'mint-stripe', 'ember-orange'];
-const FALLBACK_COLORS = [0x2088c9, 0xf2ad2f, 0xec587b, 0x283780, 0x28b78f, 0xef5d2c];
+// 两个原型：银白流线型（深水两群）与彩色圆润型（其余四群）。
+// 原六个物种 GLB 与 scripts/create_fish_glb.py 保留为回退方案。
+export const FISH_PROTOTYPES = Object.freeze([
+  { key: 'silver-streamline', file: '/models/fish/prototype-silver-streamline.glb', schools: [0, 4], tinted: false },
+  { key: 'colorful-round', file: '/models/fish/prototype-colorful-round.glb', schools: [1, 2, 3, 5], tinted: true },
+]);
+const SCHOOL_COLORS = [0x2088c9, 0xf2ad2f, 0xec587b, 0x283780, 0x28b78f, 0xef5d2c];
 const instanceDummy = new THREE.Object3D();
 
 // getState().fish 的统计口径：保留旧字段，新增 pending（警觉错峰中）。
@@ -32,6 +37,41 @@ export function summarizeFishStats(units) {
   return { total: units.length, animated, instanced, fleeing, recovering, pending, clipCount };
 }
 
+// 每个原型的实例数：按群共享一个 InstancedMesh，总数由质量档的 fishPerSchool 决定。
+export function planFishInstances(quality) {
+  return FISH_PROTOTYPES.map(prototype => ({
+    key: prototype.key,
+    schools: [...prototype.schools],
+    count: prototype.schools.length * quality.fishPerSchool,
+  }));
+}
+
+// 共享 uTime 的顶点着色器尾摆：尾端摆幅大、头部不动，零 JS 成本、零 Mixer。
+export function createFishPrototypeMaterial(uTime = { value: 0 }) {
+  const material = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.42,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+  });
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uTime = uTime;
+    const begin = '#include <begin_vertex>';
+    const sway = `${begin}
+      #ifdef USE_INSTANCING
+        vec3 fishOrigin = instanceMatrix[3].xyz;
+      #else
+        vec3 fishOrigin = vec3(0.0);
+      #endif
+      float fishPhase = fishOrigin.x * 1.7 + fishOrigin.z * 1.3;
+      float fishTailWeight = 1.0 - smoothstep(-0.62, 0.15, position.z);
+      transformed.x += sin(uTime * 5.2 + fishPhase + position.z * 2.4) * 0.13 * fishTailWeight;`;
+    shader.vertexShader = `uniform float uTime;\n${shader.vertexShader.replace(begin, sway)}`;
+  };
+  material.customProgramCacheKey = () => 'fish-tail-sway';
+  return material;
+}
+
 function makeFallbackFish(color, scale = 1) {
   const group = new THREE.Group();
   const body = new THREE.Mesh(new THREE.SphereGeometry(.42, 8, 5), new THREE.MeshStandardMaterial({ color, flatShading: true }));
@@ -48,8 +88,13 @@ function makeFallbackFish(color, scale = 1) {
 async function loadFishPrototypes() {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
-  return Promise.all(FISH_NAMES.map(name => new Promise(resolve => {
-    loader.load(`/models/fish/${name}.glb`, gltf => resolve({ name, scene: gltf.scene, clips: gltf.animations }), undefined, () => resolve(null));
+  return Promise.all(FISH_PROTOTYPES.map(prototype => new Promise(resolve => {
+    try {
+      loader.load(prototype.file, gltf => resolve({ key: prototype.key, scene: gltf.scene }), undefined, () => resolve(null));
+    } catch {
+      // Node 测试环境没有可用的相对 URL / fetch 时，加载失败落到几何兜底。
+      resolve(null);
+    }
   })));
 }
 
@@ -75,63 +120,53 @@ function makeInstancedGeometry(source) {
   return merged;
 }
 
-export async function createFishSystem({ world, quality, obstacles = [] }) {
-  const prototypes = await loadFishPrototypes();
-  const units = [];
-  const instancers = new Map();
-  const mixers = [];
-  const schoolGroups = Array.from({ length: FISH_NAMES.length }, () => []);
+function ensureVertexColors(geometry) {
+  if (geometry.attributes.color) return geometry;
+  const count = geometry.attributes.position.count;
+  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 3).fill(1), 3));
+  return geometry;
+}
 
-  for (let species = 0; species < prototypes.length; species += 1) {
-    const source = prototypes[species];
-    const fallback = makeFallbackFish(FALLBACK_COLORS[species], 1);
-    const fallbackMesh = fallback.children[0];
-    fallbackMesh.geometry.computeVertexNormals();
-    const sourceMesh = source?.scene.getObjectByProperty('isMesh', true) ?? fallbackMesh;
-    const geometry = makeInstancedGeometry(source) ?? sourceMesh.geometry.clone();
-    const material = sourceMesh.material.clone();
-    const count = Math.max(0, quality.fishPerSchool - quality.animatedFishPerSchool);
+export async function createFishSystem({ world, quality, obstacles = [] }) {
+  const loaded = await loadFishPrototypes();
+  const uTime = { value: 0 };
+  const units = [];
+  const instancers = [];
+  const schoolGroups = Array.from({ length: FISH_SCHOOL_CENTERS.length }, () => []);
+  const plan = planFishInstances(quality);
+
+  FISH_PROTOTYPES.forEach((prototype, index) => {
+    const source = loaded[index];
+    let geometry = source ? makeInstancedGeometry(source) : null;
+    if (!geometry) geometry = makeInstancedGeometry({ scene: makeFallbackFish(0xffffff) });
+    ensureVertexColors(geometry);
+    const material = createFishPrototypeMaterial(uTime);
+    const count = plan[index].count;
     const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, count));
-    mesh.name = `distant-fish-${source?.name ?? FISH_NAMES[species]}`;
+    mesh.name = `fish-${prototype.key}`;
     mesh.count = count;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     world.add(mesh);
-    instancers.set(species, { mesh, nextIndex: 0 });
-  }
+    instancers.push({ key: prototype.key, mesh, nextIndex: 0 });
+  });
 
-  for (let school = 0; school < FISH_NAMES.length; school += 1) {
+  for (let school = 0; school < FISH_SCHOOL_CENTERS.length; school += 1) {
     const [cx, cz] = FISH_SCHOOL_CENTERS[school];
+    const prototypeIndex = FISH_PROTOTYPES.findIndex(prototype => prototype.schools.includes(school));
+    const instancer = instancers[prototypeIndex];
+    const tint = FISH_PROTOTYPES[prototypeIndex].tinted ? new THREE.Color(SCHOOL_COLORS[school]) : null;
     for (let i = 0; i < quality.fishPerSchool; i += 1) {
-      const source = prototypes[school];
-      const animated = i < quality.animatedFishPerSchool;
       const position = {
         x: cx + (Math.random() - .5) * 8,
         y: -0.62 - Math.random() * 0.7,
         z: cz + (Math.random() - .5) * 6,
       };
-      let object = null;
-      let instance = null;
-      let instanceIndex = -1;
-      if (animated) {
-        object = source ? source.scene.clone(true) : makeFallbackFish(FALLBACK_COLORS[school], 1);
-        object.scale.multiplyScalar(1.06 + Math.random() * 0.24);
-        object.position.set(position.x, position.y, position.z);
-        object.userData.fishIndex = school;
-        object.traverse(node => {
-          if (node.isMesh) {
-            node.castShadow = false;
-            node.receiveShadow = false;
-          }
-        });
-        world.add(object);
-      } else {
-        instance = instancers.get(school);
-        instanceIndex = instance.nextIndex;
-        instance.nextIndex += 1;
-      }
+      const instanceIndex = instancer.nextIndex;
+      instancer.nextIndex += 1;
+      if (tint) instancer.mesh.setColorAt(instanceIndex, tint);
       const fish = createFish({
         x: position.x,
         y: position.y,
@@ -141,25 +176,21 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
         seed: school * 100 + i + 1,
       });
       fish.schoolId = school;
-      fish.object = object;
-      fish.baseScale = object ? object.scale.clone() : new THREE.Vector3(1.05, 1.05, 1.05);
-      fish.instance = instance;
+      fish.instance = instancer;
       fish.instanceIndex = instanceIndex;
       fish.reactionDelay = fishReactionDelay(fish.seed);
       fish.holdDuration = fishHoldDuration(fish.seed);
       fish.regroupDuration = fishRegroupDuration(fish.seed);
       units.push(fish);
       schoolGroups[school].push(fish);
-      if (object && source?.clips?.length) {
-        const mixer = new THREE.AnimationMixer(object);
-        mixer.clipAction(source.clips[0]).play();
-        mixers.push(mixer);
-        fish.mixer = mixer;
-      }
     }
   }
+  for (const instancer of instancers) {
+    if (instancer.mesh.instanceColor) instancer.mesh.instanceColor.needsUpdate = true;
+  }
 
-  function update(dt, boat) {
+  function update(dt, boat, time) {
+    uTime.value = Number.isFinite(time) ? time : uTime.value + dt;
     const boatThreat = { x: boat.x, y: 0, z: boat.z, heading: boat.heading };
     const threatRadius = 4.6 + Math.min(Math.abs(boat.speed) * .35, 3);
     for (const fish of units) {
@@ -181,26 +212,18 @@ export async function createFishSystem({ world, quality, obstacles = [] }) {
       const speed = Math.hypot(fish.vx, fish.vz);
       const angle = speed > .05 ? Math.atan2(fish.vx, fish.vz) : 0;
       const scale = fish.state === 'flee' ? 1.1 : 1;
-      if (fish.object) {
-        fish.object.position.set(fish.x, fish.y, fish.z);
-        fish.object.rotation.set(Math.sin(fish.age * 3.4 + fish.phase) * .045, angle, Math.sin(fish.age * 6 + fish.phase) * .04);
-        if (fish.state === 'flee') fish.object.scale.copy(fish.baseScale).multiplyScalar(1.1);
-        else fish.object.scale.lerp(fish.baseScale, .06);
-        if (fish.mixer) fish.mixer.update(dt);
-      } else if (fish.instance) {
-        instanceDummy.position.set(fish.x, fish.y, fish.z);
-        instanceDummy.rotation.set(0, angle, 0);
-        instanceDummy.scale.setScalar(scale * 1.05);
-        instanceDummy.updateMatrix();
-        fish.instance.mesh.setMatrixAt(fish.instanceIndex, instanceDummy.matrix);
-      }
+      instanceDummy.position.set(fish.x, fish.y, fish.z);
+      instanceDummy.rotation.set(0, angle, 0);
+      instanceDummy.scale.setScalar(scale * 1.05);
+      instanceDummy.updateMatrix();
+      fish.instance.mesh.setMatrixAt(fish.instanceIndex, instanceDummy.matrix);
     }
-    for (const instance of instancers.values()) instance.mesh.instanceMatrix.needsUpdate = true;
+    for (const instance of instancers) instance.mesh.instanceMatrix.needsUpdate = true;
   }
 
   function getStats() {
     return summarizeFishStats(units);
   }
 
-  return { units, mixers, instancers, update, getStats };
+  return { units, instancers, uTime, update, getStats };
 }
