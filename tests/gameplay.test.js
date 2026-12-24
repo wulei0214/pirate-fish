@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { FISH_SCHOOL_CENTERS, createFishSystem } from '../src/game/fish-school.js';
+
+// R1c-01：把这条测试的鱼群随机出生固定下来。之前偶发失败的原因是随机出生可能把鱼放在
+// 威胁半径 4.6 之外（船停在中心 40 步后仍有鱼没被惊动），断言“整群 alert/flee”并非每次成立。
+// 种子 5 的 4 条鱼初始离群心 ≤ 2.44，断言保持不变。
+function mulberry32(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6D2B79F5) >>> 0;
+    let t = value;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 import {
   CODEX_STORAGE_KEY,
   FISH_SPECIES,
@@ -255,7 +269,7 @@ test('gameplay logic stays free of three.js, DOM and storage globals', () => {
 test('fish schools expose live centres, counts and alert/flee status for the codex', async () => {
   const world = new THREE.Scene();
   const quality = { name: 'high', fishPerSchool: 4 };
-  const system = await createFishSystem({ world, quality, obstacles: [] });
+  const system = await createFishSystem({ world, quality, obstacles: [], rng: mulberry32(5) });
   assert.equal(typeof system.getSchoolStatus, 'function', 'fish-school.js must expose getSchoolStatus()');
   const status = system.getSchoolStatus();
   assert.equal(status.length, FISH_SCHOOL_CENTERS.length);
