@@ -209,7 +209,7 @@ window.__pirateGame = {
         calls: framePasses.main.calls,
         triangles: framePasses.main.triangles,
         renderedFrames,
-        targetFps: 30,
+        targetFps: quality.targetFps,
         passes: {
           underwater: { ...framePasses.underwater },
           main: { ...framePasses.main },
@@ -284,7 +284,7 @@ async function start() {
   let last = performance.now();
   let lastRenderedAt = null;
   let animationFrame = 0;
-  const targetFps = 30;
+  const targetFps = quality.targetFps;
   function frame(now) {
     if (document.hidden) {
       animationFrame = 0;

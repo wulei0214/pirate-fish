@@ -269,7 +269,7 @@ export function createWater({ islands, quality }) {
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     return texture;
   };
-  const geometry = new THREE.PlaneGeometry(260, 260, quality.oceanSegments, quality.oceanSegments);
+  const geometry = new THREE.PlaneGeometry(900, 900, quality.oceanSegments, quality.oceanSegments);
   geometry.rotateX(-Math.PI / 2);
   const shader = createWaterShader({ islands, quality });
   const material = new THREE.ShaderMaterial({ ...shader, fog: true });
@@ -288,7 +288,7 @@ export function createWater({ islands, quality }) {
   water.name = 'ocean-water';
   water.isWater = true;
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), ABOVE_EVERYTHING);
-  water.userData.underwater = { target, clip, planes: [clip], size: new THREE.Vector2(), width: quality.waterTextureSize * 2 };
+  water.userData.underwater = { target, clip, planes: [clip], size: new THREE.Vector2(), width: quality.underwaterMaxWidth };
   return water;
 }
 

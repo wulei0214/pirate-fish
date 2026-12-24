@@ -579,7 +579,7 @@ function makeRouteBuoy(world, definition, index) {
 // 圆盘 -3.62、色斑 -3.57~-3.60，不会与 heightfield 的 -3.50 最低点 z-fight），
 // 浅水沙台由世界级 heightfield 承接。
 function makeSeabed(world) {
-  const geo = new THREE.CircleGeometry(142, 72);
+  const geo = new THREE.CircleGeometry(640, 72);
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#69ad9e', roughness: 1, flatShading: true }));
   mesh.position.y = -3.62;
