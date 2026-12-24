@@ -1,7 +1,7 @@
 export const DEFAULT_CAMERA_DISTANCE = 30;
 export const MIN_CAMERA_DISTANCE = 20;
 export const MAX_CAMERA_DISTANCE = 72;
-export const CAMERA_BACK_OFFSET = 0.18;
+export const CAMERA_BACK_OFFSET = 0.55;
 export const CAMERA_MIN_HALF_WIDTH = 32;
 export const CAMERA_LOOK_OFFSET_X = 4;
 export const PORTRAIT_CAMERA_LOOK_OFFSET_X = -8;

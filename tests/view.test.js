@@ -25,8 +25,8 @@ test('camera pose stays near vertical and places the boat lower-left of the isla
   assert.equal(pose.lookAt.x, -26);
   assert.equal(pose.lookAt.z, 28);
   assert.ok(pose.position.x > -30);
-  assert.ok(pose.position.z < 35 + DEFAULT_CAMERA_DISTANCE * 0.22);
-  assert.ok(pose.position.z - pose.lookAt.z < pose.position.y * 0.22, 'top-down angle stays close to vertical');
+  assert.ok(pose.position.z < 35 + DEFAULT_CAMERA_DISTANCE * 0.56);
+  assert.ok(pose.position.z - pose.lookAt.z < pose.position.y * 0.56, 'top-down angle stays close to vertical');
 });
 
 test('portrait camera includes the boat, port island and left sandbar within its horizontal frame', () => {
