@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT } from './scene-art.js';
-import { applyIslandAtmosphere, createReliefGeometry, createShoreGeometry } from './island-terrain.js';
+import { applyIslandAtmosphere, createIslandGreenGeometry, createReliefGeometry, createShoreGeometry, groundHeightAt } from './island-terrain.js';
 import { createSeabedFieldGeometry } from './seabed-field.js';
 import { createReef } from './reef.js';
 
@@ -21,6 +21,7 @@ const COLORS = {
 
 const PALM_LEAF_COLORS = ['#2f9d50', '#3fb35a', '#57c466', '#79d278'];
 const PALM_NUT_COLOR = '#8c6239';
+const PALM_TRUNK_COLORS = ['#a87446', '#c08a56', '#b98455', '#9c6b40'];
 const BUSH_COLORS = ['#5db560', '#7ac96a', '#4ea55b', '#8bd578'];
 const FLOWER_COLORS = ['#fff3c4', '#ffd65c', '#ff9d7e'];
 
@@ -35,9 +36,10 @@ const GEO = {
 
 const MATERIAL = {
   palmCrown: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, flatShading: true }),
-  trunk: new THREE.MeshStandardMaterial({ color: '#b77b4b', roughness: 1, flatShading: true }),
-  bush: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true }),
-  flower: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, flatShading: true }),
+  palmTrunk: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }),
+  shrub: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true }),
+  flower: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, flatShading: true }),
+  boulder: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
   seabedPatch: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
 };
 
@@ -84,17 +86,68 @@ function mergedGeometry(parts) {
   return merged;
 }
 
-function makeIslandSurface(radius, seed, y, color, segments = 48, style = 'natural') {
-  const outline = createIslandOutline(radius, seed, segments, style);
-  const shape = new THREE.Shape();
-  shape.moveTo(outline[0].x, -outline[0].z);
-  for (const point of outline.slice(1)) shape.lineTo(point.x, -point.z);
-  shape.closePath();
-  const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ color, roughness: 1, flatShading: true }));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = y;
-  mesh.receiveShadow = true;
-  return mesh;
+// 竖向灰度明暗的部件（顶点色只做明暗，颜色由 instanceColor / 材质提供）。
+function shadedPart(source, { position = [0, 0, 0], rotation = [0, 0, 0], scale = 1, bottom = 0.62, top = 1.0 } = {}) {
+  const part = source.index ? source.toNonIndexed() : source.clone();
+  tempObject.position.set(position[0], position[1], position[2]);
+  tempObject.rotation.set(rotation[0], rotation[1], rotation[2]);
+  if (Array.isArray(scale)) tempObject.scale.set(scale[0], scale[1], scale[2]);
+  else tempObject.scale.setScalar(scale);
+  tempObject.updateMatrix();
+  part.applyMatrix4(tempObject.matrix);
+  for (const name of ['uv', 'uv1', 'uv2']) if (part.getAttribute(name)) part.deleteAttribute(name);
+  if (!part.getAttribute('normal')) part.computeVertexNormals();
+  part.computeBoundingBox();
+  const { min, max } = part.boundingBox;
+  const span = max.y - min.y;
+  const positionAttribute = part.getAttribute('position');
+  const colors = new Float32Array(positionAttribute.count * 3);
+  for (let i = 0; i < positionAttribute.count; i += 1) {
+    const t = span > 0 ? (positionAttribute.getY(i) - min.y) / span : 0;
+    const shade = bottom + (top - bottom) * t;
+    colors[i * 3] = shade;
+    colors[i * 3 + 1] = shade;
+    colors[i * 3 + 2] = shade;
+  }
+  part.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return part;
+}
+
+let bushClusterGeometry = null;
+function getBushClusterGeometry() {
+  if (bushClusterGeometry) return bushClusterGeometry;
+  const blobs = [
+    { position: [0, 0.36, 0], rotation: [0, 0.4, 0.08], scale: [0.62, 0.42, 0.56] },
+    { position: [0.44, 0.3, 0.2], rotation: [0.18, 1.3, 0], scale: [0.46, 0.38, 0.44] },
+    { position: [-0.42, 0.28, 0.16], rotation: [0, 2.1, 0.12], scale: [0.44, 0.34, 0.4] },
+    { position: [0.08, 0.3, -0.44], rotation: [0.12, 0.8, 0], scale: [0.42, 0.32, 0.38] },
+  ];
+  const parts = blobs.map(blob => shadedPart(GEO.bush, { ...blob, bottom: 0.58, top: 1.0 }));
+  bushClusterGeometry = mergedGeometry(parts);
+  bushClusterGeometry.computeBoundingBox();
+  bushClusterGeometry.translate(0, -bushClusterGeometry.boundingBox.min.y, 0);
+  bushClusterGeometry.computeBoundingSphere();
+  return bushClusterGeometry;
+}
+
+let flowerClusterGeometry = null;
+function getFlowerClusterGeometry() {
+  if (flowerClusterGeometry) return flowerClusterGeometry;
+  const parts = [];
+  for (let i = 0; i < 5; i += 1) {
+    const angle = i * 1.26 + 0.3;
+    const radius = i === 0 ? 0.05 : 0.3;
+    const px = Math.cos(angle) * radius;
+    const pz = Math.sin(angle) * radius;
+    const height = 0.16 + (i % 3) * 0.05;
+    parts.push(coloredPart(new THREE.ConeGeometry(0.02, height, 4), '#4e9a4a', { position: [px, height / 2, pz] }));
+    parts.push(coloredPart(GEO.flower, FLOWER_COLORS[(i + 1) % FLOWER_COLORS.length], { position: [px, height, pz], scale: [1.1, 0.9, 1.1] }));
+  }
+  flowerClusterGeometry = mergedGeometry(parts);
+  flowerClusterGeometry.computeBoundingBox();
+  flowerClusterGeometry.translate(0, -flowerClusterGeometry.boundingBox.min.y, 0);
+  flowerClusterGeometry.computeBoundingSphere();
+  return flowerClusterGeometry;
 }
 
 function addLights(scene, quality) {
@@ -116,7 +169,7 @@ function addLights(scene, quality) {
   scene.add(fill);
 }
 
-function makeIsland(world, def, index, obstacles, palmGroups) {
+function makeIsland(world, def, index, obstacles, palmGroups, vegetation) {
   const { name, x, z, radius, type } = def;
   const group = new THREE.Group();
   group.position.set(x, 0, z);
@@ -124,10 +177,11 @@ function makeIsland(world, def, index, obstacles, palmGroups) {
   group.userData.radius = radius;
   group.name = `${name}-island`;
   const seed = index + 3;
-  const color = linearColor(def.color);
+  const outlineStyle = type === 'port' ? 'port' : type;
+  // 所有岛上装饰统一按世界坐标查地面高度（绿地起伏、沙滩坡度都包含在内）
+  const groundY = (lx, lz) => groundHeightAt(x + lx, z + lz, ISLANDS);
 
   const cliffShape = new THREE.Shape();
-  const outlineStyle = type === 'port' ? 'port' : type;
   const cliffOutline = createIslandOutline(radius * 0.9, seed, 48, outlineStyle);
   cliffShape.moveTo(cliffOutline[0].x, -cliffOutline[0].z);
   for (const point of cliffOutline.slice(1)) cliffShape.lineTo(point.x, -point.z);
@@ -143,16 +197,21 @@ function makeIsland(world, def, index, obstacles, palmGroups) {
   cliff.receiveShadow = true;
   group.add(cliff);
 
-  const land = makeIslandSurface(radius * 0.78, seed + 1, 0.14, color, 48, outlineStyle);
-  land.castShadow = true;
-  group.add(land);
+  // 绿地：草甸 + 草地合成一块起伏网格，轮廓与岸坡 ring0 同源（shoreInner 共享常量），
+  // 边界不规则、带轻微起伏与草色斑块；不再叠两块平面。
   const meadowColor = type === 'rock' ? '#8ab88e' : type === 'coral' ? '#8ad27a' : '#96d57d';
-  group.add(makeIslandSurface(radius * 0.56, seed + 2, 0.17, meadowColor, 48, outlineStyle));
+  const green = new THREE.Mesh(
+    createIslandGreenGeometry(radius, seed + 1, outlineStyle, { grass: def.color, meadow: meadowColor }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
+  );
+  green.name = 'island-green';
+  green.receiveShadow = true;
+  group.add(green);
   const shore = new THREE.Mesh(createShoreGeometry(radius, seed, outlineStyle, type), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }));
   shore.name = 'shore-transition';
   shore.receiveShadow = true;
   group.add(shore);
-  const reliefGeometry = createReliefGeometry(radius, seed, type);
+  const reliefGeometry = createReliefGeometry(radius, seed, type, outlineStyle);
   const relief = new THREE.Mesh(reliefGeometry, new THREE.MeshStandardMaterial({ color: reliefGeometry.userData.baseColor, vertexColors: true, roughness: 0.96, flatShading: true, side: THREE.DoubleSide }));
   relief.name = 'island-relief';
   relief.castShadow = true;
@@ -160,53 +219,48 @@ function makeIsland(world, def, index, obstacles, palmGroups) {
   group.add(relief);
 
   const layout = type === 'port' ? PORT_LAYOUT : ISLAND_LAYOUTS[type];
-  if (type === 'port') {
-    for (const [groveIndex, grove] of PORT_LAYOUT.palmGroves.entries()) {
-      grove.palms.forEach(([px, pz, scale], indexInGrove) => makePalm(group, px, pz, scale, groveIndex * 3 + indexInGrove * 0.9, palmGroups));
-    }
-  } else {
-    for (const [groveIndex, grove] of layout.palmGroves.entries()) {
-      grove.palms.forEach(([px, pz, scale], indexInGrove) => makePalm(group, px, pz, scale, groveIndex * 3 + indexInGrove * 0.9, palmGroups));
-    }
+  for (const [groveIndex, grove] of layout.palmGroves.entries()) {
+    grove.palms.forEach(([px, pz, scale], indexInGrove) => {
+      makePalm(group, px, pz, scale, groveIndex * 3 + indexInGrove * 0.9, palmGroups, groundY(px, pz));
+    });
   }
 
   if (type === 'port') makeDock(group, PORT_LAYOUT.dock.x, PORT_LAYOUT.dock.z, PORT_LAYOUT.dock.angle);
   if (type === 'port') {
     for (const house of PORT_LAYOUT.houses) {
-      const hut = makeHut(group, house.x, house.z, house.scale, house.roof, house.wall);
+      const hut = makeHut(group, house.x, house.z, house.scale, house.roof, house.wall, groundY(house.x, house.z) - 0.02);
       hut.rotation.y = house.angle;
     }
-    makeBench(group, 2.0, 4.7, 0.2);
+    makeBench(group, 2.0, 4.7, 0.2, groundY(2.0, 4.7));
     makeBeachPath(group, PORT_LAYOUT.beachPath);
   }
   if (type === 'sand') {
-    makeHut(group, 1.8, -2.2, 1.15, '#d99b54', '#e6c28b');
-    makeHut(group, -3.2, 3.0, 0.8, '#e38850', '#e6c28b');
+    makeHut(group, 1.8, -2.2, 1.15, '#d99b54', '#e6c28b', groundY(1.8, -2.2) - 0.02);
+    makeHut(group, -3.2, 3.0, 0.8, '#e38850', '#e6c28b', groundY(-3.2, 3.0) - 0.02);
   }
-  for (const [px, pz, scale] of layout.rockPatches ?? []) makeBoulderStack(group, px, pz, scale);
-
+  for (const [px, pz, scale] of layout.rockPatches ?? []) makeBoulderStack(group, px, pz, scale, groundY(px, pz));
   if (type === 'port') {
-    for (const [patchIndex, patch] of PORT_LAYOUT.shrubPatches.entries()) {
-      for (let i = 0; i < patch.count; i += 1) {
-        const angle = i * 2.25 + patchIndex * 1.1;
-        const px = patch.x + Math.cos(angle) * (0.35 + (i % 2) * 0.42);
-        const pz = patch.z + Math.sin(angle) * (0.28 + (i % 3) * 0.3);
-        makeBush(group, px, pz, patch.scale * (0.78 + (i % 3) * 0.14), patchIndex * 5 + i);
-        if (i === 1 || i === patch.count - 1) makeFlowerPatch(group, px + 0.38, pz + 0.24, 0.72, i + patchIndex);
-      }
-    }
-    PORT_LAYOUT.rockPatches.forEach(([px, pz, scale]) => makeRock(group, px, pz, scale));
-  } else {
-    for (const [patchIndex, patch] of layout.shrubPatches.entries()) {
-      for (let i = 0; i < patch.count; i += 1) {
-        const angle = i * 2.25 + patchIndex * 1.1;
-        const px = patch.x + Math.cos(angle) * (0.35 + (i % 2) * 0.42);
-        const pz = patch.z + Math.sin(angle) * (0.28 + (i % 3) * 0.3);
-        makeBush(group, px, pz, (patch.scale ?? 0.9) * (0.78 + (i % 3) * 0.14), patchIndex * 5 + i);
-        if (i === 1 || i === patch.count - 1) makeFlowerPatch(group, px + 0.38, pz + 0.24, 0.72, i + patchIndex);
-      }
+    PORT_LAYOUT.rockPatches.forEach(([px, pz, scale], rockIndex) => makeRock(group, px, pz, scale, rockIndex, groundY(px, pz)));
+  }
+
+  // 灌木 / 花带：同岛各合并成 1 个 InstancedMesh（实例色做层次变化），避免每丛一个 mesh。
+  const bushPlacements = [];
+  const flowerPlacements = [];
+  for (const [patchIndex, patch] of layout.shrubPatches.entries()) {
+    for (let i = 0; i < patch.count; i += 1) {
+      const angle = i * 2.25 + patchIndex * 1.1;
+      const px = patch.x + Math.cos(angle) * (0.35 + (i % 2) * 0.42);
+      const pz = patch.z + Math.sin(angle) * (0.28 + (i % 3) * 0.3);
+      bushPlacements.push({ x: px, z: pz, scale: (patch.scale ?? 0.9) * (0.78 + (i % 3) * 0.14), seed: patchIndex * 5 + i });
+      if (i === 1 || i === patch.count - 1) flowerPlacements.push({ x: px + 0.38, z: pz + 0.24, scale: 0.72, seed: i + patchIndex });
     }
   }
+  addShrubs(group, bushPlacements, groundY);
+  addFlowers(group, flowerPlacements, groundY);
+  vegetation.shrubs += bushPlacements.length;
+  vegetation.flowers += flowerPlacements.length;
+  vegetation.shrubMeshes += bushPlacements.length ? 1 : 0;
+  vegetation.flowerMeshes += flowerPlacements.length ? 1 : 0;
 
   group.traverse(object => { if (object.isMesh) object.userData.island = name; });
   applyIslandAtmosphere(group);
@@ -249,26 +303,62 @@ function makeBeachPath(parent, points) {
   parent.add(mesh);
 }
 
-function makeRock(parent, x, z, s, seed = 0) {
+function makeRock(parent, x, z, s, seed = 0, baseY = 0.85) {
   const rock = new THREE.Mesh(
     new THREE.DodecahedronGeometry(s, 0),
     new THREE.MeshStandardMaterial({ color: COLORS.rock, roughness: 1, flatShading: true }),
   );
-  rock.position.set(x, 0.85, z);
+  rock.name = 'island-boulders';
+  rock.position.set(x, baseY + s * 0.9, z);
   rock.scale.y = 1.1;
   rock.rotation.y = seed * 1.37 + x * 0.21 + z * 0.13;
   rock.castShadow = true;
   parent.add(rock);
 }
 
-function makePalm(parent, x, z, s, phase = 0, palmGroups) {
+// 备用棕榈树干：弯曲、带环状粗细变化与深浅环纹顶点色（不是单色直圆柱）。
+let fallbackPalmTrunkGeometry = null;
+function getFallbackPalmTrunkGeometry() {
+  if (fallbackPalmTrunkGeometry) return fallbackPalmTrunkGeometry;
+  const height = 2.5;
+  const geometry = new THREE.CylinderGeometry(0.12, 0.24, height, 7, 6, false);
+  const position = geometry.getAttribute('position');
+  const colors = new Float32Array(position.count * 3);
+  const shadeColor = new THREE.Color();
+  for (let i = 0; i < position.count; i += 1) {
+    const y = position.getY(i);
+    const t = (y + height / 2) / height;
+    const bulge = 1 + 0.12 * Math.sin(t * Math.PI * 7 + 0.4);
+    const bend = 0.16 * Math.sin(Math.PI * t);
+    position.setX(i, position.getX(i) * bulge + bend);
+    position.setZ(i, position.getZ(i) * bulge);
+    shadeColor.set(PALM_TRUNK_COLORS[Math.floor(t * 3.999) % PALM_TRUNK_COLORS.length]);
+    const shade = 0.68 + 0.32 * Math.cos(t * Math.PI * 7);
+    colors[i * 3] = shadeColor.r * shade;
+    colors[i * 3 + 1] = shadeColor.g * shade;
+    colors[i * 3 + 2] = shadeColor.b * shade;
+  }
+  geometry.translate(0, height / 2, 0);
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  fallbackPalmTrunkGeometry = geometry;
+  return geometry;
+}
+
+function makePalm(parent, x, z, s, phase = 0, palmGroups, baseY = 0.14) {
   const group = new THREE.Group();
-  group.position.set(x, 0.25, z);
-  group.scale.setScalar(s);
+  group.position.set(x, baseY - 0.04, z);
+  group.rotation.y = phase * 1.9 + x * 0.31 + z * 0.17;
+  // 适度倾斜：不同棕榈朝向与倾角略有差异，避免一排直筒
+  group.rotation.x = 0.09 * Math.cos(phase * 1.3 + z * 0.37);
+  group.rotation.z = 0.12 * Math.sin(phase * 1.7 + x * 0.41);
+  group.userData.baseTiltZ = group.rotation.z;
+  const heightScale = 0.92 + 0.18 * ((Math.sin(phase * 2.7 + x * 0.37 + z * 0.23) + 1) / 2);
+  group.scale.set(s, s * heightScale, s);
   group.userData.windPhase = phase;
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.23, 2.5, 7), MATERIAL.trunk);
-  trunk.position.y = 1.25;
-  trunk.rotation.z = 0.08;
+  const trunk = new THREE.Mesh(getFallbackPalmTrunkGeometry(), MATERIAL.palmTrunk);
+  trunk.name = 'PalmTrunk';
+  trunk.userData.aboveWater = true;
   trunk.castShadow = true;
   group.add(trunk);
 
@@ -290,6 +380,8 @@ function makePalm(parent, x, z, s, phase = 0, palmGroups) {
     parts.push(coloredPart(GEO.nut, PALM_NUT_COLOR, { position: [Math.cos(i * 2.1) * .27, -.03, Math.sin(i * 2.1) * .27] }));
   }
   const crownMesh = new THREE.Mesh(mergedGeometry(parts), MATERIAL.palmCrown);
+  crownMesh.name = 'PalmCrown';
+  crownMesh.userData.aboveWater = true;
   crownMesh.castShadow = true;
   crown.add(crownMesh);
   group.userData.crown = crown;
@@ -298,9 +390,9 @@ function makePalm(parent, x, z, s, phase = 0, palmGroups) {
   return group;
 }
 
-function makeHut(parent, x, z, s = 1, roofColor = '#2f9d62', wallColor = '#c99a63') {
+function makeHut(parent, x, z, s = 1, roofColor = '#2f9d62', wallColor = '#c99a63', baseY = 0.16) {
   const hut = new THREE.Group();
-  hut.position.set(x, 0.16, z);
+  hut.position.set(x, baseY, z);
   hut.scale.setScalar(s);
   const walls = new THREE.Mesh(GEO.box, new THREE.MeshStandardMaterial({ color: wallColor, roughness: .9, flatShading: true }));
   walls.scale.set(1.45, .95, 1.3);
@@ -335,9 +427,9 @@ function makeHut(parent, x, z, s = 1, roofColor = '#2f9d62', wallColor = '#c99a6
   return hut;
 }
 
-function makeBench(parent, x, z, a = 0) {
+function makeBench(parent, x, z, a = 0, baseY = 0.16) {
   const bench = new THREE.Group();
-  bench.position.set(x, .16, z);
+  bench.position.set(x, baseY, z);
   bench.rotation.y = a;
   const wood = new THREE.MeshStandardMaterial({ color: '#a87449', roughness: .95 });
   const seat = new THREE.Mesh(GEO.box, wood);
@@ -360,56 +452,72 @@ function makeBench(parent, x, z, a = 0) {
   return bench;
 }
 
-function makeBush(parent, x, z, s = 1, seed = 0) {
-  const parts = [];
-  for (let i = 0; i < 3; i += 1) {
-    parts.push(coloredPart(GEO.bush, BUSH_COLORS[(seed + i) % BUSH_COLORS.length], {
-      position: [(i - 1) * .38, i === 1 ? .2 : 0, (i % 2) * .24],
-      rotation: [0, i * 1.3, 0],
-      scale: [.56, .42, .52],
-    }));
-  }
-  const bush = new THREE.Group();
-  bush.position.set(x, .18, z);
-  bush.scale.setScalar(s);
-  const mesh = new THREE.Mesh(mergedGeometry(parts), MATERIAL.bush);
+// 同岛灌木合并为 1 个 InstancedMesh（顶点色明暗 + instanceColor 绿色层次），底端贴地。
+function addShrubs(parent, placements, groundY) {
+  if (!placements.length) return null;
+  const mesh = new THREE.InstancedMesh(getBushClusterGeometry(), MATERIAL.shrub, placements.length);
+  mesh.name = 'island-shrubs';
+  mesh.userData.aboveWater = true;
   mesh.castShadow = true;
-  bush.add(mesh);
-  parent.add(bush);
-  return bush;
+  mesh.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+  placements.forEach((item, index) => {
+    dummy.position.set(item.x, groundY(item.x, item.z) - 0.03, item.z);
+    dummy.rotation.set(0, item.seed * 1.7, 0);
+    dummy.scale.setScalar(item.scale);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(index, dummy.matrix);
+    color.set(BUSH_COLORS[item.seed % BUSH_COLORS.length]);
+    color.multiplyScalar(0.86 + 0.2 * ((Math.sin(item.seed * 2.3) + 1) / 2));
+    mesh.setColorAt(index, color);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  parent.add(mesh);
+  return mesh;
 }
 
-function makeFlowerPatch(parent, x, z, s = 1, seed = 0) {
+// 同岛花带合并为 1 个 InstancedMesh（顶点色带花瓣色 + 花茎），底端贴地。
+function addFlowers(parent, placements, groundY) {
+  if (!placements.length) return null;
+  const mesh = new THREE.InstancedMesh(getFlowerClusterGeometry(), MATERIAL.flower, placements.length);
+  mesh.name = 'island-flowers';
+  mesh.userData.aboveWater = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  placements.forEach((item, index) => {
+    dummy.position.set(item.x, groundY(item.x, item.z), item.z);
+    dummy.rotation.set(0, item.seed * 1.3 + item.x * 0.4, 0);
+    dummy.scale.setScalar(item.scale);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(index, dummy.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+// 礁石堆：三块石头合并成 1 个顶点色 mesh（1 draw call），底端埋入沙中。
+function makeBoulderStack(parent, x, z, s = 1, baseY = 0.15) {
   const parts = [];
-  for (let i = 0; i < 5; i += 1) {
-    parts.push(coloredPart(GEO.flower, FLOWER_COLORS[(seed + i) % FLOWER_COLORS.length], {
-      position: [Math.cos(i * 1.7 + seed) * .3, 0, Math.sin(i * 1.7 + seed) * .3],
-    }));
-  }
-  const flowers = new THREE.Group();
-  flowers.position.set(x, .34, z);
-  flowers.scale.setScalar(s);
-  flowers.add(new THREE.Mesh(mergedGeometry(parts), MATERIAL.flower));
-  parent.add(flowers);
-  return flowers;
-}
-
-function makeBoulderStack(parent, x, z, s = 1) {
-  const group = new THREE.Group();
-  group.position.set(x, 0.15, z);
-  group.scale.setScalar(s);
   for (let i = 0; i < 3; i += 1) {
-    const rock = new THREE.Mesh(
-      new THREE.DodecahedronGeometry(.62 - i * .11, 0),
-      new THREE.MeshStandardMaterial({ color: i === 0 ? '#8c7762' : '#a28a70', roughness: 1, flatShading: true }),
-    );
-    rock.position.set((i - 1) * .38, .46 + (i === 1 ? .55 : 0), (i % 2) * .25);
-    rock.rotation.set(i * .4, i * 1.1, i * .25);
-    rock.castShadow = true;
-    group.add(rock);
+    const geometry = new THREE.DodecahedronGeometry(.62 - i * .11, 0);
+    parts.push(coloredPart(geometry, i === 0 ? '#8c7762' : '#a28a70', {
+      position: [(i - 1) * .38, .46 + (i === 1 ? .55 : 0), (i % 2) * .25],
+      rotation: [i * .4, i * 1.1, i * .25],
+    }));
+    geometry.dispose();
   }
-  parent.add(group);
-  return group;
+  const mesh = new THREE.Mesh(mergedGeometry(parts), MATERIAL.boulder);
+  mesh.name = 'island-boulders';
+  mesh.position.set(x, baseY, z);
+  mesh.scale.setScalar(s);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
 }
 
 function makeDock(parent, x, z, a) {
@@ -511,10 +619,21 @@ export function createSceneWorld(scene, quality) {
   addLights(scene, quality);
   const obstacles = [];
   const palmGroups = [];
+  const vegetation = { shrubs: 0, flowers: 0, shrubMeshes: 0, flowerMeshes: 0 };
   const routeMarkers = HARBOR_ROUTE.buoys.map((buoy, index) => makeRouteBuoy(world, buoy, index));
   makeSeabed(world);
-  ISLANDS.forEach((island, index) => makeIsland(world, island, index, obstacles, palmGroups));
+  ISLANDS.forEach((island, index) => makeIsland(world, island, index, obstacles, palmGroups, vegetation));
   const layouts = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
   const reef = createReef(world, { islands: ISLANDS, layouts, quality });
-  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef };
+  let palmMeshes = 0;
+  for (const palm of palmGroups) palm.traverse(object => { if (object.isMesh) palmMeshes += 1; });
+  let boulderMeshes = 0;
+  world.traverse(object => { if (object.isMesh && object.name === 'island-boulders') boulderMeshes += 1; });
+  vegetation.palmCount = palmGroups.length;
+  vegetation.palmMeshes = palmMeshes;
+  vegetation.shrubInstancedMeshes = vegetation.shrubMeshes;
+  vegetation.flowerInstancedMeshes = vegetation.flowerMeshes;
+  vegetation.boulderMeshes = boulderMeshes;
+  vegetation.drawCalls = palmMeshes + vegetation.shrubMeshes + vegetation.flowerMeshes + boulderMeshes;
+  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef, vegetation };
 }

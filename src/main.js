@@ -29,7 +29,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // 手动累计 renderer.info：一帧含水下目标 pass 与主 pass，autoReset 会在每个 pass 开头清空读数。
 renderer.info.autoReset = false;
 
-const { world, islands, obstacles, palmGroups, routeMarkers, reef } = createSceneWorld(scene, quality);
+const { world, islands, obstacles, palmGroups, routeMarkers, reef, vegetation } = createSceneWorld(scene, quality);
 const ocean = createWater({ islands, quality });
 ocean.position.y = 0;
 world.add(ocean);
@@ -226,6 +226,16 @@ window.__pirateGame = {
         count: palmGroups.length,
         source: palmGroups[0]?.userData.modelSource ?? null,
       },
+      vegetation: {
+        palms: vegetation.palmCount,
+        shrubs: vegetation.shrubs,
+        flowers: vegetation.flowers,
+        palmMeshes: vegetation.palmMeshes,
+        shrubInstancedMeshes: vegetation.shrubInstancedMeshes,
+        flowerInstancedMeshes: vegetation.flowerInstancedMeshes,
+        boulderMeshes: vegetation.boulderMeshes,
+        drawCalls: vegetation.drawCalls,
+      },
       harborRoute: {
         buoyCount: routeMarkers.length,
         buoyIds: routeMarkers.map(marker => marker.userData.routeId),
@@ -289,7 +299,7 @@ async function start() {
     lastRenderedAt = advanceFrameMark(now, lastRenderedAt, targetFps);
     const t = now / 1000;
     for (const palm of palmGroups) {
-      palm.rotation.z = Math.sin(t * .7 + palm.userData.windPhase) * .025;
+      palm.rotation.z = (palm.userData.baseTiltZ ?? 0) + Math.sin(t * .7 + palm.userData.windPhase) * .025;
       palm.userData.crown.rotation.x = Math.sin(t * .9 + palm.userData.windPhase) * .045;
     }
     for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;

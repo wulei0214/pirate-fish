@@ -122,3 +122,17 @@ test('low water detail keeps palette and boat contact while changing only shader
   assert.throws(() => water.setWaterDetail(ocean, 'ultra'));
   material.dispose();
 });
+
+test('water shore outline harmonics mirror the R3-A island outlines', () => {
+  const shader = water.createWaterShader({ islands: scene.ISLANDS, quality: { name: 'high' } });
+  // 与 scene-art.js getIslandOutlineRadius 的公式保持同步：四个岛各自的谐波与沙洲东西向拉长
+  assert.match(shader.fragmentShader, /sin\(angle \* 3\.0 \+ seed \* 0\.71\) \* 0\.05/);
+  assert.match(shader.fragmentShader, /sin\(angle \* 4\.0 \+ seed \* 0\.71\) \* 0\.06/);
+  assert.match(shader.fragmentShader, /sin\(angle \* 7\.0 \+ seed \* 0\.9\) \* 0\.025/);
+  assert.match(shader.fragmentShader, /sin\(angle \* 8\.0 \+ seed \* 0\.6\) \* 0\.016/);
+  assert.match(shader.fragmentShader, /sin\(angle \* 9\.0 \+ seed \* 1\.1\) \* 0\.022/);
+  assert.match(shader.fragmentShader, /\(1\.0 \+ 0\.10 \* cos\(2\.0 \* angle \+ seed \* 0\.07\)\)/);
+  assert.match(shader.fragmentShader, /sin\(angle \* 6\.0 \+ seed \* 0\.9\) \* 0\.016/);
+  const material = new THREE.ShaderMaterial(shader);
+  material.dispose();
+});

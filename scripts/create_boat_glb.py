@@ -59,12 +59,25 @@ class Builder:
         self.accessors.append({'bufferView': view, 'componentType': 5126, 'count': len(values) // 3, 'type': 'VEC3'})
         return len(self.accessors) - 1
 
+    def colors(self, values):
+        data = struct.pack('<' + 'f' * len(values), *values)
+        view = self._view(data, 34962)
+        self.accessors.append({'bufferView': view, 'componentType': 5126, 'count': len(values) // 3, 'type': 'VEC3'})
+        return len(self.accessors) - 1
+
 
 class MeshData:
     def __init__(self):
         self.positions = []
         self.normals = []
+        self.colors = []
+        self.current_color = None
+        self.has_color = False
         self.smooth_faces = []
+
+    def set_color(self, color):
+        self.current_color = list(color)
+        self.has_color = True
 
     def tri(self, p0, p1, p2, hint=None, normal=None):
         if normal is None:
@@ -77,6 +90,8 @@ class MeshData:
         for p in (p0, p1, p2):
             self.positions.extend(p)
             self.normals.extend(n)
+            if self.has_color:
+                self.colors.extend(self.current_color or [1.0, 1.0, 1.0])
 
     def quad(self, p0, p1, p2, p3, hint=None):
         self.tri(p0, p1, p2, hint)
@@ -86,7 +101,7 @@ class MeshData:
         n = normalize(cross(sub(p1, p0), sub(p2, p0)))
         if hint is not None and sum(n[i] * hint[i] for i in range(3)) < 0:
             p1, p2 = p2, p1
-        self.smooth_faces.append((p0, p1, p2))
+        self.smooth_faces.append((p0, p1, p2, self.current_color if self.has_color else None))
 
     def smooth_quad(self, p0, p1, p2, p3, hint=None):
         self.smooth_tri(p0, p1, p2, hint)
@@ -94,18 +109,20 @@ class MeshData:
 
     def finalize_smooth(self):
         acc = {}
-        for p0, p1, p2 in self.smooth_faces:
+        for p0, p1, p2, _color in self.smooth_faces:
             n = normalize(cross(sub(p1, p0), sub(p2, p0)))
             for p in (p0, p1, p2):
                 key = tuple(round(v, 5) for v in p)
                 if key not in acc:
                     acc[key] = [0.0, 0.0, 0.0]
                 acc[key] = add(acc[key], n)
-        for p0, p1, p2 in self.smooth_faces:
+        for p0, p1, p2, color in self.smooth_faces:
             for p in (p0, p1, p2):
                 key = tuple(round(v, 5) for v in p)
                 self.positions.extend(p)
                 self.normals.extend(normalize(acc[key]))
+                if self.has_color:
+                    self.colors.extend(color or [1.0, 1.0, 1.0])
 
     def box(self, center, size):
         cx, cy, cz = center

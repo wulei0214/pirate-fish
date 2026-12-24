@@ -1,12 +1,33 @@
 import * as THREE from 'three';
-import { createIslandOutline, getIslandOutlineRadius } from './scene-art.js';
+import { ISLAND_SHORE, createIslandOutline, getIslandOutlineRadius } from './scene-art.js';
 import { SEABED_DEPTH, seabedHeightAt } from './seabed-field.js';
 
+// 岸坡 / 沙滩 / 绿地比例统一来自 scene-art.js 的 ISLAND_SHORE（不再各处硬编码 0.78 / 0.56）。
 export const ISLAND_TERRAIN = Object.freeze({
-  shoreInner: 0.78, shoreBeach: 0.96, shoreWet: 0.90, shoreOuter: 1.08,
-  shoreWaterDepth: 0.58, wetSandColor: '#c6b688', shallowSandColor: '#7fc4b4',
+  ...ISLAND_SHORE,
+  wetSandColor: '#c3ac80', drySandColor: '#ecd9ae', edgeSandColor: '#e2d3a6', shallowSandColor: '#7fc4b4',
   airStart: 20, airEnd: 85, airMix: 0.24, airColor: '#91a9b5', cloudShade: 0.10,
 });
+
+// 绿地内部轻微起伏：只在绿地内（ring0 以内）生效，中心与 ring0 边界为 0，保证与岸坡、草甸无缝衔接。
+export const INTERIOR_UNDULATION = 0.10;
+
+function interiorDip(dx, dz, angle, ring0Radius, seed) {
+  const distance = Math.hypot(dx, dz);
+  if (!(ring0Radius > 0) || distance >= ring0Radius) return 0;
+  const t = distance / ring0Radius;
+  const wave = 0.5 + 0.5 * Math.sin(angle * 3 + seed * 0.71 + t * 2.4);
+  return -INTERIOR_UNDULATION * Math.sin(Math.PI * t) * wave;
+}
+
+// 绿地内某局部坐标点的地面高度（相对岛心；供绿地网格 / 浮雕边缘 / 贴地装饰共用）。
+export function interiorGroundAt(radius, seed, style, localX, localZ) {
+  const distance = Math.hypot(localX, localZ);
+  const rawAngle = Math.atan2(localZ, localX);
+  const angle = rawAngle < 0 ? rawAngle + Math.PI * 2 : rawAngle;
+  const ring0 = getIslandOutlineRadius(radius * ISLAND_TERRAIN.shoreInner, seed + 1, angle, style);
+  return SHORE_RING_HEIGHTS[0] + interiorDip(localX, localZ, angle, ring0, seed);
+}
 
 // 岸坡 4 环共用同一组比例与高度：网格生成与 groundHeightAt 插值都从这里取值。
 // 最外侧深裙（原 ring4 y=-3.5）已交给 seabed-field.js 的世界级 heightfield 承接。
@@ -19,7 +40,7 @@ const SHORE_RING_SCALES = Object.freeze([
 const SHORE_RING_HEIGHTS = Object.freeze([0.14, 0.045, 0.005, -ISLAND_TERRAIN.shoreWaterDepth]);
 export const DEEP_SEA_GROUND_Y = SEABED_DEPTH.deep;
 
-// 按世界坐标返回岸坡／海床高度（不含 RELIEF 微地形与草甸 0.17 台面）。
+// 按世界坐标返回岸坡／海床高度（含绿地轻微起伏，不含 RELIEF 微地形）。
 // ring0–3 仍由岸坡环插值；ring3 之外统一交给 seabedHeightAt，避免两套海底高度定义。
 // islands 缺省或空时返回深海高度；默认 seed = 数组下标 + 3，与 createSceneWorld 一致。
 export function groundHeightAt(x, z, islands = []) {
@@ -49,12 +70,12 @@ export function groundHeightAt(x, z, islands = []) {
       beachRadius * SHORE_RING_SCALES[2],
       beachRadius * SHORE_RING_SCALES[3],
     ];
-    nearest = { shoreGap, distance, radii };
+    nearest = { shoreGap, distance, radii, angle, seed, dx, dz };
   }
   if (!nearest) return DEEP_SEA_GROUND_Y;
-  const { distance, radii } = nearest;
+  const { distance, radii, angle, seed, dx, dz } = nearest;
   if (distance > radii[3]) return seabedHeightAt(x, z, islands);
-  if (distance <= radii[0]) return SHORE_RING_HEIGHTS[0];
+  if (distance <= radii[0]) return SHORE_RING_HEIGHTS[0] + interiorDip(dx, dz, angle, radii[0], seed);
   for (let ring = 1; ring < radii.length; ring += 1) {
     if (distance > radii[ring]) continue;
     const span = radii[ring] - radii[ring - 1];
@@ -80,8 +101,8 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
   const outline = createIslandOutline(radius * ISLAND_TERRAIN.shoreBeach, seed, 48, style);
   const landEdge = createIslandOutline(radius * ISLAND_TERRAIN.shoreInner, seed + 1, 48, style);
   const rings = [
-    { scale: SHORE_RING_SCALES[0], y: SHORE_RING_HEIGHTS[0], color: '#d8d5a8' },
-    { scale: SHORE_RING_SCALES[1], y: SHORE_RING_HEIGHTS[1], color: '#e4d7ae' },
+    { scale: SHORE_RING_SCALES[0], y: SHORE_RING_HEIGHTS[0], color: ISLAND_TERRAIN.edgeSandColor },
+    { scale: SHORE_RING_SCALES[1], y: SHORE_RING_HEIGHTS[1], color: ISLAND_TERRAIN.drySandColor },
     { scale: SHORE_RING_SCALES[2], y: SHORE_RING_HEIGHTS[2], color: ISLAND_TERRAIN.wetSandColor },
     { scale: SHORE_RING_SCALES[3], y: SHORE_RING_HEIGHTS[3], color: ISLAND_TERRAIN.shallowSandColor },
   ];
@@ -111,7 +132,71 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
   return geometry;
 }
 
-export function createReliefGeometry(radius, seed, type) {
+function smootherStep(t) {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
+// 绿地（草甸 + 草地）：以岸坡 ring0 轮廓为边界（与 createShoreGeometry 的 landEdge 同源同 seed），
+// 带轻微起伏与不规则草甸边界、顶点色斑块；不再用两块平面叠放。
+export function createIslandGreenGeometry(radius, seed, style = 'natural', palette = {}) {
+  const segments = 48;
+  const outline = createIslandOutline(radius * ISLAND_TERRAIN.shoreInner, seed, segments, style);
+  const grass = new THREE.Color(palette.grass ?? '#79c566');
+  const meadow = new THREE.Color(palette.meadow ?? '#96d57d');
+  const meadowBoundary = ISLAND_TERRAIN.shoreMeadow / ISLAND_TERRAIN.shoreInner;
+  const ringFractions = [0.3, 0.5, 0.62, 0.74, 0.86, 0.95, 1.0];
+  const positions = [0, SHORE_RING_HEIGHTS[0], 0];
+  const colors = [];
+  const colorAt = (t, angle) => {
+    const wobble = 1 + 0.10 * Math.sin(angle * 3 + seed * 0.6) + 0.05 * Math.cos(angle * 5 - seed * 0.4);
+    const weight = 1 - smootherStep((t - (meadowBoundary * wobble - 0.07)) / 0.14);
+    const patch = 1 + 0.08 * Math.sin(angle * 5 + seed * 1.7 + t * 3.1) * Math.cos(t * 4.2 - seed * 0.6);
+    return [
+      (meadow.r * weight + grass.r * (1 - weight)) * patch,
+      (meadow.g * weight + grass.g * (1 - weight)) * patch,
+      (meadow.b * weight + grass.b * (1 - weight)) * patch,
+    ];
+  };
+  const centerColor = colorAt(0, 0);
+  colors.push(centerColor[0], centerColor[1], centerColor[2]);
+  for (const fraction of ringFractions) {
+    for (let i = 0; i < segments; i += 1) {
+      const point = outline[i];
+      const x = point.x * fraction;
+      const z = point.z * fraction;
+      const angle = Math.atan2(z, x) < 0 ? Math.atan2(z, x) + Math.PI * 2 : Math.atan2(z, x);
+      const ring0Radius = Math.hypot(point.x, point.z);
+      const y = SHORE_RING_HEIGHTS[0] + interiorDip(x, z, angle, ring0Radius, seed);
+      const color = colorAt(fraction, angle);
+      positions.push(x, y, z);
+      colors.push(color[0], color[1], color[2]);
+    }
+  }
+  const indices = [];
+  for (let i = 0; i < segments; i += 1) {
+    const next = (i + 1) % segments;
+    indices.push(0, 1 + next, 1 + i);
+  }
+  for (let ring = 0; ring < ringFractions.length - 1; ring += 1) {
+    for (let i = 0; i < segments; i += 1) {
+      const next = (i + 1) % segments;
+      const a = 1 + ring * segments + i;
+      const b = 1 + ring * segments + next;
+      const c = 1 + (ring + 1) * segments + next;
+      const d = 1 + (ring + 1) * segments + i;
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+export function createReliefGeometry(radius, seed, type, style = 'natural') {
   const definition = RELIEF[type];
   if (!definition) throw new TypeError(`Unknown island relief: ${type}`);
   const outline = createIslandOutline(radius * definition.radius, seed + definition.lobe, 32, 'natural');
@@ -121,7 +206,11 @@ export function createReliefGeometry(radius, seed, type) {
   for (let i = 0; i < outline.length; i++) {
     const angle = i / outline.length * Math.PI * 2;
     const lobe = radiusAt(angle, seed, definition.lobe, definition.phase);
-    positions.push(definition.shift[0] + outline[i].x * lobe * definition.aspect[0], 0.19, definition.shift[1] + outline[i].z * lobe * definition.aspect[1]);
+    const rimX = definition.shift[0] + outline[i].x * lobe * definition.aspect[0];
+    const rimZ = definition.shift[1] + outline[i].z * lobe * definition.aspect[1];
+    // 浮雕边缘贴着起伏后的绿地表面，不悬空也不形成高边
+    const rimY = interiorGroundAt(radius, seed, style, rimX, rimZ);
+    positions.push(rimX, rimY, rimZ);
     const shade = 0.78 + 0.18 * (0.5 + 0.5 * Math.sin(angle * 3 + definition.phase));
     colors.push(shade, shade, shade);
     const next = (i + 1) % outline.length;
@@ -150,7 +239,12 @@ export function applyIslandAtmosphere(root) {
       copy.onBeforeCompile = shader => {
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec2 vIslandWorldXZ;')
-          .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvIslandWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+          .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+            #ifdef USE_INSTANCING
+              vIslandWorldXZ = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xz;
+            #else
+              vIslandWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;
+            #endif`);
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', `#include <common>
             varying vec2 vIslandWorldXZ;
@@ -175,7 +269,7 @@ export function applyIslandAtmosphere(root) {
             outgoingLight = mix(outgoingLight, vec3(${AIR_COLOR.r.toFixed(4)}, ${AIR_COLOR.g.toFixed(4)}, ${AIR_COLOR.b.toFixed(4)}), islandAir * ${ISLAND_TERRAIN.airMix.toFixed(3)});
             #include <opaque_fragment>`);
       };
-      copy.customProgramCacheKey = () => 'pirate-island-atmosphere-v3';
+      copy.customProgramCacheKey = () => 'pirate-island-atmosphere-v4';
       atmosphereMaterials.set(material, copy);
       return copy;
     });

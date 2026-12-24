@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT, PORT_SHORE_RADIUS } from '../src/game/scene-art.js';
+import { ISLAND_SHORE, createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT, PORT_SHORE_RADIUS } from '../src/game/scene-art.js';
 import { ISLANDS } from '../src/game/scene.js';
 import { BOAT_COLLISION_MARGIN, START_POSITION } from '../src/game/boat.js';
 import { shoreDistanceAt } from '../src/game/seabed-field.js';
+import { groundHeightAt } from '../src/game/island-terrain.js';
 
 test('island outline is deterministic and softly irregular', () => {
   const first = createIslandOutline(10, 7, 48);
@@ -107,4 +108,56 @@ test('harbor route has safe ordered markers through open water', () => {
   for (let i = 1; i < HARBOR_ROUTE.waypoints.length; i += 1) {
     assert.ok(Math.hypot(HARBOR_ROUTE.waypoints[i][0] - HARBOR_ROUTE.waypoints[i - 1][0], HARBOR_ROUTE.waypoints[i][1] - HARBOR_ROUTE.waypoints[i - 1][1]) > 0);
   }
+});
+
+test('R3-A outlines add irregular harmonics while keeping area and island identity', () => {
+  const profiles = {};
+  for (const [type, radius, seed] of [['port', 16, 3], ['coral', 12, 4], ['rock', 14, 5], ['sand', 12, 6]]) {
+    const outline = createIslandOutline(radius * ISLAND_SHORE.shoreBeach, seed, 96, type);
+    const ratios = outline.map(point => Math.hypot(point.x, point.z) / (radius * ISLAND_SHORE.shoreBeach));
+    const mean = ratios.reduce((sum, value) => sum + value, 0) / ratios.length;
+    const range = Math.max(...ratios) - Math.min(...ratios);
+    profiles[type] = { mean, range };
+    assert.ok(range > 0.12, `${type} beach outline should be visibly irregular, range ${range}`);
+    assert.ok(mean > 0.78 && mean < 0.94, `${type} mean beach radius should stay close to its original size, got ${mean}`);
+  }
+  // 棕榈沙洲保持东西向拉长的狭长轮廓
+  const sand = createIslandOutline(12 * ISLAND_SHORE.shoreBeach, 6, 96, 'sand');
+  const xSpan = Math.max(...sand.map(point => Math.abs(point.x)));
+  const zSpan = Math.max(...sand.map(point => Math.abs(point.z)));
+  assert.ok(xSpan > zSpan * 1.08, `sandbar should be elongated east-west, x ${xSpan} vs z ${zSpan}`);
+  // 岩脊岛轮廓最破碎，主港岛保留海湾凹陷
+  assert.ok(profiles.rock.range > profiles.coral.range, 'rock ridge keeps the most broken outline');
+  const port = createIslandOutline(16, 3, 96, 'port');
+  const radii = port.map(point => Math.hypot(point.x, point.z));
+  assert.ok(radii[0] < Math.max(...radii) - 1.5, 'port keeps its sheltered bay');
+});
+
+test('R3-A vegetation anchors reach 32 palms and 52 shrub clusters and stay on dry ground', () => {
+  const layouts = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
+  let palms = 0;
+  let shrubs = 0;
+  for (const island of ISLANDS) {
+    const layout = layouts[island.type];
+    assert.ok(Array.isArray(layout.seaGrassPatches), `${island.name} keeps its underwater sea grass anchors`);
+    for (const grove of layout.palmGroves) {
+      for (const [lx, lz] of grove.palms) {
+        palms += 1;
+        assert.ok(groundHeightAt(island.x + lx, island.z + lz, ISLANDS) > 0.0, `${island.name} palm (${lx},${lz}) must be on dry ground`);
+      }
+    }
+    for (const [patchIndex, patch] of layout.shrubPatches.entries()) {
+      for (let i = 0; i < patch.count; i += 1) {
+        const angle = i * 2.25 + patchIndex * 1.1;
+        const px = patch.x + Math.cos(angle) * (0.35 + (i % 2) * 0.42);
+        const pz = patch.z + Math.sin(angle) * (0.28 + (i % 3) * 0.3);
+        shrubs += 1;
+        assert.ok(groundHeightAt(island.x + px, island.z + pz, ISLANDS) > 0.0, `${island.name} shrub (${px.toFixed(2)},${pz.toFixed(2)}) must be on dry ground`);
+      }
+    }
+  }
+  assert.equal(palms, 32, 'four islands carry 32 palms');
+  assert.equal(shrubs, 52, 'four islands carry 52 shrub clusters');
+  assert.equal(PORT_LAYOUT.palmGroves.length, 2, 'port keeps two named palm groves');
+  assert.equal(PORT_LAYOUT.coralPatches.length, 3, 'port keeps exactly three coral anchors');
 });

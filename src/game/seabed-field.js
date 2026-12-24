@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getIslandOutlineRadius } from './scene-art.js';
+import { ISLAND_SHORE, getIslandOutlineRadius } from './scene-art.js';
 
 // 世界级浅水台地：覆盖四岛外围的一整张 heightfield，替换岸坡最外侧的深裙环（原 ring4）。
 // 纯函数 seabedHeightAt / shoreDistanceAt 可在 Node 中单测，场景与生态落位共用同一套查询。
@@ -9,11 +9,11 @@ export const SEABED_FIELD = Object.freeze({
 });
 export const SEABED_TRIANGLES = SEABED_FIELD.segmentsX * SEABED_FIELD.segmentsZ * 2;
 
-// 岸坡 ring3 的比例（相对 island.radius）：与 island-terrain.js 的 SHORE_RING_SCALES[3] 同源。
+// 岸坡比例（相对 island.radius）：直接取 scene-art.js 的共享常量，避免与 island-terrain.js 重复维护。
 export const SEABED_SHORE = Object.freeze({
-  shoreBeach: 0.96,
-  shoreOuter: 1.08,
-  ring3Scale: 1.08 / 0.96,
+  shoreBeach: ISLAND_SHORE.shoreBeach,
+  shoreOuter: ISLAND_SHORE.shoreOuter,
+  ring3Scale: ISLAND_SHORE.shoreOuter / ISLAND_SHORE.shoreBeach,
 });
 
 export const SEABED_DEPTH = Object.freeze({

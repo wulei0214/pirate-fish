@@ -80,3 +80,93 @@ test('island atmosphere preserves standard lighting and is repeatably attached',
   assert.notEqual(mesh.material,material,'do not patch globally shared non-island material');
   assert.equal(material.userData.islandAtmosphere,undefined);
 });
+
+test('island green shares the shore ring0 outline and undulates instead of being a flat plane', () => {
+  const scene = new THREE.Scene();
+  const { world } = createSceneWorld(scene, { shadows: false, shadowMapSize: 512 });
+  ISLANDS.forEach((island, index) => {
+    const style = island.type === 'port' ? 'port' : island.type;
+    const group = world.getObjectByName(`${island.name}-island`);
+    const greens = [];
+    group.traverse(object => { if (object.isMesh && object.name === 'island-green') greens.push(object); });
+    assert.equal(greens.length, 1, `${island.name} should have exactly one layered green mesh`);
+    const green = greens[0];
+    const position = green.geometry.getAttribute('position');
+    const outline = createIslandOutline(island.radius * terrain.ISLAND_TERRAIN.shoreInner, index + 4, 48, style);
+    // 7 个径向环，最后一环（fraction 1.0）即 ring0 边界
+    const boundaryStart = 1 + 6 * 48;
+    for (let i = 0; i < 48; i += 1) {
+      assert.ok(Math.abs(position.getX(boundaryStart + i) - outline[i].x) < 1e-5, 'green boundary x must match ring0');
+      assert.ok(Math.abs(position.getZ(boundaryStart + i) - outline[i].z) < 1e-5, 'green boundary z must match ring0');
+      assert.ok(Math.abs(position.getY(boundaryStart + i) - 0.14) < 1e-6, 'green edge meets ring0 at y=0.14');
+    }
+    const shore = group.getObjectByName('shore-transition');
+    const shorePosition = shore.geometry.getAttribute('position');
+    for (let i = 0; i < 48; i += 1) {
+      assert.ok(Math.abs(shorePosition.getX(i) - position.getX(boundaryStart + i)) < 1e-5, 'shore ring0 shares the green outline');
+      assert.ok(Math.abs(shorePosition.getZ(i) - position.getZ(boundaryStart + i)) < 1e-5);
+      assert.ok(Math.abs(shorePosition.getY(i) - 0.14) < 1e-6);
+    }
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let maxError = 0;
+    for (let i = 0; i < position.count; i += 1) {
+      const y = position.getY(i);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+      const ground = terrain.groundHeightAt(island.x + position.getX(i), island.z + position.getZ(i), ISLANDS);
+      maxError = Math.max(maxError, Math.abs(y - ground));
+    }
+    assert.ok(maxY - minY > 0.03, `${island.name} green must undulate, y range ${maxY - minY}`);
+    assert.ok(maxY <= 0.14 + 1e-6 && minY > 0.02, 'green stays above the waterline and does not rise above ring0');
+    assert.ok(maxError < 0.05, `green mesh should follow groundHeightAt, error ${maxError}`);
+    assert.ok(Math.abs(terrain.groundHeightAt(island.x, island.z, ISLANDS) - 0.14) < 0.01, 'green centre stays calm at ring0 height');
+    const color = green.geometry.getAttribute('color');
+    const distinct = new Set();
+    for (let i = 0; i < color.count; i += 3) {
+      distinct.add([color.getX(i), color.getY(i), color.getZ(i)].map(value => value.toFixed(3)).join(','));
+    }
+    assert.ok(distinct.size > 6, `green should carry patch colour variation, got ${distinct.size}`);
+    assert.ok(position.count <= 400, 'green mesh stays low-poly');
+  });
+});
+
+test('wet sand and dry sand keep a visible colour difference on the widened beach', () => {
+  for (const [type, seed, radius] of [['port', 3, 16], ['coral', 4, 12], ['rock', 5, 14], ['sand', 6, 12]]) {
+    const geometry = terrain.createShoreGeometry(radius, seed, type, type);
+    const color = geometry.getAttribute('color');
+    const mean = ring => {
+      const sum = [0, 0, 0];
+      for (let i = ring * 48; i < (ring + 1) * 48; i += 1) {
+        sum[0] += color.getX(i);
+        sum[1] += color.getY(i);
+        sum[2] += color.getZ(i);
+      }
+      return sum.map(value => value / 48);
+    };
+    const luminance = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    const edge = mean(0);
+    const dry = mean(1);
+    const wet = mean(2);
+    assert.ok(luminance(dry) - luminance(wet) > 0.08, `${type}: dry sand should be clearly lighter than wet sand`);
+    assert.ok(luminance(edge) <= luminance(dry) + 0.02, `${type}: sand near the green should not outshine dry sand`);
+    geometry.dispose();
+  }
+});
+
+test('island relief rims follow the undulating green surface instead of floating', () => {
+  const scene = new THREE.Scene();
+  const { world } = createSceneWorld(scene, { shadows: false, shadowMapSize: 512 });
+  ISLANDS.forEach(island => {
+    const group = world.getObjectByName(`${island.name}-island`);
+    const relief = group.getObjectByName('island-relief');
+    const position = relief.geometry.getAttribute('position');
+    let maxError = 0;
+    for (let i = 1; i < position.count; i += 1) {
+      const ground = terrain.groundHeightAt(island.x + position.getX(i), island.z + position.getZ(i), ISLANDS);
+      maxError = Math.max(maxError, Math.abs(position.getY(i) - ground));
+      assert.ok(position.getY(i) <= 0.2, 'relief rim stays low');
+    }
+    assert.ok(maxError < 0.01, `${island.name} relief rim should sit exactly on the green surface, error ${maxError}`);
+  });
+});

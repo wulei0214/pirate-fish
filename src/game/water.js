@@ -75,13 +75,19 @@ const FRAGMENT = /* glsl */`
       mix(hash21(cell + vec2(0.0, 1.0)), hash21(cell + vec2(1.0)), f.x), f.y);
   }
   float shoreRadiusRatio(float angle, float seed, float isPort) {
-    float wave = sin(angle * 3.0 + seed * 0.71) * 0.045
-      + cos(angle * 5.0 - seed * 0.37) * 0.035
-      + sin(angle * 2.0 + seed * 1.13) * 0.02;
+    // 与 scene-art.js 的 getIslandOutlineRadius 保持同一组公式（R3-A 轮廓升级后同步）。
+    float wave = sin(angle * 3.0 + seed * 0.71) * 0.05
+      + cos(angle * 5.0 - seed * 0.37) * 0.038
+      + sin(angle * 2.0 + seed * 1.13) * 0.022
+      + cos(angle * 7.0 + seed * 0.6) * 0.016;
     // 与 scene-art.js 的各岛轮廓同步；0/1/2/3 对应自然/港湾/珊瑚/岩岛，4 为沙洲。
-    if (isPort > 3.5) return 0.96 * (0.92 + sin(angle * 3.0 + seed * 0.71) * 0.035 + cos(angle * 6.0 - seed * 0.39) * 0.02);
-    if (isPort > 2.5) return 0.96 * (0.89 + sin(angle * 2.0 + seed * 0.71) * 0.10 + cos(angle * 3.0 - seed * 0.39) * 0.04);
-    if (isPort > 1.5) return 0.96 * (0.86 + sin(angle * 4.0 + seed * 0.71) * 0.055 + cos(angle * 7.0 - seed * 0.39) * 0.025);
+    if (isPort > 3.5) {
+      float body = 0.92 + sin(angle * 3.0 + seed * 0.71) * 0.04 + cos(angle * 6.0 - seed * 0.39) * 0.022
+        + sin(angle * 8.0 + seed * 0.6) * 0.016;
+      return 0.96 * body * (1.0 + 0.10 * cos(2.0 * angle + seed * 0.07));
+    }
+    if (isPort > 2.5) return 0.96 * (0.89 + sin(angle * 2.0 + seed * 0.71) * 0.10 + cos(angle * 3.0 - seed * 0.39) * 0.045 + sin(angle * 7.0 + seed * 0.9) * 0.025);
+    if (isPort > 1.5) return 0.96 * (0.86 + sin(angle * 4.0 + seed * 0.71) * 0.06 + cos(angle * 7.0 - seed * 0.39) * 0.03 + sin(angle * 9.0 + seed * 1.1) * 0.022);
     if (isPort < 0.5) return 0.96 * (0.92 + wave);
     float a = mod(angle + 6.28318530718, 6.28318530718);
     vec2 start = portShore[0];
@@ -92,7 +98,8 @@ const FRAGMENT = /* glsl */`
       }
     }
     float t = (a - start.x) / (end.x - start.x);
-    return 0.96 * clamp(mix(start.y, end.y, t * t * (3.0 - 2.0 * t)) + wave * 0.45, 0.70, 0.84);
+    return 0.96 * clamp(mix(start.y, end.y, t * t * (3.0 - 2.0 * t)) + wave * 0.45
+      + sin(angle * 6.0 + seed * 0.9) * 0.016 + cos(angle * 9.0 - seed * 0.5) * 0.010, 0.70, 0.84);
   }
   vec2 slope(vec3 texel) {
     return (texel.rg * 2.0 - 1.0) / max(texel.b, 0.5);
@@ -297,7 +304,11 @@ export function renderUnderwater(water, renderer, scene, camera) {
     const box = new THREE.Box3();
     pass.dryMeshes = [];
     scene.traverse(object => {
-      if (object.isMesh && !object.isInstancedMesh && box.setFromObject(object).min.y > 0.1) pass.dryMeshes.push(object);
+      if (!object.isMesh) return;
+      // 完全高于水面的网格在水下 pass 里只会被裁剪面整片丢弃：
+      // 非实例网格按包围盒判断（0.02 即裁剪面高度），实例网格（灌木 / 花带 / 棕榈）由场景显式标记。
+      if (object.userData.aboveWater === true) { pass.dryMeshes.push(object); return; }
+      if (!object.isInstancedMesh && box.setFromObject(object).min.y > 0.02) pass.dryMeshes.push(object);
     });
   }
   const u = water.material.uniforms;

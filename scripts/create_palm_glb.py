@@ -20,12 +20,19 @@ def make_trunk():
     mesh = MeshData()
     segments = 10
     rings = 12
+    base = srgb('#b98455')
     for ring in range(rings - 1):
         t0 = ring / (rings - 1)
         t1 = (ring + 1) / (rings - 1)
         y0, y1 = 3.48 * t0, 3.48 * t1
-        r0, r1 = .24 * (1 - .72 * t0), .24 * (1 - .72 * t1)
+        # 自然粗细变化：整体向上收细，叠加轻微环状鼓包（不是等径直筒）
+        bulge0 = 1 + .12 * math.sin(t0 * math.pi * 7 + .4)
+        bulge1 = 1 + .12 * math.sin(t1 * math.pi * 7 + .4)
+        r0, r1 = .24 * (1 - .72 * t0) * bulge0, .24 * (1 - .72 * t1) * bulge1
         cx0, cx1 = .16 * math.sin(t0 * math.pi), .16 * math.sin(t1 * math.pi)
+        # 环纹明暗：深浅相间的棕色带（顶点色乘子，与白色材质相乘得到真实颜色）
+        shade = .5 * ((.64 + .36 * math.cos(t0 * math.pi * 7)) + (.64 + .36 * math.cos(t1 * math.pi * 7)))
+        mesh.set_color([base[0] * shade, base[1] * shade, base[2] * shade])
         for side in range(segments):
             a0 = 2 * math.pi * side / segments
             a1 = 2 * math.pi * (side + 1) / segments
@@ -108,7 +115,7 @@ def build_palm():
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     builder = Builder()
     palette = {
-        'trunk': ('#a87143', .92),
+        'trunk': ('#ffffff', .92),
         'fronds': ('#238748', .88),
         'leaflets': ('#3ba94f', .84),
         'coconuts': ('#755039', .95),
@@ -132,7 +139,10 @@ def build_palm():
     for mesh_index, (name, data, material) in enumerate(meshes):
         positions = builder.positions(data.positions)
         normals = builder.vec3(data.normals)
-        gltf_meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': positions, 'NORMAL': normals}, 'material': material_index[material], 'mode': 4}]})
+        attributes = {'POSITION': positions, 'NORMAL': normals}
+        if data.has_color:
+            attributes['COLOR_0'] = builder.colors(data.colors)
+        gltf_meshes.append({'name': name, 'primitives': [{'attributes': attributes, 'material': material_index[material], 'mode': 4}]})
         if name != 'Trunk':
             gltf_nodes.append({'name': name, 'mesh': mesh_index})
 
