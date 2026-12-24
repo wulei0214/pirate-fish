@@ -4,8 +4,10 @@ import * as THREE from 'three';
 import { DEEP_SEA_GROUND_Y, ISLAND_TERRAIN, groundHeightAt } from '../src/game/island-terrain.js';
 import { getIslandOutlineRadius } from '../src/game/scene-art.js';
 import { createSceneWorld, ISLANDS } from '../src/game/scene.js';
+import { seabedHeightAt } from '../src/game/seabed-field.js';
+import { createReefGeometry } from '../src/game/reef.js';
 
-const RING_HEIGHTS = [0.14, 0.045, 0.005, -0.58, -3.5];
+const RING_HEIGHTS = [0.14, 0.045, 0.005, -0.58];
 
 function ringRadii(island, index, angle) {
   const style = island.type === 'port' ? 'port' : island.type;
@@ -16,11 +18,10 @@ function ringRadii(island, index, angle) {
     beach * (ISLAND_TERRAIN.shoreWet / ISLAND_TERRAIN.shoreBeach),
     beach,
     beach * (ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach),
-    beach * (1.46 / ISLAND_TERRAIN.shoreBeach),
   ];
 }
 
-test('groundHeightAt matches each shore ring height and lands the deep fallback', () => {
+test('groundHeightAt matches each shore ring height and hands the deep skirt to the seabed field', () => {
   for (const [index, island] of ISLANDS.entries()) {
     const isolated = { ...island, seed: index + 3 };
     for (const angle of [0, 0.9, 2.2, 4.6, 5.9]) {
@@ -35,6 +36,12 @@ test('groundHeightAt matches each shore ring height and lands the deep fallback'
           `${island.name} ring${ring} at angle ${angle}: expected ${RING_HEIGHTS[ring]}, got ${y}`,
         );
       }
+      // ring3 之外不再由岸坡固定 -3.5，而是交给世界级 heightfield
+      const beyond = radii[3] + 1.5;
+      const x = island.x + Math.cos(angle) * beyond;
+      const z = island.z + Math.sin(angle) * beyond;
+      assert.ok(Math.abs(groundHeightAt(x, z, [isolated]) - seabedHeightAt(x, z, [isolated])) < 1e-9);
+      assert.ok(groundHeightAt(x, z, [isolated]) < -0.6, 'beyond ring3 should already be below the shallow edge');
       const centerY = groundHeightAt(island.x, island.z, [isolated]);
       assert.equal(centerY, RING_HEIGHTS[0], `${island.name} interior must be the land plateau`);
     }
@@ -53,8 +60,8 @@ test('groundHeightAt is radially continuous and never rises toward the sea', () 
     for (const angle of [0.4, 2.0, 3.5, 5.2]) {
       const radii = ringRadii(island, index, angle);
       let previous = Infinity;
-      for (let step = 0; step <= 40; step += 1) {
-        const distance = radii[0] + (radii[4] + 4 - radii[0]) * (step / 40);
+      for (let step = 0; step <= 60; step += 1) {
+        const distance = radii[0] + (radii[3] + 10 - radii[0]) * (step / 60);
         const x = island.x + Math.cos(angle) * distance;
         const z = island.z + Math.sin(angle) * distance;
         const y = groundHeightAt(x, z, [isolated]);
@@ -66,33 +73,37 @@ test('groundHeightAt is radially continuous and never rises toward the sea', () 
   }
 });
 
-test('the 18 existing sea grass cones stay detached from the ground profile (baseline debt lock)', () => {
+test('the 18 fixed-height floating sea grass cones are gone and every reef model sits on the ground', () => {
   const scene = new THREE.Scene();
-  const { seaGrass } = createSceneWorld(scene, { shadows: false, shadowMapSize: 512 });
-  assert.equal(seaGrass.length, 18);
-  assert.ok(seaGrass.every(grass => Math.abs(grass.position.y + 0.58) < 1e-6), 'all baseline grass was placed at fixed y = -0.58');
+  const world = createSceneWorld(scene, { shadows: false, shadowMapSize: 512, name: 'high' });
+  // 旧的 seaGrass 数组（18 根固定 y=-0.58 的锥体）已删除；海草现在来自 reef 生态实例
+  assert.equal(world.seaGrass, undefined, 'the fixed-height sea grass list must be removed');
+  assert.equal(world.world.getObjectByName('seagrass'), undefined);
+  const seagrassMesh = world.world.getObjectByName('reef-seagrass');
+  assert.ok(seagrassMesh?.isInstancedMesh, 'seagrass should be one instanced reef mesh');
+  assert.equal(seagrassMesh.count, 500, 'seagrass beds should have about 500 tufts');
 
-  // clearance = 草根高度 - 地面高度：> 0 悬空，< 0 插进沙里。
-  const expectedClearance = [
-    1.275, 1.862, 0.277, 1.13, 1.724,
-    -0.326, 0.242, 0.867, 1.017, 1.66,
-    0.829, 1.61, -0.491, 0.747,
-    0.575, 0.325, 1.02, 0.809,
-  ];
-  const clearances = seaGrass.map(grass => (
-    grass.position.y - groundHeightAt(grass.position.x, grass.position.z, ISLANDS)
-  ));
-  clearances.forEach((clearance, index) => {
-    assert.ok(
-      Math.abs(clearance - expectedClearance[index]) < 0.01,
-      `grass ${index} clearance drifted: expected ${expectedClearance[index]}, got ${clearance}`,
-    );
-    assert.ok(Math.abs(clearance) > 0.05, `grass ${index} should not be grounded in the baseline`);
-  });
-  const floating = clearances.filter(clearance => clearance > 0.05);
-  const buried = clearances.filter(clearance => clearance < -0.05);
-  assert.equal(floating.length, 16);
-  assert.equal(buried.length, 2);
-  assert.ok(Math.max(...floating) > 1.85 && Math.max(...floating) < 1.87);
-  assert.ok(Math.min(...clearances) < -0.48);
+  // 所有生态实例都按实际模型底部验收：几何体局部 min.y = 0，底部高度 = 实例 y（仅绕 Y 轴旋转）。
+  const { reef } = world;
+  const plan = reef.plan;
+  const geometries = new Map();
+  const instances = [...plan.clusters, ...plan.grassBeds, ...plan.rocks, ...plan.stars];
+  assert.ok(instances.length > 700);
+  for (const instance of instances) {
+    if (!geometries.has(instance.type)) geometries.set(instance.type, createReefGeometry(instance.type));
+    const geometry = geometries.get(instance.type);
+    geometry.computeBoundingBox();
+    const bottom = instance.y + geometry.boundingBox.min.y * instance.scale;
+    const ground = groundHeightAt(instance.x, instance.z, ISLANDS);
+    const seabed = seabedHeightAt(instance.x, instance.z, ISLANDS);
+    assert.ok(Math.abs(bottom - ground) <= 0.05, `${instance.type} at (${instance.x.toFixed(2)},${instance.z.toFixed(2)}) bottom ${bottom} vs ground ${ground}`);
+    assert.ok(Math.abs(bottom - seabed) <= 0.05, `${instance.type} bottom vs seabed query`);
+    // 不再存在固定在 -0.58 的旧海草
+    assert.ok(Math.abs(instance.y + 0.58) > 0.02 || Math.abs(bottom + 0.58) > 0.02, 'no fixed -0.58 grass');
+  }
+  // 海草实例的具体 y 随海床起伏变化，而不是同一高度
+  const grassYs = plan.grassBeds.map(item => Number(item.y.toFixed(2)));
+  assert.ok(new Set(grassYs).size >= 6, 'seagrass heights must follow the seabed instead of one fixed y');
+  const floats = plan.grassBeds.filter(item => item.y > -0.6);
+  assert.equal(floats.length, 0, 'seagrass roots must be under water, not floating above the shallow shelf edge');
 });

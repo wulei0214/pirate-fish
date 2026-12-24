@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT, PORT_SHORE_RADIUS } from '../src/game/scene-art.js';
 import { ISLANDS } from '../src/game/scene.js';
 import { BOAT_COLLISION_MARGIN, START_POSITION } from '../src/game/boat.js';
+import { shoreDistanceAt } from '../src/game/seabed-field.js';
 
 test('island outline is deterministic and softly irregular', () => {
   const first = createIslandOutline(10, 7, 48);
@@ -57,6 +58,27 @@ test('opening layout places the palm sandbar as a separate island on the left of
   for (const island of ISLANDS) {
     assert.ok(Math.hypot(START_POSITION.x - island.x, START_POSITION.z - island.z) > getIslandCollisionRadius(island.radius) + BOAT_COLLISION_MARGIN, `${island.name} should not displace the boat at spawn`);
   }
+});
+
+test('reef anchors are shallow-water cluster centres on all four islands, including the rock ridge', () => {
+  const layouts = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
+  let platformAnchors = 0;
+  for (const island of ISLANDS) {
+    const layout = layouts[island.type];
+    assert.ok(Array.isArray(layout.coralPatches) && layout.coralPatches.length >= 3, `${island.name} needs shallow coral cluster anchors`);
+    assert.ok(Array.isArray(layout.seaGrassPatches) && layout.seaGrassPatches.length >= 3, `${island.name} needs sea grass bed anchors`);
+    for (const [lx, lz] of [...layout.coralPatches, ...layout.seaGrassPatches]) {
+      const distance = shoreDistanceAt(island.x + lx, island.z + lz, ISLANDS);
+      assert.ok(distance > 0.8 && distance < 7.5, `${island.name} anchor (${lx},${lz}) should sit in the shallow shelf band, got d=${distance}`);
+    }
+    for (const [lx, lz] of layout.platformPatches ?? []) {
+      platformAnchors += 1;
+      const distance = shoreDistanceAt(island.x + lx, island.z + lz, ISLANDS);
+      assert.ok(distance >= 2.5 && distance <= 7.5, `${island.name} platform anchor should be on the outer shallow shelf, got d=${distance}`);
+    }
+  }
+  assert.equal(platformAnchors, 3, 'exactly three independent reef platform anchors');
+  assert.ok(ISLAND_LAYOUTS.rock.coralPatches.length >= 3, 'the rock ridge island must have coral anchors too');
 });
 
 test('each supporting island has named vegetation and reef or rock clusters', () => {

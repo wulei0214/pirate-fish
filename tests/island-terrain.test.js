@@ -23,11 +23,27 @@ test('shore bands join the existing beach and land boundaries without moving the
   g.dispose();
 });
 
-test('shore transition includes a deeper submerged sand skirt for underwater depth continuity', () => {
+test('shore transition ends at ring3 and the world seabed heightfield carries the deep skirt', () => {
   const g = terrain.createShoreGeometry(16, 3, 'port');
   const p = g.getAttribute('position');
-  assert.ok(Array.from({ length: p.count }, (_, i) => p.getY(i)).some(y => Math.abs(y + 3.5) < 1e-6));
+  const ys = Array.from({ length: p.count }, (_, i) => p.getY(i));
+  assert.ok(Math.min(...ys) >= -0.58 - 1e-6, 'shore rings must stop at ring3 (-0.58)');
+  assert.ok(!ys.some(y => Math.abs(y + 3.5) < 1e-6), 'the old -3.5 deep skirt ring must be removed');
   g.dispose();
+
+  const scene = new THREE.Scene();
+  const { world } = createSceneWorld(scene, { shadows: false, shadowMapSize: 512 });
+  const field = world.getObjectByName('seabed-field');
+  assert.ok(field?.isMesh, 'world-level seabed heightfield must exist');
+  const geometry = field.geometry;
+  assert.equal(geometry.getAttribute('position').count, 161 * 121);
+  assert.equal(geometry.index.count / 3, 38400, '160 × 120 grid = 38,400 triangles');
+  assert.ok(geometry.index.count / 3 <= 40000, 'heightfield stays inside the 40k triangle budget');
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.min.y <= -3.5 + 1e-6, 'heightfield covers the deep seabed');
+  assert.ok(geometry.boundingBox.max.y <= -0.6 + 1e-6, 'heightfield stays at or below the shore ring3 edge');
+  assert.ok(geometry.getAttribute('color'), 'heightfield carries depth vertex colours');
+  assert.equal(field.receiveShadow, true);
 });
 
 test('all four islands have named shore and distinct relief with matching obstacle outlines', () => {

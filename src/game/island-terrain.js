@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createIslandOutline, getIslandOutlineRadius } from './scene-art.js';
+import { SEABED_DEPTH, seabedHeightAt } from './seabed-field.js';
 
 export const ISLAND_TERRAIN = Object.freeze({
   shoreInner: 0.78, shoreBeach: 0.96, shoreWet: 0.90, shoreOuter: 1.08,
@@ -7,19 +8,20 @@ export const ISLAND_TERRAIN = Object.freeze({
   airStart: 20, airEnd: 85, airMix: 0.24, airColor: '#91a9b5', cloudShade: 0.10,
 });
 
-// 岸坡 5 环共用同一组比例与高度：网格生成与 groundHeightAt 插值都从这里取值。
+// 岸坡 4 环共用同一组比例与高度：网格生成与 groundHeightAt 插值都从这里取值。
+// 最外侧深裙（原 ring4 y=-3.5）已交给 seabed-field.js 的世界级 heightfield 承接。
 const SHORE_RING_SCALES = Object.freeze([
   ISLAND_TERRAIN.shoreInner / ISLAND_TERRAIN.shoreBeach,
   ISLAND_TERRAIN.shoreWet / ISLAND_TERRAIN.shoreBeach,
   1,
   ISLAND_TERRAIN.shoreOuter / ISLAND_TERRAIN.shoreBeach,
-  1.46 / ISLAND_TERRAIN.shoreBeach,
 ]);
-const SHORE_RING_HEIGHTS = Object.freeze([0.14, 0.045, 0.005, -ISLAND_TERRAIN.shoreWaterDepth, -3.5]);
-export const DEEP_SEA_GROUND_Y = SHORE_RING_HEIGHTS[SHORE_RING_HEIGHTS.length - 1];
+const SHORE_RING_HEIGHTS = Object.freeze([0.14, 0.045, 0.005, -ISLAND_TERRAIN.shoreWaterDepth]);
+export const DEEP_SEA_GROUND_Y = SEABED_DEPTH.deep;
 
 // 按世界坐标返回岸坡／海床高度（不含 RELIEF 微地形与草甸 0.17 台面）。
-// islands 缺省或空时返回深海裙边高度；默认 seed = 数组下标 + 3，与 createSceneWorld 一致。
+// ring0–3 仍由岸坡环插值；ring3 之外统一交给 seabedHeightAt，避免两套海底高度定义。
+// islands 缺省或空时返回深海高度；默认 seed = 数组下标 + 3，与 createSceneWorld 一致。
 export function groundHeightAt(x, z, islands = []) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) throw new RangeError('groundHeightAt requires finite x and z');
   if (!Array.isArray(islands) || islands.length === 0) return DEEP_SEA_GROUND_Y;
@@ -37,20 +39,21 @@ export function groundHeightAt(x, z, islands = []) {
     const rawAngle = Math.atan2(dz, dx);
     const angle = rawAngle < 0 ? rawAngle + Math.PI * 2 : rawAngle;
     const beachRadius = getIslandOutlineRadius(island.radius * ISLAND_TERRAIN.shoreBeach, seed, angle, style);
-    // 用「到最近岸线的有符号距离」选主岛，避免两岛重叠区在轮廓边界跳变。
-    const shoreGap = distance - beachRadius;
+    // 用「到 ring3 外缘的有符号距离」选主岛，与 seabed-field.js 的最近岸线口径一致，
+    // 避免两岛浅水台地重叠区在轮廓边界跳变。
+    const shoreGap = distance - beachRadius * SHORE_RING_SCALES[3];
     if (nearest && shoreGap >= nearest.shoreGap) continue;
     const radii = [
       getIslandOutlineRadius(island.radius * ISLAND_TERRAIN.shoreInner, seed + 1, angle, style),
       beachRadius * SHORE_RING_SCALES[1],
       beachRadius * SHORE_RING_SCALES[2],
       beachRadius * SHORE_RING_SCALES[3],
-      beachRadius * SHORE_RING_SCALES[4],
     ];
     nearest = { shoreGap, distance, radii };
   }
   if (!nearest) return DEEP_SEA_GROUND_Y;
   const { distance, radii } = nearest;
+  if (distance > radii[3]) return seabedHeightAt(x, z, islands);
   if (distance <= radii[0]) return SHORE_RING_HEIGHTS[0];
   for (let ring = 1; ring < radii.length; ring += 1) {
     if (distance > radii[ring]) continue;
@@ -83,7 +86,6 @@ export function createShoreGeometry(radius, seed, style = 'natural', type = 'por
     { scale: SHORE_RING_SCALES[3], y: SHORE_RING_HEIGHTS[3], color: ISLAND_TERRAIN.shallowSandColor },
   ];
   if (type === 'sand') rings[3].color = '#8cc6b0';
-  rings.push({ scale: SHORE_RING_SCALES[4], y: SHORE_RING_HEIGHTS[4], color: '#69ad9e' });
   const positions = [], colors = [], indices = [];
   const colorA = new THREE.Color();
   for (const [ringIndex, ring] of rings.entries()) {

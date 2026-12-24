@@ -29,7 +29,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // 手动累计 renderer.info：一帧含水下目标 pass 与主 pass，autoReset 会在每个 pass 开头清空读数。
 renderer.info.autoReset = false;
 
-const { world, islands, obstacles, palmGroups, seaGrass, routeMarkers } = createSceneWorld(scene, quality);
+const { world, islands, obstacles, palmGroups, routeMarkers, reef } = createSceneWorld(scene, quality);
 const ocean = createWater({ islands, quality });
 ocean.position.y = 0;
 world.add(ocean);
@@ -239,6 +239,7 @@ window.__pirateGame = {
     };
   },
   getIslandDistances: () => ISLANDS.map(item => ({ name: item.name, distance: Math.hypot(boat.x - item.x, boat.z - item.z), radius: item.radius })),
+  getReefStats: () => (reef ? reef.getStats() : null),
   setAutoTarget: (x, z) => setPointerTarget({ x, z }),
   setBoatPosition: (x, z) => {
     boat.x = x;
@@ -291,10 +292,10 @@ async function start() {
       palm.rotation.z = Math.sin(t * .7 + palm.userData.windPhase) * .025;
       palm.userData.crown.rotation.x = Math.sin(t * .9 + palm.userData.windPhase) * .045;
     }
-    for (const grass of seaGrass) grass.rotation.z = Math.sin(t * 1.2 + grass.userData.sway) * .14;
     for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
     updateBoat(dt);
     fishSystem.update(dt, boat, t);
+    reef?.update(t);
     updateCamera(dt);
     updateWater(ocean, t, boat);
     renderFrame();

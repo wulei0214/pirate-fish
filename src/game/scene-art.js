@@ -62,29 +62,34 @@ export const PORT_LAYOUT = Object.freeze({
     Object.freeze({ x: 9.3, z: -1.4, count: 3, scale: 0.82 }),
   ]),
   rockPatches: Object.freeze([[-11.3, 1.4, 0.6], [-8.4, 8.5, 0.56], [10.8, 3.0, 0.68]]),
-  coralPatches: Object.freeze([[-14.4, -3.2, 0.82], [-10.0, 11.8, 0.9], [11.7, -9.7, 0.86]]),
+  // 浅水生态簇锚点（世界坐标 = 岛心 + 局部坐标）：位于岸坡 ring3 外的浅水沙台上，草/珊瑚/礁台各自成簇。
+  coralPatches: Object.freeze([[-15.22, 6.29, 0.82], [-14.56, -7.19, 0.9], [4.73, -15.98, 0.86]]),
   beachPath: Object.freeze([[-8.9, 7.2], [-7.2, 9.2], [-4.4, 10.8], [-1.2, 11.5], [2, 11.2], [5.2, 9.7], [7.8, 7.6], [9.8, 4.8]]),
-  seaGrassPatches: Object.freeze([[-14, 8], [-16, -2], [-9, -12], [5, -15], [14, 8]]),
+  seaGrassPatches: Object.freeze([[9.9, 12.48], [-14.56, 8.76], [-15.53, -0.91], [-10.07, -14.33], [10.83, -13.19]]),
+  platformPatches: Object.freeze([[9.29, -17.51, 1.0]]),
 });
 
 export const ISLAND_LAYOUTS = Object.freeze({
   coral: Object.freeze({
     palmGroves: Object.freeze([{ palms: Object.freeze([[-4.8, -1.8, 1.02], [-3.0, -3.0, 0.92], [-1.2, -2.3, 0.84]]) }, { palms: Object.freeze([[3.9, 3.0, 0.94], [5.0, 4.2, 0.82]]) }]),
     shrubPatches: Object.freeze([{ x: -4.6, z: 3.6, count: 4 }, { x: 2.8, z: -5.2, count: 4 }]),
-    coralPatches: Object.freeze([[-10.5, -4.5, 1.15], [-8.6, 5.8, 1], [0.4, 10.5, 1.1], [9.5, 5.1, 1.08], [10.2, -5.4, 0.96], [1.1, -10.8, 1.2]]),
-    seaGrassPatches: Object.freeze([[-11, 1], [-6, -10], [8, -9], [12, 3], [-1, 13]]),
+    coralPatches: Object.freeze([[13.45, 2.73, 1.15], [9.04, 9.31, 1], [2.45, 14.21, 1.1], [-7.03, 12.02, 1.08], [-4.39, -13.58, 0.96], [8.33, -10.14, 1.2]]),
+    seaGrassPatches: Object.freeze([[11.52, 6.29], [5.62, 14.46], [-5.48, 11.97], [-1.62, -14.37], [13.09, -6.87]]),
+    platformPatches: Object.freeze([[9.26, 14.42, 1.0]]),
   }),
   rock: Object.freeze({
     palmGroves: Object.freeze([{ palms: Object.freeze([[-7.4, -2.5, 1.04], [-5.8, -4.0, 0.92]]) }, { palms: Object.freeze([[6.2, 4.5, 0.9], [7.5, 2.8, 0.82]]) }]),
     shrubPatches: Object.freeze([{ x: -6.0, z: 4.2, count: 3 }, { x: 4.2, z: -5.8, count: 4 }]),
     rockPatches: Object.freeze([[-2.0, -2.8, 1.2], [3.8, 2.0, 0.96], [-5.2, 5.2, 0.72], [7.0, -3.4, 0.78]]),
-    seaGrassPatches: Object.freeze([[-13, -3], [-8, -12], [8, -11], [13, 4]]),
+    coralPatches: Object.freeze([[11.61, 9.78, 1.0], [-12.9, 11.82, 0.95], [-4.94, -15.31, 0.9], [13.51, -8.91, 0.98]]),
+    seaGrassPatches: Object.freeze([[14.99, 3.04], [-0.49, 16.75], [-14.61, -2.33], [6.84, -16.74]]),
+    platformPatches: Object.freeze([[-14.96, -7.38, 1.0]]),
   }),
   sand: Object.freeze({
     palmGroves: Object.freeze([{ palms: Object.freeze([[-4.8, -2.4, 1.08], [-3.2, -3.8, 0.98], [-5.4, -4.5, 0.88]]) }, { palms: Object.freeze([[5.0, 3.7, 1.0], [6.2, 2.2, 0.9]]) }]),
     shrubPatches: Object.freeze([{ x: -2.0, z: 5.2, count: 4 }, { x: 3.8, z: -4.6, count: 3 }]),
-    coralPatches: Object.freeze([[-9.8, -4.0, 0.82], [-7.0, 7.3, 0.9], [2.0, -11.0, 0.86], [10.8, 1.5, 0.92]]),
-    seaGrassPatches: Object.freeze([[-11, -7], [-8, 9], [3, -13], [12, 5]]),
+    coralPatches: Object.freeze([[12.73, 6.95, 0.82], [-3.29, 14.09, 0.9], [-14.21, 2.03, 0.86], [-5.71, -13.05, 0.92]]),
+    seaGrassPatches: Object.freeze([[9.17, 11.55], [-8.61, 11.84], [-13.3, -6.56], [4.17, -14.09]]),
   }),
 });
 

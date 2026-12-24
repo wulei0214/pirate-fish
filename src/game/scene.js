@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createIslandOutline, getIslandCollisionRadius, getIslandCoralPatches, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT } from './scene-art.js';
+import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAYOUTS, PORT_LAYOUT } from './scene-art.js';
 import { applyIslandAtmosphere, createReliefGeometry, createShoreGeometry } from './island-terrain.js';
+import { createSeabedFieldGeometry } from './seabed-field.js';
+import { createReef } from './reef.js';
 
 export const ISLANDS = [
   { name: '主港岛', x: -22, z: 17, radius: 16, type: 'port', color: '#79c566', layout: PORT_LAYOUT },
@@ -21,7 +23,6 @@ const PALM_LEAF_COLORS = ['#2f9d50', '#3fb35a', '#57c466', '#79d278'];
 const PALM_NUT_COLOR = '#8c6239';
 const BUSH_COLORS = ['#5db560', '#7ac96a', '#4ea55b', '#8bd578'];
 const FLOWER_COLORS = ['#fff3c4', '#ffd65c', '#ff9d7e'];
-const CORAL_COLORS = [COLORS.coral, new THREE.Color('#ffcf73'), new THREE.Color('#d96fb1')];
 
 const GEO = {
   leaf: new THREE.SphereGeometry(1, 6, 4),
@@ -37,7 +38,6 @@ const MATERIAL = {
   trunk: new THREE.MeshStandardMaterial({ color: '#b77b4b', roughness: 1, flatShading: true }),
   bush: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, flatShading: true }),
   flower: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75, flatShading: true }),
-  coral: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, flatShading: true }),
   seabedPatch: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
 };
 
@@ -171,9 +171,6 @@ function makeIsland(world, def, index, obstacles, palmGroups) {
   }
 
   if (type === 'port') makeDock(group, PORT_LAYOUT.dock.x, PORT_LAYOUT.dock.z, PORT_LAYOUT.dock.angle);
-  for (const [px, pz, scale] of getIslandCoralPatches(layout)) {
-    makeCoral(group, px, pz, scale, type === 'port' ? -1.45 : type === 'sand' ? -1.35 : -1.5);
-  }
   if (type === 'port') {
     for (const house of PORT_LAYOUT.houses) {
       const hut = makeHut(group, house.x, house.z, house.scale, house.roof, house.wall);
@@ -262,25 +259,6 @@ function makeRock(parent, x, z, s, seed = 0) {
   rock.rotation.y = seed * 1.37 + x * 0.21 + z * 0.13;
   rock.castShadow = true;
   parent.add(rock);
-}
-
-function makeCoral(parent, x, z, s = 1, baseY = -0.12) {
-  const parts = [];
-  for (let i = 0; i < 3; i += 1) {
-    const geometry = new THREE.ConeGeometry(0.28 + i * 0.05, 1.05 + ((i * 7) % 3) * 0.24, 5);
-    parts.push(coloredPart(geometry, CORAL_COLORS[i], {
-      position: [(i - 1) * 0.3, 0.55, (i % 2) * 0.24],
-      rotation: [0, 0, (i - 1) * 0.18],
-    }));
-    geometry.dispose();
-  }
-  const group = new THREE.Group();
-  group.position.set(x, baseY, z);
-  group.scale.setScalar(s);
-  const mesh = new THREE.Mesh(mergedGeometry(parts), MATERIAL.coral);
-  group.add(mesh);
-  parent.add(group);
-  return group;
 }
 
 function makePalm(parent, x, z, s, phase = 0, palmGroups) {
@@ -489,11 +467,14 @@ function makeRouteBuoy(world, definition, index) {
   return group;
 }
 
-function makeSeabed(world, seaGrass) {
+// 海床：深水圆盘 + 74 块色斑只做 heightfield 之外的深水底色（都在 heightfield 之下，
+// 圆盘 -3.62、色斑 -3.57~-3.60，不会与 heightfield 的 -3.50 最低点 z-fight），
+// 浅水沙台由世界级 heightfield 承接。
+function makeSeabed(world) {
   const geo = new THREE.CircleGeometry(142, 72);
   geo.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#69ad9e', roughness: 1, flatShading: true }));
-  mesh.position.y = -3.6;
+  mesh.position.y = -3.62;
   mesh.receiveShadow = true;
   world.add(mesh);
 
@@ -504,7 +485,7 @@ function makeSeabed(world, seaGrass) {
     const z = Math.cos(i * 7.233) * 78;
     const geometry = new THREE.CircleGeometry(1.2 + (i % 4) * 0.42, 12);
     patchParts.push(coloredPart(geometry, sandColors[i % sandColors.length], {
-      position: [x, -3.55 - (i % 3) * 0.018, z],
+      position: [x, -3.57 - (i % 3) * 0.015, z],
       rotation: [-Math.PI / 2, 0, 0],
       scale: [2.1 + (i % 3) * 0.7, 0.72 + (i % 4) * 0.24, 1],
     }));
@@ -514,21 +495,13 @@ function makeSeabed(world, seaGrass) {
   patches.receiveShadow = true;
   world.add(patches);
 
-  for (const island of ISLANDS) {
-    const layout = island.type === 'port' ? PORT_LAYOUT : ISLAND_LAYOUTS[island.type];
-    for (const [index, [localX, localZ]] of layout.seaGrassPatches.entries()) {
-      const grass = new THREE.Mesh(
-        new THREE.ConeGeometry(0.13, 0.62 + (index % 3) * 0.16, 4),
-        new THREE.MeshStandardMaterial({ color: index % 2 ? '#3eb399' : '#6dd59b', flatShading: true, roughness: 0.85 }),
-      );
-      grass.position.set(island.x + localX, -0.58, island.z + localZ);
-      grass.scale.x = 0.6;
-      grass.rotation.z = Math.sin(index * 1.4) * 0.35;
-      grass.userData.sway = index * 0.6 + island.x;
-      world.add(grass);
-      seaGrass.push(grass);
-    }
-  }
+  const field = new THREE.Mesh(
+    createSeabedFieldGeometry(ISLANDS),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }),
+  );
+  field.name = 'seabed-field';
+  field.receiveShadow = true;
+  world.add(field);
 }
 
 export function createSceneWorld(scene, quality) {
@@ -538,9 +511,10 @@ export function createSceneWorld(scene, quality) {
   addLights(scene, quality);
   const obstacles = [];
   const palmGroups = [];
-  const seaGrass = [];
   const routeMarkers = HARBOR_ROUTE.buoys.map((buoy, index) => makeRouteBuoy(world, buoy, index));
-  makeSeabed(world, seaGrass);
+  makeSeabed(world);
   ISLANDS.forEach((island, index) => makeIsland(world, island, index, obstacles, palmGroups));
-  return { world, islands: ISLANDS, obstacles, palmGroups, seaGrass, routeMarkers };
+  const layouts = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
+  const reef = createReef(world, { islands: ISLANDS, layouts, quality });
+  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef };
 }
