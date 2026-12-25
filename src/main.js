@@ -16,6 +16,7 @@ import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
 import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
+import { createAmbientLife, AMBIENT_SEED } from './game/ambient-life.js';
 import { createSplashSystem } from './game/splash-particles.js';
 import { createWakeFoamSystem, applyWakeVariant as applyWakeTrailVariant, normalizeWakeVariant, WAKE_VARIANT_DEFAULT } from './game/wake-foam.js';
 import { bindControls } from './game/controls.js';
@@ -91,6 +92,7 @@ function applyWakeVariant() {
   applyWakeTrailVariant(boatObject?.userData.wakeTrail ?? null, wakeVariant);
 }
 let fishSystem = null;
+let ambientLife = null;
 const codex = loadCodexState();
 const herd = createHerdState();
 let gameplayUI = null;
@@ -375,6 +377,8 @@ window.__pirateGame = {
   },
   getIslandDistances: () => ISLANDS.map(item => ({ name: item.name, distance: Math.hypot(boat.x - item.x, boat.z - item.z), radius: item.radius })),
   getReefStats: () => (reef ? reef.getStats() : null),
+  getAmbientLifeStats: () => ambientLife?.getStats() ?? null,
+  getAmbientLifeState: () => ambientLife?.getState() ?? null,
   getCodexState: () => ({
     discovered: [...codex.discovered],
     count: codex.discovered.length,
@@ -444,6 +448,7 @@ window.__pirateGame = {
     updateBoat(dt);
     fishSystem?.update(dt, boat, performance.now() / 1000);
     splashSystem.update(dt);
+    ambientLife?.update(performance.now() / 1000, dt);
     const schools = fishSystem?.getSchoolStatus() ?? [];
     stepObservation(codex, dt, { boat, schools });
     updateHerd(dt);
@@ -473,6 +478,13 @@ async function start() {
   ]);
   boatObject = visual;
   fishSystem = fish;
+  ambientLife = createAmbientLife({
+    world,
+    islands,
+    reefPlan: reef?.plan,
+    fishSources: fishSystem.instancers,
+    seed: AMBIENT_SEED,
+  });
   world.add(boatObject);
   applyWakeVariant();
   boatObject.position.set(boat.x, .06, boat.z);
@@ -514,6 +526,7 @@ async function start() {
     updateHerd(dt);
     gameplayUI.update(dt, { schools, time: t });
     reef?.update(t);
+    ambientLife?.update(t, dt);
     updateCamera(dt);
     updateWater(ocean, t, boat);
     renderFrame();
