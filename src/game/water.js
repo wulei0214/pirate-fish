@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { getIslandShoreRadiusRatio, PORT_SHORE } from './scene-art.js';
+import { getSunDirection } from './lighting.js';
 
 export const WATER_PALETTE = Object.freeze({
   lagoon: '#c2ecd9', shallow: '#5cc9bd', deep: '#1d7092', abyss: '#124662',
@@ -208,7 +209,7 @@ export function createWaterShader({ islands, quality }) {
       tNormalMap0: { value: null }, tNormalMap1: { value: null },
       config: { value: new THREE.Vector4() },
       time: { value: 0 }, boatData: { value: new THREE.Vector4(-30, 35, Math.PI, 0) },
-      sunDirection: { value: new THREE.Vector3(-50, 70, 30).normalize() },
+      sunDirection: { value: new THREE.Vector3().fromArray(getSunDirection()) },
       waterViewDirection: { value: new THREE.Vector3(0, 1, 0) }, orthographicView: { value: 1 },
       islandData: { value: islands.map(island => new THREE.Vector4(island.x, island.z, island.radius, { port: 1, coral: 2, rock: 3, sand: 4 }[island.type] ?? 0)) },
       portShore: { value: PORT_SHORE.map(([angle, radius]) => new THREE.Vector2(angle, radius)) },

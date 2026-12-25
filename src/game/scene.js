@@ -4,6 +4,9 @@ import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE, ISLAND_LAY
 import { applyIslandAtmosphere, createIslandGreenGeometry, createReliefGeometry, createShoreGeometry, groundHeightAt } from './island-terrain.js';
 import { createSeabedFieldGeometry } from './seabed-field.js';
 import { createReef } from './reef.js';
+import { getSunPosition, getSunTarget, SCENE_LIGHTING, SHADOW_CAMERA } from './lighting.js';
+
+export { SCENE_LIGHTING };
 
 export const ISLANDS = [
   { name: '主港岛', x: -22, z: 17, radius: 16, type: 'port', color: '#79c566', layout: PORT_LAYOUT },
@@ -42,8 +45,6 @@ const MATERIAL = {
   boulder: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
   seabedPatch: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }),
 };
-
-export const SCENE_LIGHTING = Object.freeze({ key: 2.95, fill: 0.4, hemisphere: 0.95 });
 
 const tempObject = new THREE.Object3D();
 const colorCache = new Map();
@@ -153,16 +154,21 @@ function getFlowerClusterGeometry() {
 function addLights(scene, quality) {
   scene.add(new THREE.HemisphereLight('#fff9e9', '#6c9c92', SCENE_LIGHTING.hemisphere));
   const sun = new THREE.DirectionalLight('#fff0d6', SCENE_LIGHTING.key);
-  sun.position.set(-50, 70, 30);
+  // 主光位置/目标与水面 shader 的 sunDirection 共用 lighting.js 的唯一太阳定义。
+  sun.position.fromArray(getSunPosition());
+  sun.target.position.fromArray(getSunTarget());
+  scene.add(sun.target);
   sun.castShadow = quality.shadows;
   sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
-  sun.shadow.camera.left = -100;
-  sun.shadow.camera.right = 100;
-  sun.shadow.camera.top = 100;
-  sun.shadow.camera.bottom = -100;
-  sun.shadow.bias = -0.0003;
-  sun.shadow.normalBias = 0.025;
-  sun.shadow.radius = 3;
+  // 阴影相机范围与参数来自统一配置；范围由 tests/lighting.test.js 的光空间覆盖核算锁定。
+  sun.shadow.camera.left = -SHADOW_CAMERA.extent;
+  sun.shadow.camera.right = SHADOW_CAMERA.extent;
+  sun.shadow.camera.top = SHADOW_CAMERA.extent;
+  sun.shadow.camera.bottom = -SHADOW_CAMERA.extent;
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias = SHADOW_CAMERA.bias;
+  sun.shadow.normalBias = SHADOW_CAMERA.normalBias;
+  sun.shadow.radius = SHADOW_CAMERA.radius;
   scene.add(sun);
   const fill = new THREE.DirectionalLight('#b7e1e8', SCENE_LIGHTING.fill);
   fill.position.set(40, 25, -50);
