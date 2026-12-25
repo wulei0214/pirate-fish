@@ -394,6 +394,23 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     }
   }
 
+  // R6-A：创建完成（已过初始水域约束）后的完整快照；reset() 用它恢复 90 条鱼的逻辑与渲染状态。
+  const unitKeys = Object.freeze([
+    'x', 'y', 'z', 'vx', 'vy', 'vz', 'homeX', 'homeZ', 'state', 'panic', 'age',
+    'recoverTime', 'schoolId', 'alertTime', 'fleeHold', 'regroupTime',
+  ]);
+  const initialUnits = units.map(fish => {
+    const snapshot = { instanceIndex: fish.instanceIndex };
+    for (const key of unitKeys) snapshot[key] = fish[key];
+    return snapshot;
+  });
+  const initialMatrices = units.map(fish => {
+    const matrix = new THREE.Matrix4();
+    fish.instance.mesh.getMatrixAt(fish.instanceIndex, matrix);
+    return matrix.clone();
+  });
+  const initialAnchors = baseAnchors.map(anchor => ({ x: anchor.x, z: anchor.z }));
+
   const silverBoost = nightBoosts[FISH_PROTOTYPES.findIndex(prototype => prototype.key === 'silver-streamline')];
   function setNightBoost(value) {
     const safe = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
@@ -519,6 +536,31 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     return summarizeFishStats(units);
   }
 
+  // R6-A：完整复位（不重建 Mesh/Material/几何）。恢复每条鱼的全部模拟字段与实例矩阵、
+  // 锚点与停留、惊散水花群级状态、系统时钟、赶鱼目标与 uTime。
+  let resetCount = 0;
+  function reset() {
+    for (let i = 0; i < units.length; i += 1) {
+      const fish = units[i];
+      const snapshot = initialUnits[i];
+      for (const key of unitKeys) fish[key] = snapshot[key];
+      fish.instance.mesh.setMatrixAt(fish.instanceIndex, initialMatrices[i]);
+    }
+    for (let i = 0; i < anchors.length; i += 1) {
+      anchors[i].x = initialAnchors[i].x;
+      anchors[i].z = initialAnchors[i].z;
+      anchorHolds[i] = 0;
+      splashState[i].lastTime = -Infinity;
+      splashState[i].bursts = 0;
+    }
+    systemClock = 0;
+    herdSchoolId = null;
+    uTime.value = 0;
+    for (const instance of instancers) instance.mesh.instanceMatrix.needsUpdate = true;
+    resetCount += 1;
+    return getStats();
+  }
+
   function setHerdSchool(id) {
     if (id === null || id === undefined) {
       herdSchoolId = null;
@@ -588,5 +630,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     getAnchors,
     getSchoolFish,
     getHerdSchool: () => herdSchoolId,
+    reset,
+    getResetCount: () => resetCount,
   };
 }

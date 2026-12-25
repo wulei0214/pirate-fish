@@ -233,11 +233,28 @@ export function createSplashSystem({ world = null, quality = { name: 'high' }, s
     };
   }
 
+  // R6-A：清空全部活动粒子与统计，供新一局复位；不重建 Mesh/几何/材质。
+  function reset() {
+    for (const particle of particles) particle.alive = false;
+    active = 0;
+    bursts = 0;
+    emitted = 0;
+    dropped = 0;
+    lastBurst = null;
+    mesh.visible = false;
+    const dummy = new THREE.Object3D();
+    dummy.scale.set(0, 0, 0);
+    dummy.updateMatrix();
+    for (let i = 0; i < capacity; i += 1) mesh.setMatrixAt(i, dummy.matrix);
+    mesh.instanceMatrix.needsUpdate = true;
+    return getStats();
+  }
+
   function dispose() {
     world?.remove(mesh);
     geometry.dispose();
     material.dispose();
   }
 
-  return { mesh, capacity, burstSize, emitSplash, update, getStats, getParticles, dispose };
+  return { mesh, capacity, burstSize, emitSplash, update, getStats, getParticles, reset, dispose };
 }

@@ -123,6 +123,7 @@ test('time bonus is only granted on a successful run and counts whole remaining 
   recordHerdSuccess(session, { elapsed: 30 });
   // 两个目标都达成后 recordHerdSuccess 立即结算：剩余 150 秒整。
   assert.ok(Math.abs(session.remaining - 150) < 1e-9);
+  assert.ok(Math.abs(session.finishedRemaining - 150) < 1e-9, 'the time bonus must use the remaining seconds at settlement');
   const finished = finishChallenge(session);
   assert.equal(finished.success, true);
   assert.equal(session.timeBonus, 150 * CHALLENGE_SCORING.perSecond);
@@ -175,6 +176,7 @@ test('rewards cannot be collected twice after the run is settled', () => {
   recordDiscovery(session, 'silver');
   finishChallenge(session);
   const initial = session.score;
+  assert.equal(finishChallenge(session).score, initial, 'settling twice must not pay the time bonus twice');
   assert.equal(recordDiscovery(session, 'pink'), false);
   assert.equal(recordHerdSuccess(session, { elapsed: 1 }), false);
   assert.equal(tickChallenge(session, 5), false);

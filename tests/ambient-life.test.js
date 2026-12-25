@@ -1513,16 +1513,21 @@ test('O6 update 与 debug step 等价：同时间序列结果一致', async () =
   assert.deepEqual(matrixSnapshot(a.ambient), matrixSnapshot(b.ambient));
   // 主循环 / debug step 使用同一绝对时间与 dt 调用签名。
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  // R6-A：主循环与 debug step 都通过同一个 advanceSimulation() 使用统一模拟时间 t。
   assert.match(main, /ambientLife\?\.update\(t, dt\);/);
-  assert.match(main, /ambientLife\?\.update\(performance\.now\(\) \/ 1000, dt\);/);
-  const frameUpdate = main.indexOf('ambientLife?.update(t, dt);');
-  const reefUpdate = main.indexOf('reef?.update(t);');
+  const advance = main.indexOf('function advanceSimulation(dt) {');
+  const ambientInAdvance = main.indexOf('ambientLife?.update(t, dt);', advance);
+  assert.ok(advance > 0 && ambientInAdvance > advance, 'ambient life is advanced inside the shared simulation step');
+  // R6-A：frame 内的更新已收敛到统一 advanceSimulation()，顺序判据改为在该函数体内部检查。
+  const advanceStart = main.indexOf('function advanceSimulation(dt) {');
+  const frameUpdate = main.indexOf('ambientLife?.update(t, dt);', advanceStart);
+  const reefUpdate = main.indexOf('reef?.update(t);', advanceStart);
   const cameraUpdate = main.indexOf('updateCamera(dt);', frameUpdate);
   assert.ok(reefUpdate > 0 && frameUpdate > reefUpdate && frameUpdate < cameraUpdate, 'frame update sits by reef.update before camera/water/render');
   const stepStart = main.indexOf('step: (dt = 1 / 60) =>');
   const stepEnd = main.indexOf('getState();', stepStart);
-  const stepUpdate = main.indexOf('ambientLife?.update(performance.now() / 1000, dt);');
-  assert.ok(stepStart > 0 && stepUpdate > stepStart && stepUpdate < stepEnd, 'debug step updates ambient life');
+  const stepAdvance = main.indexOf('advanceSimulation(dt);', stepStart);
+  assert.ok(stepStart > 0 && stepAdvance > stepStart && stepAdvance < stepEnd, 'debug step advances the shared simulation');
 });
 
 test('O7 固定 seed 常量与布局可复现', async () => {
@@ -1603,8 +1608,8 @@ test('O9 main.js 接线：start 创建、frame 更新、step 更新、debug API'
   const created = main.indexOf('ambientLife = createAmbientLife({');
   const fishAssigned = main.indexOf('fishSystem = fish;');
   const startIndex = main.indexOf('async function start()');
-  const startLoopIndex = main.indexOf('startLoop();', created);
-  assert.ok(startIndex > 0 && created > fishAssigned && created > startIndex && created < startLoopIndex, 'created in start() after fishSystem, before startLoop');
+  const loopStartIndex = main.indexOf('ensureFrameLoop()?.resume();', created);
+  assert.ok(startIndex > 0 && created > fishAssigned && created > startIndex && created < loopStartIndex, 'created in start() after fishSystem, before the loop is driven');
   const createBlock = main.slice(created, main.indexOf('});', created));
   assert.match(createBlock, /world,/);
   assert.match(createBlock, /islands,/);
@@ -1614,7 +1619,7 @@ test('O9 main.js 接线：start 创建、frame 更新、step 更新、debug API'
   assert.match(main, /getAmbientLifeStats: \(\) => ambientLife\?\.getStats\(\) \?\? null,/);
   assert.match(main, /getAmbientLifeState: \(\) => ambientLife\?\.getState\(\) \?\? null,/);
   // 既有语句保留（只新增行）。
-  assert.match(main, /fishSystem\.update\(dt, boat, t\);/);
+  assert.match(main, /fishSystem\?\.update\(dt, boat, t\);/);
   assert.match(main, /reef\?\.update\(t\);/);
   assert.match(main, /updateWater\(ocean, t, boat\);/);
   assert.match(main, /stepBoat\(boat, \{ \.\.\.sailing, dt, boost \}, \{ obstacles, buoys, getWaterDepth: getWaterDepthAt \}\);/);

@@ -474,6 +474,39 @@ export function createWakeFoamSystem({ world = null, seed = 1 } = {}) {
     };
   }
 
+  // R6-A：新一局复位——清空粒子池与尾迹时间基准，不重建 Mesh/几何/材质。
+  function reset() {
+    for (const particle of particles) {
+      particle.alive = false;
+      particle.age = 0;
+      particle.alpha = 0;
+      particle.birth = 0;
+    }
+    active = 0;
+    activeWake = 0;
+    activeSplash = 0;
+    emitted = 0;
+    dropped = 0;
+    splashes = 0;
+    pointsGenerated = 0;
+    lastNow = null;
+    splashDistance = 0;
+    lastBoatX = null;
+    lastBoatZ = null;
+    mesh.visible = false;
+    const dummy = new THREE.Object3D();
+    dummy.position.set(0, -50, 0);
+    dummy.scale.set(0, 0, 0);
+    dummy.updateMatrix();
+    for (let i = 0; i < capacity; i += 1) {
+      mesh.setMatrixAt(i, dummy.matrix);
+      alphaArray[i] = 0;
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    alphaAttribute.needsUpdate = true;
+    return getStats();
+  }
+
   function dispose() {
     world?.remove(mesh);
     mesh.dispose();
@@ -481,5 +514,5 @@ export function createWakeFoamSystem({ world = null, seed = 1 } = {}) {
     material.dispose();
   }
 
-  return { mesh, capacity, update, getStats, getParticles, dispose };
+  return { mesh, capacity, update, getStats, getParticles, reset, dispose };
 }

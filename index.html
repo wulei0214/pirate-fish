@@ -19,6 +19,17 @@
       <button id="herd-toggle" class="hud-button" type="button">赶鱼</button>
       <span id="herd-status" class="herd-status" hidden></span>
     </section>
+    <section id="challenge-hud" class="hud hud-challenge" aria-label="惊鱼挑战" hidden>
+      <div class="challenge-bar">
+        <span class="challenge-timer" id="challenge-timer">3:00</span>
+        <span>得分 <strong id="challenge-score">0</strong></span>
+        <span>已发现 <strong id="challenge-species">0</strong>/5</span>
+        <span id="challenge-herd">赶鱼未完成</span>
+        <span id="challenge-goals" class="challenge-goals"></span>
+      </div>
+      <div id="challenge-hint" class="challenge-hint">靠近鱼群，降低船速，保持安静观察；发现鱼群后启动赶鱼，把它们引导至浅湾。</div>
+    </section>
+    <button id="pause-button" class="hud-button pause-button" type="button" hidden>暂停</button>
     <aside id="codex-panel" class="codex-panel" aria-label="鱼群图鉴" hidden>
       <h2>鱼群图鉴</h2>
       <ul id="codex-list" class="codex-list"></ul>
@@ -29,6 +40,57 @@
       </div>
     </aside>
     <div id="toast" class="toast" role="status" hidden></div>
+    <section id="main-menu" class="overlay main-menu" aria-label="开始界面">
+      <div class="menu-panel">
+        <p class="menu-kicker">PIRATE-FISH</p>
+        <h1>海岛惊鱼</h1>
+        <p class="menu-tagline">看海放松是底色，惊鱼是玩法。</p>
+        <div class="menu-modes">
+          <button id="menu-free" class="menu-mode" type="button">
+            <strong>自由巡航</strong>
+            <span>没有倒计时，慢慢探索海岛、观察鱼群、随时赶鱼。</span>
+          </button>
+          <button id="menu-challenge" class="menu-mode is-primary" type="button">
+            <strong>3分钟惊鱼挑战</strong>
+            <span>180 秒内发现一种鱼，并成功把鱼群赶进浅湾。</span>
+          </button>
+        </div>
+        <dl class="menu-controls">
+          <dt>WASD / 方向键</dt><dd>驾驶</dd>
+          <dt>鼠标点击水域</dt><dd>自动航行</dd>
+          <dt>Shift</dt><dd>加速</dd>
+          <dt>滚轮</dt><dd>缩放镜头</dd>
+          <dt>B</dt><dd>打开图鉴</dd>
+          <dt>P</dt><dd>暂停 / 继续</dd>
+        </dl>
+        <p id="menu-best" class="menu-best">最高分：—</p>
+      </div>
+    </section>
+    <section id="pause-panel" class="overlay pause-panel" aria-label="暂停" hidden>
+      <div class="panel">
+        <h2>已暂停</h2>
+        <p>船只、鱼群、昼夜与挑战计时都已停住。</p>
+        <div class="panel-actions">
+          <button id="pause-resume" class="panel-button is-primary" type="button">继续游戏</button>
+          <button id="pause-restart" class="panel-button" type="button">重新开始</button>
+          <button id="pause-menu" class="panel-button" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </section>
+    <section id="result-panel" class="overlay result-panel" aria-label="挑战结算" hidden>
+      <div class="panel">
+        <h2 id="result-title">挑战结束</h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+        <p class="result-score"><span id="result-score">0</span><small>分</small></p>
+        <p id="result-stars" class="result-stars" aria-label="星级"></p>
+        <dl id="result-detail" class="result-detail"></dl>
+        <p id="challenge-best" class="challenge-best"></p>
+        <div class="panel-actions">
+          <button id="result-again" class="panel-button is-primary" type="button">再来一局</button>
+          <button id="result-free" class="panel-button" type="button">返回自由巡航</button>
+        </div>
+      </div>
+    </section>
     <section class="touch-controls" aria-label="触控驾驶">
       <button data-key="left" aria-label="向左转">◀</button><button data-key="up" aria-label="前进">▲</button><button data-key="down" aria-label="减速">▼</button><button data-key="right" aria-label="向右转">▶</button>
     </section>

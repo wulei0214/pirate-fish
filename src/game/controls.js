@@ -23,19 +23,23 @@ export function pickWaterTarget({ raycaster, camera, pointer, ocean, blockers = 
 export function bindControls({ canvas, camera, keys, getOcean, getNavigationBlockers = () => [], isNavigable = () => true, onTarget, onClearTarget, onZoom, onReset }) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  // R6-A：会话门禁。menu/paused/result 时禁用驾驶输入，并清空键盘与自动航行目标。
+  let inputEnabled = true;
 
   const onKeyDown = event => {
+    if (!inputEnabled) return;
     keys.add(event.code);
     if (event.code === 'Space') onClearTarget?.();
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(event.code)) event.preventDefault();
   };
-  const onKeyUp = event => keys.delete(event.code);
+  const onKeyUp = event => { keys.delete(event.code); };
   const onBlur = () => keys.clear();
   addEventListener('keydown', onKeyDown);
   addEventListener('keyup', onKeyUp);
   addEventListener('blur', onBlur);
 
   const setPointerTarget = event => {
+    if (!inputEnabled) return;
     const rect = canvas.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width * 2 - 1;
     pointer.y = -(event.clientY - rect.top) / rect.height * 2 + 1;
@@ -53,6 +57,7 @@ export function bindControls({ canvas, camera, keys, getOcean, getNavigationBloc
   canvas.addEventListener('pointerdown', setPointerTarget);
 
   const onWheel = event => {
+    if (!inputEnabled) return;
     onZoom(event.deltaY * 0.035);
     event.preventDefault();
   };
@@ -81,6 +86,17 @@ export function bindControls({ canvas, camera, keys, getOcean, getNavigationBloc
   });
 
   return {
+    setEnabled(enabled) {
+      const next = Boolean(enabled);
+      if (next === inputEnabled) return inputEnabled;
+      inputEnabled = next;
+      if (!inputEnabled) {
+        keys.clear();
+        onClearTarget?.();
+      }
+      return inputEnabled;
+    },
+    isInputEnabled: () => inputEnabled,
     dispose() {
       removeEventListener('keydown', onKeyDown);
       removeEventListener('keyup', onKeyUp);

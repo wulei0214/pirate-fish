@@ -56,6 +56,39 @@ body { background: #4fc7d2; }
 .spinner { width: 28px; height: 28px; border: 3px solid #f5d26b; border-right-color: #8fe7d5; border-bottom-color: #8fe7d5; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { 100% { transform: rotate(360deg); } }
 
+/* ---------- R6-A：完整一局闭环（开始界面 / 挑战 HUD / 暂停 / 结算） ---------- */
+/* 叠层只占必要区域，不遮挡驾驶海域；延续绿色半透明 HUD 语言，不使用 UI 框架。 */
+.overlay { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vh, 32px); background: #04242f66; backdrop-filter: blur(2px); }
+.overlay[hidden] { display: none; }
+.panel, .menu-panel { width: min(560px, calc(100vw - 28px)); max-height: calc(100vh - 32px); overflow: auto; padding: clamp(18px, 3vh, 28px); border: 1px solid #ffffff3d; border-radius: 16px; background: #0f4b42f2; color: #fff; box-shadow: 0 14px 40px #04242f66; }
+.menu-panel { width: min(620px, calc(100vw - 28px)); }
+.menu-kicker { margin: 0 0 4px; color: #ffe08a; font-size: 11px; font-weight: 800; letter-spacing: .22em; }
+.menu-panel h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); letter-spacing: .08em; }
+.menu-tagline { margin: 6px 0 18px; color: #d8f3e8; font-size: 14px; }
+.menu-modes { display: grid; gap: 10px; }
+.menu-mode { display: grid; gap: 4px; width: 100%; padding: 14px 16px; border: 1px solid #ffffff33; border-radius: 12px; background: #0a3a33b3; color: #fff; font: 400 13px var(--font-sans); text-align: left; cursor: pointer; }
+.menu-mode strong { font-size: 17px; }
+.menu-mode span { color: #cdeee1; }
+.menu-mode:hover { border-color: #ffe08a99; background: #145d50; }
+.menu-mode.is-primary { background: #1d7565cc; border-color: #ffe08a66; }
+.menu-controls { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 16px 0 0; color: #cdeee1; font-size: 12px; }
+.menu-controls dt { color: #ffe9a3; font-weight: 700; white-space: nowrap; }
+.menu-controls dd { margin: 0; }
+.menu-best { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #ffffff21; color: #fff4cf; font-size: 13px; }
+.panel h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: .06em; }
+.panel p { margin: 0 0 10px; color: #cdeee1; font-size: 13px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.panel-button.is-primary { background: #ffe08a; border-color: #ffe08a; color: #123f36; }
+.panel-button.is-primary:hover { background: #fff0b8; }
+.result-subtitle { color: #cdeee1; }
+.result-score { margin: 6px 0; color: #ffe08a; font: 800 40px var(--font-sans); }
+.result-score small { margin-left: 6px; color: #ffe9a3; font-size: 14px; }
+.result-stars { margin: 0 0 10px; color: #ffe08a; font-size: 26px; letter-spacing: .14em; }
+.result-detail { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 10px; font-size: 13px; }
+.result-detail dt { color: #cdeee1; }
+.result-detail dd { margin: 0; color: #fff; font-weight: 700; }
+.challenge-best { margin: 0 0 4px; color: #fff4cf; font-size: 13px; }
+
 @media (max-width: 700px) {
   .level-card { min-width: 116px; padding: 10px 14px; }
   .level-card strong { font-size: 15px; }
@@ -75,4 +108,65 @@ body { background: #4fc7d2; }
   .hud-codex { right: 8px; }
   .codex-panel { right: 8px; width: calc(100vw - 16px); }
   .touch-controls { grid-template-columns: repeat(3, 39px); grid-template-rows: repeat(2, 39px); left: 8px; bottom: 14px; }
+}
+
+/* ---------- R6-A：完整一局闭环（开始界面 / 挑战 HUD / 暂停 / 结算） ---------- */
+/* 叠层只占必要区域，不遮挡驾驶海域；延续绿色半透明 HUD 语言，不使用 UI 框架。 */
+.overlay { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vh, 32px); background: #04242f66; }
+.overlay[hidden] { display: none; }
+.panel, .menu-panel { width: min(560px, calc(100vw - 28px)); max-height: calc(100vh - 32px); overflow: auto; padding: clamp(18px, 3vh, 28px); border: 1px solid #ffffff3d; border-radius: 16px; background: #0f4b42f2; color: #fff; box-shadow: 0 14px 40px #04242f66; }
+.menu-panel { width: min(620px, calc(100vw - 28px)); }
+.menu-kicker { margin: 0 0 4px; color: #ffe08a; font-size: 11px; font-weight: 800; letter-spacing: .22em; }
+.menu-panel h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); letter-spacing: .08em; }
+.menu-tagline { margin: 6px 0 18px; color: #d8f3e8; font-size: 14px; }
+.menu-modes { display: grid; gap: 10px; }
+.menu-mode { display: grid; gap: 4px; width: 100%; padding: 14px 16px; border: 1px solid #ffffff33; border-radius: 12px; background: #0a3a33b3; color: #fff; font: 400 13px var(--font-sans); text-align: left; cursor: pointer; }
+.menu-mode strong { font-size: 17px; }
+.menu-mode span { color: #cdeee1; }
+.menu-mode:hover { border-color: #ffe08a99; background: #145d50; }
+.menu-mode.is-primary { background: #1d7565cc; border-color: #ffe08a66; }
+.menu-controls { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 16px 0 0; color: #cdeee1; font-size: 12px; }
+.menu-controls dt { color: #ffe9a3; font-weight: 700; white-space: nowrap; }
+.menu-controls dd { margin: 0; }
+.menu-best { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #ffffff21; color: #fff4cf; font-size: 13px; }
+.panel h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: .06em; }
+.panel p { margin: 0 0 10px; color: #cdeee1; font-size: 13px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.panel-button.is-primary { background: #ffe08a; border-color: #ffe08a; color: #123f36; }
+.panel-button.is-primary:hover { background: #fff0b8; }
+.hud-challenge { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 4px; width: min(720px, calc(100vw - 24px)); pointer-events: none; }
+.hud-challenge[hidden] { display: none; }
+.challenge-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 7px 12px; border-radius: 12px; background: #0f4b42e0; color: #d8f3e8; font: 600 12px var(--font-sans); }
+.challenge-bar strong { color: #ffe08a; }
+#challenge-herd.is-done { color: #9ff0c8; }
+.challenge-goals { display: flex; flex-wrap: wrap; gap: 6px; }
+.challenge-goals .goal { padding: 2px 8px; border-radius: 999px; background: #0f4b42cc; color: #c8e6db; font-size: 11px; }
+.challenge-goals .goal.is-done { background: #1d7565; color: #fff; }
+.challenge-hint { max-width: 620px; margin: 0 auto; padding: 6px 10px; border-radius: 8px; background: #0a3a33b3; color: #cdeee1; font-size: 11px; line-height: 1.45; text-align: center; }
+/* 暂停按钮放在右侧图鉴/赶鱼按钮下方，不压住中央驾驶区与浅湾。 */
+.pause-button { position: fixed; z-index: 6; right: clamp(12px, 2vw, 28px); top: calc(clamp(12px, 2vh, 24px) + 156px); min-width: 92px; }
+.pause-button[hidden] { display: none; }
+.challenge-timer { color: #fff; font: 800 20px var(--font-sans); letter-spacing: .04em; }
+#challenge-timer.is-low { color: #ffb39d; }
+.challenge-facts { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-radius: 10px; background: #0f4b42d9; color: #d8f3e8; font-size: 12px; }
+.challenge-facts strong { color: #ffe08a; }
+#challenge-herd.is-done { color: #9ff0c8; }
+.challenge-goals { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.challenge-goals .goal { padding: 4px 9px; border-radius: 999px; background: #0f4b42cc; color: #c8e6db; }
+.challenge-goals .goal.is-done { background: #1d7565; color: #fff; }
+.challenge-hint { padding: 7px 10px; border-radius: 8px; background: #0a3a3399; color: #cdeee1; font-size: 11px; line-height: 1.5; }
+.pause-button { justify-self: start; pointer-events: auto; margin-top: 2px; }
+.result-subtitle { color: #cdeee1; }
+.result-score { margin: 6px 0; color: #ffe08a; font: 800 40px var(--font-sans); }
+.result-score small { margin-left: 6px; color: #ffe9a3; font-size: 14px; }
+.result-stars { margin: 0 0 10px; color: #ffe08a; font-size: 26px; letter-spacing: .14em; }
+.result-detail { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 10px; font-size: 13px; }
+.result-detail dt { color: #cdeee1; }
+.result-detail dd { margin: 0; color: #fff; font-weight: 700; }
+.challenge-best { margin: 0 0 4px; color: #fff4cf; font-size: 13px; }
+@media (max-width: 700px) {
+  .hud-challenge { width: calc(100vw - 16px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .challenge-bar { gap: 4px 10px; padding: 6px 10px; font-size: 11px; }
+  .challenge-hint { display: none; }
+  .menu-panel, .panel { width: calc(100vw - 20px); padding: 16px 15px; }
 }

@@ -120,7 +120,11 @@ function setButtonText(button, text) {
   if (button && button.textContent !== text) button.textContent = text;
 }
 
+// R6-A：codex / herd 可以是固定对象（旧行为），也可以是返回当前对象的函数；
+// 挑战里切换到“本局图鉴 + 本局赶鱼状态”时无需重建 UI。
 export function createGameplayUI({ world, codex, herd, actions = {} }) {
+  const resolveCodex = typeof codex === 'function' ? codex : () => codex;
+  const resolveHerd = typeof herd === 'function' ? herd : () => herd;
   const panel = document.querySelector('#codex-panel');
   const toggle = document.querySelector('#codex-toggle');
   const list = document.querySelector('#codex-list');
@@ -155,7 +159,8 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
   let lastDiscoveredKey = null;
 
   function renderCodex() {
-    const rows = codexRows(codex);
+    const view = resolveCodex();
+    const rows = codexRows(view);
     if (list) {
       list.textContent = '';
       for (const row of rows) {
@@ -172,8 +177,8 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
         list.append(entry);
       }
     }
-    lastDiscoveredKey = codex.discovered.join(',');
-    setButtonText(toggle, formatCodexButton(codex));
+    lastDiscoveredKey = view.discovered.join(',');
+    setButtonText(toggle, formatCodexButton(view));
   }
 
   function setConfirming(value) {
@@ -215,16 +220,19 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
     renderCodex();
   });
   herdToggle?.addEventListener('click', () => {
-    if (!herd) return;
-    if (herd.phase === 'herding') actions.abandonHerd?.();
-    else if (herd.phase === 'idle') actions.startHerd?.();
+    const current = resolveHerd();
+    if (!current) return;
+    if (current.phase === 'herding') actions.abandonHerd?.();
+    else if (current.phase === 'idle') actions.startHerd?.();
   });
   renderCodex();
 
   return {
     update(dt, { schools = [], time = 0 } = {}) {
-      const targetId = codex.targetSchoolId;
-      const progress = observationProgress(codex);
+      const view = resolveCodex();
+      const currentHerd = resolveHerd();
+      const targetId = view.targetSchoolId;
+      const progress = observationProgress(view);
       const target = targetId == null ? null : schools.find(school => school.id === targetId);
       if (target && progress > 0) {
         observationRing.visible = true;
@@ -233,25 +241,25 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
       } else {
         observationRing.visible = false;
       }
-      const key = codex.discovered.join(',');
+      const key = view.discovered.join(',');
       if (key !== lastDiscoveredKey) renderCodex();
-      setButtonText(toggle, formatCodexButton(codex));
-      if (herd) {
+      setButtonText(toggle, formatCodexButton(view));
+      if (currentHerd) {
         if (herdToggle) {
-          setButtonText(herdToggle, herdButtonLabel(herd));
-          herdToggle.disabled = herd.phase === 'success' || herd.phase === 'returning';
-          const reason = herdDisabledReason(herd);
+          setButtonText(herdToggle, herdButtonLabel(currentHerd));
+          herdToggle.disabled = currentHerd.phase === 'success' || currentHerd.phase === 'returning';
+          const reason = herdDisabledReason(currentHerd);
           if (herdToggle.title !== reason) herdToggle.title = reason;
           herdToggle.setAttribute('aria-disabled', String(herdToggle.disabled));
         }
-        const herdActive = herd.phase === 'herding' || herd.phase === 'success';
+        const herdActive = currentHerd.phase === 'herding' || currentHerd.phase === 'success';
         bayRing.visible = herdActive;
         if (herdActive) {
           bayRing.position.set(HERD_BAY.x, OBSERVATION_RING_Y, HERD_BAY.z);
           bayRing.material.uniforms.uTime.value = time;
         }
         if (herdStatus) {
-          const text = herdStatusText(herd);
+          const text = herdStatusText(currentHerd);
           if (herdStatus.textContent !== text) herdStatus.textContent = text;
           herdStatus.hidden = text === '';
         }

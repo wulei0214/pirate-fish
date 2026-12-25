@@ -139,6 +139,7 @@ export function tickChallenge(session, seconds) {
 }
 
 export function finishChallenge(session) {
+  // 进入 result 后再次调用（例如结算帧被重复触发）不得重复发放剩余时间奖励或重复计分。
   if (!session || session.state !== 'challenge') return session || null;
   const succeeded = session.discovered.length >= 1 && session.herdSuccess;
   session.success = succeeded;

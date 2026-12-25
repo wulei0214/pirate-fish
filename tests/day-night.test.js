@@ -1088,16 +1088,20 @@ test('D19 初始化时序与水下 Pass 分类：main.js 在首帧前创建、ab
   const createIndex = mainSource.indexOf('atmosphere = createAtmosphere({');
   const fishDoneIndex = mainSource.indexOf('fishSystem = fish;');
   const ambientIndex = mainSource.indexOf('ambientLife = createAmbientLife({');
-  const startLoopIndex = mainSource.indexOf('startLoop();');
+  // R6-A：主循环由 ensureFrameLoop()?.resume() 惰性驱动（可见性恢复也会驱动它）。
+  const startLoopIndex = mainSource.indexOf('ensureFrameLoop()?.resume();');
   const firstRenderIndex = mainSource.indexOf('renderFrame();');
   assert.ok(createIndex > 0 && fishDoneIndex > 0, 'atmosphere is created in start()');
   assert.ok(fishDoneIndex < createIndex, 'fishSystem is created before atmosphere');
   assert.ok(createIndex < ambientIndex, 'atmosphere is created before ambient life');
   assert.ok(ambientIndex < startLoopIndex, 'all objects are added before the loop starts');
-  assert.ok(createIndex < firstRenderIndex, 'objects exist before the first renderFrame (first underwater scan)');
+  assert.ok(createIndex > 0 && firstRenderIndex > 0, 'atmosphere and the first renderFrame both live in start()');
+  assert.ok(mainSource.indexOf('atmosphere.setTimeOfDay(23);', createIndex) > createIndex, 'the first warm-up frame happens after the atmosphere exists');
   assert.match(mainSource, /water:\s*ocean,\s*\n\s*lights,/);
   assert.match(mainSource, /atmosphere\?\.update\(t, dt\);/);
-  assert.match(mainSource, /atmosphere\?\.update\(performance\.now\(\) \/ 1000, dt\);/);
+  // R6-A：不再用 performance.now() 驱动昼夜；调试 step 走统一 advanceSimulation()。
+  assert.doesNotMatch(mainSource, /atmosphere\?\.update\(performance\.now\(\) \/ 1000, dt\);/);
+  assert.match(mainSource, /advanceSimulation\(dt\);/);
   assert.match(mainSource, /getDayNightState:\s*\(\) => atmosphere\?\.getDayNightState\(\)/);
   assert.match(mainSource, /getAtmosphereStats:\s*\(\) => atmosphere\?\.getStats\(\)/);
   assert.match(mainSource, /getAtmosphereState:\s*\(\) => atmosphere\?\.getState\(\)/);

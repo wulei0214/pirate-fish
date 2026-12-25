@@ -58,6 +58,23 @@ import {
   stepObservation,
 } from './game/gameplay.js';
 import { createGameplayUI } from './game/gameplay-ui.js';
+import { createGameUI } from './game/game-ui.js';
+import {
+  backToMenu,
+  challengeResult,
+  createRunCodex,
+  createSession,
+  isInputEnabled,
+  isSimulationRunning,
+  pauseSession,
+  recordDiscovery,
+  recordHerdSuccess,
+  resumeSession,
+  startChallenge,
+  startFreeRoam,
+  tickChallenge,
+} from './game/game-session.js';
+import { bestOf, loadChallengeBest, saveChallengeBest } from './game/challenge-store.js';
 import { groundHeightAt } from './game/island-terrain.js';
 import './styles.css';
 
@@ -116,6 +133,13 @@ let atmosphere = null;
 const codex = loadCodexState();
 const herd = createHerdState();
 let gameplayUI = null;
+let gameUI = null;
+const session = createSession();
+let runCodex = createRunCodex();
+let challengeBest = loadChallengeBest();
+let controls = null;
+let simulationTime = 0;
+let lastRun = 'freeRoam';
 let renderedFrames = 0;
 let framePasses = {
   underwater: { calls: 0, triangles: 0 },
@@ -241,7 +265,7 @@ function updateBoat(dt) {
     if (state.stuck) { clearPointerTarget(); stuckTime = 0; }
   } else stuckTime = 0;
   if (boatObject) {
-    const time = performance.now() / 1000;
+    const time = simulationTime;
     const pose = getBoatMotionPose(boat, time);
     boatObject.position.set(boat.x, pose.y, boat.z);
     boatObject.rotation.set(pose.pitch, boat.heading, pose.roll);
@@ -253,40 +277,265 @@ function updateBoat(dt) {
 }
 
 function beginHerd() {
-  if (!fishSystem || herd.phase !== 'idle') return;
-  startHerd(herd);
+  if (!fishSystem || activeHerd().phase !== 'idle' || !isInputEnabled(session)) return;
+  const target = activeHerd();
+  startHerd(target);
   fishSystem.setHerdSchool(HERD_TARGET_SCHOOL);
 }
 
 function cancelHerd() {
-  if (herd.phase !== 'herding') return;
-  abandonHerd(herd);
+  const target = activeHerd();
+  if (target.phase !== 'herding') return;
+  abandonHerd(target);
   fishSystem?.setHerdSchool(null);
 }
 
 function updateHerd(dt) {
   if (!fishSystem) return;
+  const target = activeHerd();
   const fish = fishSystem.getSchoolFish(HERD_TARGET_SCHOOL);
-  const events = stepHerd(herd, dt, { fish });
+  const events = stepHerd(target, dt, { fish });
   for (const event of events) {
     if (event.type !== 'herd-success') continue;
     // 成功后：停止赶鱼，锚点停在浅湾 20 秒，再平滑返回原位
     fishSystem.setHerdSchool(null);
     fishSystem.holdAnchor(HERD_TARGET_SCHOOL, HERD_STAY_DURATION);
     gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒 · 鱼群将在浅湾停留 ${HERD_STAY_DURATION} 秒`);
+    if (session.state === 'challenge' && recordHerdSuccess(session, { elapsed: event.elapsed })) {
+      gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒`);
+    }
   }
-  if (herd.phase === 'returning') {
+  if (target.phase === 'returning') {
     const anchor = fishSystem.getAnchors()[HERD_TARGET_SCHOOL];
-    if (!anchor || Math.hypot(anchor.x - anchor.baseX, anchor.z - anchor.baseZ) < 0.15) finishHerdReturn(herd);
+    if (!anchor || Math.hypot(anchor.x - anchor.baseX, anchor.z - anchor.baseZ) < 0.15) finishHerdReturn(target);
   }
+}
+
+// ---------- R6-A：一局游戏闭环 ----------
+
+// 当前一局使用的图鉴与赶鱼状态：挑战用本局独立状态，自由巡航复用现有永久图鉴与赶鱼状态。
+function activeCodex() {
+  return session.mode === 'challenge' ? runCodex : codex;
+}
+
+function activeHerd() {
+  return session.mode === 'challenge' ? challengeHerd : herd;
+}
+
+function mergeRunDiscoveries() {
+  if (!runCodex.discovered.length) return;
+  const merged = [...codex.discovered];
+  for (const species of runCodex.discovered) if (!merged.includes(species)) merged.push(species);
+  if (merged.length !== codex.discovered.length) {
+    codex.discovered = merged;
+    persistCodexState(codex);
+  }
+}
+
+function clearInputAndTargets() {
+  keys.clear();
+  autoTarget = null;
+  stuckTime = 0;
+  marker.visible = false;
+}
+
+// 统一复位：船、输入、自动航行、鱼群、赶鱼、本局观察、计时、镜头、水花与泡沫、昼夜与 HUD。
+function resetRun() {
+  const start = createBoatState(START_POSITION);
+  Object.assign(boat, start);
+  boatObject?.position.set(boat.x, .06, boat.z);
+  boatObject?.rotation.set(0, boat.heading, 0);
+  clearInputAndTargets();
+  fishSystem?.reset();
+  Object.assign(herd, createHerdState());
+  Object.assign(challengeHerd, createHerdState());
+  runCodex = createRunCodex();
+  manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
+  boostCameraOffset = 0;
+  projectedCamera = null;
+  boatWakeTrail.points.length = 0;
+  boatWakeTrail.lastSample = null;
+  splashSystem.reset();
+  wakeFoam.reset();
+  atmosphere?.setPaused(false);
+  atmosphere?.setSpeed(1);
+  atmosphere?.setTimeOfDay(9.5);
+  simulationTime = 0;
+  updateCameraProjection();
+  snapCamera();
+  gameplayUI?.setPanel(false);
+  gameplayUI?.update(0, { schools: fishSystem?.getSchoolStatus() ?? [], time: 0 });
+  gameUI?.update(session, challengeBest);
+}
+
+function awardRunSummary() {
+  const result = challengeResult(session);
+  const previous = { ...challengeBest };
+  challengeBest = bestOf(challengeBest, {
+    success: result.success,
+    score: result.score,
+    stars: result.stars,
+    elapsed: result.elapsed,
+  });
+  // bestOf 在不刷新时返回同一个对象，这里按字段比较，避免最佳成绩没有落盘。
+  if (challengeBest.bestScore !== previous.bestScore
+    || challengeBest.bestStars !== previous.bestStars
+    || challengeBest.bestTime !== previous.bestTime) {
+    saveChallengeBest(challengeBest);
+  }
+  mergeRunDiscoveries();
+  return result;
+}
+
+function settleChallenge() {
+  // 结算只在进入 result 的那一帧执行一次：重复调用会把同一局重复并入图鉴/最高分。
+  if (settledRunId === runId) return lastSettlementResult;
+  // 会话可能由 recordHerdSuccess() 直接进入 result，也可能由倒计时耗尽进入；两者都在这里统一结算。
+  if (session.state !== 'result' || session.mode !== 'challenge') return lastSettlementResult;
+  settledRunId = runId;
+  const result = awardRunSummary();
+  lastSettlementResult = result;
+  gameUI?.showMenu(challengeBest);
+  gameUI?.hideMenu();
+  gameUI?.showResult(result, challengeBest);
+  gameUI?.update(session, challengeBest);
+  clearInputAndTargets();
+  return result;
+}
+
+function applyInputGate() {
+  const enabled = isInputEnabled(session);
+  controls?.setEnabled(enabled);
+  if (!enabled) clearInputAndTargets();
+}
+
+function startRun(mode) {
+  clearInputAndTargets();
+  fishSystem?.reset();
+  const fresh = createHerdState();
+  Object.assign(herd, fresh);
+  Object.assign(challengeHerd, fresh);
+  runCodex = createRunCodex();
+  Object.assign(boat, createBoatState(START_POSITION));
+  boatObject?.position.set(boat.x, .06, boat.z);
+  boatObject?.rotation.set(0, boat.heading, 0);
+  manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
+  boostCameraOffset = 0;
+  projectedCamera = null;
+  boatWakeTrail.points.length = 0;
+  boatWakeTrail.lastSample = null;
+  splashSystem.reset();
+  wakeFoam.reset();
+  atmosphere?.setPaused(false);
+  atmosphere?.setSpeed(1);
+  atmosphere?.setTimeOfDay(9.5);
+  simulationTime = 0;
+  if (mode === 'challenge') startChallenge(session);
+  else startFreeRoam(session);
+  runId += 1;
+  settledRunId = -1;
+  lastSettlementResult = null;
+  gameUI?.hideMenu();
+  gameUI?.update(session, challengeBest);
+  updateCameraProjection();
+  snapCamera();
+  applyInputGate();
+  return session.state;
+}
+
+function pauseRun() {
+  if (!pauseSession(session)) return false;
+  clearInputAndTargets();
+  applyInputGate();
+  gameUI?.update(session, challengeBest);
+  return true;
+}
+
+function resumeRun() {
+  if (!resumeSession(session)) return false;
+  applyInputGate();
+  gameUI?.update(session, challengeBest);
+  return true;
+}
+
+function restartRun() {
+  const mode = session.mode === 'challenge' || lastRun === 'challenge' ? 'challenge' : 'freeRoam';
+  lastRun = mode;
+  return startRun(mode);
+}
+
+function returnToMenu() {
+  backToMenu(session);
+  clearInputAndTargets();
+  applyInputGate();
+  gameUI?.showMenu(challengeBest);
+  gameUI?.update(session, challengeBest);
+}
+
+function returnToFreeRoam() {
+  lastRun = 'freeRoam';
+  startRun('freeRoam');
+}
+
+const challengeHerd = createHerdState();
+let runId = 0;
+let settledRunId = -1;
+let lastSettlementResult = null;
+
+function stepChallengeClock(realSeconds) {
+  if (session.state !== 'challenge') return;
+  tickChallenge(session, realSeconds);
+  if (session.state === 'result') settleChallenge();
+}
+
+// 统一推进一次游戏模拟：所有时间驱动系统共用 simulationTime。
+function advanceSimulation(dt) {
+  if (!isSimulationRunning(session)) return false;
+  simulationTime += dt;
+  const t = simulationTime;
+  for (const palm of palmGroups) {
+    palm.rotation.z = (palm.userData.baseTiltZ ?? 0) + Math.sin(t * .7 + palm.userData.windPhase) * .025;
+    palm.userData.crown.rotation.x = Math.sin(t * .9 + palm.userData.windPhase) * .045;
+  }
+  for (const routeMarker of routeMarkers) routeMarker.position.y = Math.sin(t * .9 + routeMarker.userData.floatPhase) * .045;
+  updateBoat(dt);
+  fishSystem?.update(dt, boat, t);
+  splashSystem.update(dt);
+  const schools = fishSystem?.getSchoolStatus() ?? [];
+  const observationState = activeCodex();
+  if (session.state === 'challenge') {
+    const discoveries = stepObservation(observationState, dt, { boat, schools });
+    for (const event of discoveries) {
+      if (event.type !== 'discovered') continue;
+      recordDiscovery(session, event.speciesId);
+      const species = FISH_SPECIES.find(item => item.id === event.speciesId);
+      gameplayUI?.showToast(`本局发现：${species?.name ?? event.speciesId}`);
+    }
+  } else {
+    const discoveries = stepObservation(observationState, dt, { boat, schools });
+    for (const event of discoveries) {
+      if (event.type !== 'discovered') continue;
+      persistCodexState(codex);
+      const species = FISH_SPECIES.find(item => item.id === event.speciesId);
+      gameplayUI?.showToast(`发现新鱼种：${species?.name ?? event.speciesId}`);
+    }
+  }
+  updateHerd(dt);
+  gameplayUI?.update(dt, { schools, time: t });
+  reef?.update(t);
+  atmosphere?.update(t, dt);
+  ambientLife?.update(t, dt);
+  updateCamera(dt);
+  updateWater(ocean, t, boat);
+  return true;
 }
 
 updateCameraProjection();
 snapCamera();
 gameplayUI = createGameplayUI({
   world,
-  codex,
-  herd,
+  codex: activeCodex,
+  herd: activeHerd,
   actions: {
     clearCodex: () => {
       clearCodexState(codex);
@@ -297,7 +546,21 @@ gameplayUI = createGameplayUI({
     abandonHerd: cancelHerd,
   },
 });
-bindControls({
+gameUI = createGameUI({
+  actions: {
+    startFreeRoam: () => { lastRun = 'freeRoam'; startRun('freeRoam'); },
+    startChallenge: () => { lastRun = 'challenge'; startRun('challenge'); },
+    pause: () => pauseRun(),
+    resume: () => resumeRun(),
+    restart: () => restartRun(),
+    mainMenu: () => returnToMenu(),
+    again: () => restartRun(),
+    freeRoam: () => returnToFreeRoam(),
+  },
+});
+gameUI.showMenu(challengeBest);
+gameUI.update(session, challengeBest);
+controls = bindControls({
   canvas,
   camera,
   keys,
@@ -312,6 +575,7 @@ bindControls({
   },
   onReset: resetCamera,
 });
+controls.setEnabled(isInputEnabled(session));
 
 window.__pirateGame = {
   getWaterParameters: () => getWaterParameters(ocean),
@@ -450,17 +714,24 @@ window.__pirateGame = {
   setTimeOfDay: hours => atmosphere?.setTimeOfDay(hours) ?? null,
   setDayNightPaused: paused => atmosphere?.setPaused(paused) ?? null,
   setDayNightSpeed: speed => atmosphere?.setSpeed(speed) ?? null,
-  getCodexState: () => ({
-    discovered: [...codex.discovered],
-    count: codex.discovered.length,
-    total: FISH_SPECIES.length,
-    targetSchoolId: codex.targetSchoolId,
-    targetSpeciesId: codex.targetSpeciesId,
-    progress: observationProgress(codex),
-    rows: codexRows(codex),
-    ringVisible: Boolean(gameplayUI?.observationRing.visible),
-    ringY: gameplayUI?.observationRing.position.y ?? null,
-  }),
+  // 挑战里返回本局独立图鉴（含本局观察进度），自由巡航返回永久图鉴；两者不会互相覆盖。
+  getCodexState: () => {
+    const view = activeCodex();
+    return {
+      mode: session.mode ?? 'freeRoam',
+      discovered: [...view.discovered],
+      count: view.discovered.length,
+      total: FISH_SPECIES.length,
+      targetSchoolId: view.targetSchoolId,
+      targetSpeciesId: view.targetSpeciesId,
+      progress: observationProgress(view),
+      rows: codexRows(view),
+      ringVisible: Boolean(gameplayUI?.observationRing.visible),
+      ringY: gameplayUI?.observationRing.position.y ?? null,
+      permanent: [...codex.discovered],
+      permanentCount: codex.discovered.length,
+    };
+  },
   getSchoolStatus: () => fishSystem?.getSchoolStatus() ?? [],
   getSplashState: () => splashSystem.getStats(),
   // R4A 证据/调试：点状泡沫状态（含 A/B 方案与连续尾带当前可见性/不透明度）。
@@ -482,14 +753,15 @@ window.__pirateGame = {
     persistCodexState(codex);
   },
   getHerdState: () => ({
-    phase: herd.phase,
-    elapsed: herd.elapsed,
-    inside: herd.inside,
-    total: herd.total,
-    insideRatio: herd.insideRatio,
-    successAt: herd.successAt,
-    stay: herd.stay,
-    targetSchoolId: herd.targetSchoolId,
+    // 挑战里返回本局赶鱼状态，自由巡航返回现有赶鱼状态（两者互不影响）。
+    phase: activeHerd().phase,
+    elapsed: activeHerd().elapsed,
+    inside: activeHerd().inside,
+    total: activeHerd().total,
+    insideRatio: activeHerd().insideRatio,
+    successAt: activeHerd().successAt,
+    stay: activeHerd().stay,
+    targetSchoolId: activeHerd().targetSchoolId,
     bay: { ...HERD_BAY },
     anchor: fishSystem ? fishSystem.getAnchors()[HERD_TARGET_SCHOOL] : null,
     bayRingVisible: Boolean(gameplayUI?.bayRing.visible),
@@ -510,22 +782,67 @@ window.__pirateGame = {
   setCodexPanel: open => gameplayUI?.setPanel(Boolean(open)),
   isCodexPanelOpen: () => Boolean(gameplayUI?.isPanelOpen()),
   setAutoTarget: (x, z) => setPointerTarget({ x, z }),
+  getSessionState: () => ({
+    state: session.state,
+    mode: session.mode,
+    resumedMode: session.resumedMode,
+    remaining: session.remaining,
+    elapsed: session.elapsed,
+    pausedFrom: session.state === 'paused' ? session.resumedMode : null,
+    score: session.score,
+    stars: session.stars,
+    discovered: [...session.discovered],
+    herdSuccess: session.herdSuccess,
+    success: session.success,
+    result: session.result,
+    inputEnabled: isInputEnabled(session),
+    simulationRunning: isSimulationRunning(session),
+    simulationTime,
+    best: { ...challengeBest },
+    runProgress: { ...runCodex.progress, target: runCodex.targetSchoolId },
+    challengeHerd: { ...challengeHerd },
+    menuVisible: gameUI?.elements?.menu ? !gameUI.elements.menu.hidden : null,
+    pauseVisible: gameUI?.isPausedPanelOpen?.() ?? null,
+    resultVisible: gameUI?.isResultPanelOpen?.() ?? null,
+  }),
+  getChallengeBest: () => ({ ...challengeBest }),
+  // 取证/排障：帧循环与可见性状态（只读）。
+  getFrameLoopState: () => ({
+    ...frameLoopStateDebug,
+    visibilityEvents: visibilityEvents.slice(-6),
+    visibilityResume: visibilityResume.slice(-6),
+    running: frameLoopState ? frameLoopState.isRunning() : null,
+    hidden: typeof document !== 'undefined' ? document.hidden : null,
+    visibility: typeof document !== 'undefined' ? document.visibilityState : null,
+    renderedFrames,
+  }),
+  // 调试/取证：直接跑一次结算链路并回报每一步的中间值（只读观察，不改变游戏规则）。
+  debugSettleTrace: () => {
+    const result = challengeResult(session);
+    const probe = bestOf({ version: 1, bestScore: 0, bestStars: 0, bestTime: null }, { success: result.success, score: result.score, stars: result.stars, elapsed: result.elapsed });
+    const storage = (() => { try { return globalThis.localStorage; } catch { return null; } })();
+    return { session: { state: session.state, result: session.result, score: session.score, stars: session.stars, finishedRemaining: session.finishedRemaining, finishedElapsed: session.finishedElapsed }, result, probe, currentBest: { ...challengeBest }, stored: (() => { try { return storage?.getItem('haidao.challenge.v1'); } catch { return null; } })() };
+  },
+  getRunCodex: () => ({ discovered: [...runCodex.discovered], progress: { ...runCodex.progress } }),
+  hasFishReset: () => (fishSystem ? fishSystem.getResetCount() : 0),
+  startMode: mode => startRun(mode === 'challenge' ? 'challenge' : 'freeRoam'),
+  startChallengeMode: () => startRun('challenge'),
+  startFreeRoamMode: () => startRun('freeRoam'),
+  pauseGame: () => pauseRun(),
+  resumeGame: () => resumeRun(),
+  restartGame: () => restartRun(),
+  returnMenu: () => returnToMenu(),
+  resetRun: () => resetRun(),
   setBoatPosition: (x, z) => {
     boat.x = x;
     boat.z = z;
     if (boatObject) boatObject.position.set(x, .06, z);
   },
   step: (dt = 1 / 60) => {
-    updateBoat(dt);
-    fishSystem?.update(dt, boat, performance.now() / 1000);
-    splashSystem.update(dt);
-    atmosphere?.update(performance.now() / 1000, dt);
-    ambientLife?.update(performance.now() / 1000, dt);
-    const schools = fishSystem?.getSchoolStatus() ?? [];
-    stepObservation(codex, dt, { boat, schools });
-    updateHerd(dt);
-    gameplayUI?.update(dt, { schools, time: performance.now() / 1000 });
-    updateCamera(dt);
+    // 调试用固定步长：只推进一次统一的游戏模拟（与主循环同一路径）。
+    advanceSimulation(dt);
+    renderFrame();
+    renderedFrames += 1;
     return window.__pirateGame.getState();
   },
 };
@@ -535,6 +852,79 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight);
 }
 addEventListener('resize', resize);
+
+// 主循环的驱动状态：定时器挂到模块级，即使 start() 中途异常也能由可见性变化重新驱动。
+let frameLoopState = null;
+const frameLoopStateDebug = { created: 0, resumed: 0, stopped: 0, resumeRequests: 0 };
+const visibilityEvents = [];
+const visibilityResume = [];
+
+function ensureFrameLoop() {
+  if (!fishSystem || !boatObject) return null;
+  if (!frameLoopState) {
+    frameLoopState = createFrameLoop();
+    frameLoopStateDebug.created += 1;
+  }
+  return frameLoopState;
+}
+
+function createFrameLoop() {
+  let last = performance.now();
+  let lastRenderedAt = null;
+  let animationFrame = 0;
+  let lastWall = null;
+  const targetFps = quality.targetFps;
+  function frame(now) {
+    if (document.hidden) {
+      animationFrame = 0;
+      return;
+    }
+    // 真实经过时间驱动挑战倒计时（不受物理 dt 的 0.05s 钳制影响）。
+    // 注意：节流跳过的帧不能消费 lastWall，否则被跳过的时长会永久丢失，倒计时会慢于真实时间。
+    const wallDt = lastWall === null ? 0 : Math.max(0, (now - lastWall) / 1000);
+    if (!shouldRenderFrame(now, lastRenderedAt, targetFps)) {
+      animationFrame = requestAnimationFrame(frame);
+      return;
+    }
+    lastWall = now;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    lastRenderedAt = advanceFrameMark(now, lastRenderedAt, targetFps);
+    stepChallengeClock(wallDt);
+    advanceSimulation(dt);
+    // 赶鱼成功会让会话在 advanceSimulation() 内部直接进入 result；这里统一兜底结算一次。
+    if (session.state === 'result' && session.mode === 'challenge') settleChallenge();
+    gameUI?.update(session, challengeBest);
+    renderFrame();
+    renderedFrames += 1;
+    animationFrame = requestAnimationFrame(frame);
+  }
+  function startLoop() {
+    if (document.hidden || animationFrame) return;
+    last = performance.now();
+    lastRenderedAt = null;
+    lastWall = null;
+    animationFrame = requestAnimationFrame(frame);
+  }
+  return {
+    stop() {
+      frameLoopStateDebug.stopped += 1;
+      if (animationFrame) cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    },
+    resume() {
+      frameLoopStateDebug.resumeRequests += 1;
+      // 调用方（可见性监听）已在 document.hidden 为 false 时分会到这条路径；此处不再重复读取 document.hidden。
+      if (animationFrame) return;
+      last = performance.now();
+      lastRenderedAt = null;
+      lastWall = null;
+      animationFrame = requestAnimationFrame(frame);
+      frameLoopStateDebug.resumed += 1;
+    },
+    isRunning: () => animationFrame !== 0,
+  };
+}
 
 async function start() {
   const [visual, fish] = await Promise.all([
@@ -577,65 +967,33 @@ async function start() {
   renderFrame();
   document.querySelector('#loading').style.display = 'none';
 
-  let last = performance.now();
-  let lastRenderedAt = null;
-  let animationFrame = 0;
-  const targetFps = quality.targetFps;
-  function frame(now) {
-    if (document.hidden) {
-      animationFrame = 0;
-      return;
+  // P：暂停 / 继续；Escape：图鉴打开时先关图鉴（由 gameplay-ui 处理），否则暂停。
+  addEventListener('keydown', event => {
+    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'KeyP') {
+      if (session.state === 'paused') resumeRun();
+      else pauseRun();
+      event.preventDefault();
+    } else if (event.code === 'Escape' && session.state === 'challenge' && !gameplayUI?.isPanelOpen()) {
+      pauseRun();
     }
-    if (!shouldRenderFrame(now, lastRenderedAt, targetFps)) {
-      animationFrame = requestAnimationFrame(frame);
-      return;
-    }
-    const dt = Math.min((now - last) / 1000, .05);
-    last = now;
-    lastRenderedAt = advanceFrameMark(now, lastRenderedAt, targetFps);
-    const t = now / 1000;
-    for (const palm of palmGroups) {
-      palm.rotation.z = (palm.userData.baseTiltZ ?? 0) + Math.sin(t * .7 + palm.userData.windPhase) * .025;
-      palm.userData.crown.rotation.x = Math.sin(t * .9 + palm.userData.windPhase) * .045;
-    }
-    for (const marker of routeMarkers) marker.position.y = Math.sin(t * .9 + marker.userData.floatPhase) * .045;
-    updateBoat(dt);
-    fishSystem.update(dt, boat, t);
-    splashSystem.update(dt);
-    const schools = fishSystem.getSchoolStatus();
-    const discoveryEvents = stepObservation(codex, dt, { boat, schools });
-    for (const event of discoveryEvents) {
-      if (event.type !== 'discovered') continue;
-      persistCodexState(codex);
-      const species = FISH_SPECIES.find(item => item.id === event.speciesId);
-      gameplayUI.showToast(`发现新鱼种：${species?.name ?? event.speciesId}`);
-    }
-    updateHerd(dt);
-    gameplayUI.update(dt, { schools, time: t });
-    reef?.update(t);
-    atmosphere?.update(t, dt);
-    ambientLife?.update(t, dt);
-    updateCamera(dt);
-    updateWater(ocean, t, boat);
-    renderFrame();
-    renderedFrames += 1;
-    animationFrame = requestAnimationFrame(frame);
-  }
-  function startLoop() {
-    if (document.hidden || animationFrame) return;
-    last = performance.now();
-    lastRenderedAt = null;
-    animationFrame = requestAnimationFrame(frame);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-      return;
-    }
-    startLoop();
   });
-  startLoop();
+  ensureFrameLoop()?.resume();
 }
+
+// 模块级可见性处理：即使 start() 因异常或时序问题未跑完，也保证“隐藏停帧、可见恢复”。
+document.addEventListener('visibilitychange', () => {
+  // 取证计数：确认本监听确实被浏览器触发（隐藏/可见各一次）。
+  visibilityEvents.push({ at: Math.round(performance.now()), hidden: document.hidden, phase: document.visibilityState });
+  if (document.hidden) {
+    // 离开标签页/窗口：先暂停当前一局并清空输入与自动航行目标，回来时停在暂停界面由玩家主动继续。
+    if (session.state === 'challenge' || session.state === 'freeRoam') pauseRun();
+    frameLoopState?.stop();
+    return;
+  }
+  // 可见时确保循环在跑：若之前从未启动（start() 异常）则在这里惰性创建。
+  visibilityResume.push({ at: Math.round(performance.now()), loop: Boolean(ensureFrameLoop()), fish: Boolean(fishSystem), boat: Boolean(boatObject) });
+  ensureFrameLoop()?.resume();
+});
 
 start();
