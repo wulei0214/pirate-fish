@@ -60,6 +60,7 @@ const FRAGMENT = /* glsl */`
   uniform vec3 deepColor;
   uniform vec3 abyssColor;
   uniform vec3 foamColor;
+  uniform float farWaveStrength;
   varying vec3 vToEye;
   varying vec3 vWorld;
 
@@ -172,6 +173,15 @@ const FRAGMENT = /* glsl */`
       + noise2(mat2(0.6, 0.8, -0.8, 0.6) * p * 0.071 - vec2(t * 0.05, 0.0)) * 0.35;
     waterColor *= 1.0 + (swell - 0.5) * 0.22 * (1.0 - shallow * 0.6);
 
+    // R5a 远海氛围：仅深水、远离船岸的低频低对比缓慢纹理；farWaveStrength=0 时完全关闭。
+    float farDepthMask = smoothstep(16.0, 34.0, noisyDepth);
+    float farBoatMask = smoothstep(16.0, 44.0, boatDistance);
+    vec2 farP = mat2(0.82, 0.57, -0.57, 0.82) * p;
+    float farA = noise2(farP * 0.020 + vec2(t * 0.010, t * 0.004));
+    float farB = noise2(farP * 0.047 - vec2(t * 0.007, t * 0.006));
+    float farWave = smoothstep(0.42, 0.82, farA * 0.6 + farB * 0.4);
+    waterColor *= 1.0 + (farWave - 0.35) * 0.12 * farWaveStrength * farDepthMask * farBoatMask * (1.0 - shallow);
+
     float foamBreakup = smoothstep(0.18, 0.76, fineNoise);
     float shorePulse = sin(t * 0.9 + p.x * 0.11 + p.y * 0.07) * 0.12;
     float shoreFoam = (1.0 - smoothstep(0.06, 0.58, abs(shore - 0.28 - shorePulse)))
@@ -218,6 +228,7 @@ export function createWaterShader({ islands, quality }) {
       deepColor: { value: new THREE.Color(WATER_DEFAULTS.deepColor) },
       abyssColor: { value: new THREE.Color(WATER_PALETTE.abyss) },
       foamColor: { value: new THREE.Color('#f0f6e9') },
+      farWaveStrength: { value: 0 },
       ...Object.fromEntries(Object.keys(PARAMETER_LIMITS).map(key => [key, { value: WATER_DEFAULTS[key] }])),
     },
     vertexShader: VERTEX, fragmentShader: FRAGMENT,

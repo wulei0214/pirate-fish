@@ -17,6 +17,7 @@ import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat
 import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
 import { createAmbientLife, AMBIENT_SEED } from './game/ambient-life.js';
+import { createAtmosphere } from './game/atmosphere.js';
 import { createSplashSystem } from './game/splash-particles.js';
 import { createWakeFoamSystem, applyWakeVariant as applyWakeTrailVariant, normalizeWakeVariant, WAKE_VARIANT_DEFAULT } from './game/wake-foam.js';
 import { bindControls } from './game/controls.js';
@@ -61,7 +62,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // 手动累计 renderer.info：一帧含水下目标 pass 与主 pass，autoReset 会在每个 pass 开头清空读数。
 renderer.info.autoReset = false;
 
-const { world, islands, obstacles, palmGroups, routeMarkers, reef, vegetation } = createSceneWorld(scene, quality);
+const { world, islands, obstacles, palmGroups, routeMarkers, reef, vegetation, lights } = createSceneWorld(scene, quality);
 const ocean = createWater({ islands, quality });
 ocean.position.y = 0;
 world.add(ocean);
@@ -93,6 +94,7 @@ function applyWakeVariant() {
 }
 let fishSystem = null;
 let ambientLife = null;
+let atmosphere = null;
 const codex = loadCodexState();
 const herd = createHerdState();
 let gameplayUI = null;
@@ -337,6 +339,7 @@ window.__pirateGame = {
         triangles: framePasses.main.triangles,
         renderedFrames,
         targetFps: quality.targetFps,
+        programs: renderer.info.programs?.length ?? null,
         passes: {
           underwater: { ...framePasses.underwater },
           main: { ...framePasses.main },
@@ -379,6 +382,13 @@ window.__pirateGame = {
   getReefStats: () => (reef ? reef.getStats() : null),
   getAmbientLifeStats: () => ambientLife?.getStats() ?? null,
   getAmbientLifeState: () => ambientLife?.getState() ?? null,
+  getDayNightState: () => atmosphere?.getDayNightState() ?? null,
+  getAtmosphereStats: () => atmosphere?.getStats() ?? null,
+  getAtmosphereState: () => atmosphere?.getState() ?? null,
+  getTimeOfDay: () => atmosphere?.getTimeOfDay() ?? null,
+  setTimeOfDay: hours => atmosphere?.setTimeOfDay(hours) ?? null,
+  setDayNightPaused: paused => atmosphere?.setPaused(paused) ?? null,
+  setDayNightSpeed: speed => atmosphere?.setSpeed(speed) ?? null,
   getCodexState: () => ({
     discovered: [...codex.discovered],
     count: codex.discovered.length,
@@ -448,6 +458,7 @@ window.__pirateGame = {
     updateBoat(dt);
     fishSystem?.update(dt, boat, performance.now() / 1000);
     splashSystem.update(dt);
+    atmosphere?.update(performance.now() / 1000, dt);
     ambientLife?.update(performance.now() / 1000, dt);
     const schools = fishSystem?.getSchoolStatus() ?? [];
     stepObservation(codex, dt, { boat, schools });
@@ -478,6 +489,15 @@ async function start() {
   ]);
   boatObject = visual;
   fishSystem = fish;
+  atmosphere = createAtmosphere({
+    scene,
+    world,
+    water: ocean,
+    lights,
+    fishSystem,
+    islands,
+    reefPlan: reef?.plan,
+  });
   ambientLife = createAmbientLife({
     world,
     islands,
@@ -526,6 +546,7 @@ async function start() {
     updateHerd(dt);
     gameplayUI.update(dt, { schools, time: t });
     reef?.update(t);
+    atmosphere?.update(t, dt);
     ambientLife?.update(t, dt);
     updateCamera(dt);
     updateWater(ocean, t, boat);

@@ -84,13 +84,14 @@ export function planFishInstances(quality) {
 // 共享 uTime 的顶点着色器尾摆：尾端摆幅大、头部不动，零 JS 成本、零 Mixer。
 // 无光照 MeshBasic 材质：A/B 验证过 Standard/Lambert 在水色路径下会把鱼压暗、去饱和；
 // Basic 保留 vertexColors、DoubleSide、雾与默认 tone mapping，不引入自发光。
-export function createFishPrototypeMaterial(uTime = { value: 0 }) {
+export function createFishPrototypeMaterial(uTime = { value: 0 }, nightBoost = { value: 0 }) {
   const material = new THREE.MeshBasicMaterial({
     vertexColors: true,
     side: THREE.DoubleSide,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = uTime;
+    shader.uniforms.uNightBoost = nightBoost;
     const begin = '#include <begin_vertex>';
     const sway = `${begin}
       #ifdef USE_INSTANCING
@@ -102,6 +103,11 @@ export function createFishPrototypeMaterial(uTime = { value: 0 }) {
       float fishTailWeight = 1.0 - smoothstep(-0.62, 0.15, position.z);
       transformed.x += sin(uTime * 5.2 + fishPhase + position.z * 2.4) * 0.13 * fishTailWeight;`;
     shader.vertexShader = `uniform float uTime;\n${shader.vertexShader.replace(begin, sway)}`;
+    // R5a：夜间只有共享 uniform 的轻微提亮（默认 0；上限由调用方钳制），仍是 MeshBasic、无自发光。
+    const color = '#include <color_fragment>';
+    if (typeof shader.fragmentShader === 'string') {
+      shader.fragmentShader = `uniform float uNightBoost;\n${shader.fragmentShader.replace(color, `${color}\n      diffuseColor.rgb *= 1.0 + uNightBoost * 0.45;`)}`;
+    }
   };
   material.customProgramCacheKey = () => 'fish-tail-sway';
   return material;
@@ -180,6 +186,7 @@ export function fishDisplayY(fish, islands = []) {
 export async function createFishSystem({ world, quality, obstacles = [], rng = Math.random, islands = [], onSplash = null }) {
   const loaded = await loadFishPrototypes();
   const uTime = { value: 0 };
+  const nightBoosts = [];
   const units = [];
   const instancers = [];
   const schoolGroups = Array.from({ length: FISH_SCHOOL_CENTERS.length }, () => []);
@@ -198,7 +205,9 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     let geometry = source ? makeInstancedGeometry(source) : null;
     if (!geometry) geometry = makeInstancedGeometry({ scene: makeFallbackFish(0xffffff) });
     ensureVertexColors(geometry);
-    const material = createFishPrototypeMaterial(uTime);
+    const nightBoost = { value: 0 };
+    nightBoosts.push(nightBoost);
+    const material = createFishPrototypeMaterial(uTime, nightBoost);
     const count = plan[index].count;
     const mesh = new THREE.InstancedMesh(geometry, material, Math.max(1, count));
     mesh.name = `fish-${prototype.key}`;
@@ -245,6 +254,13 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       units.push(fish);
       schoolGroups[school].push(fish);
     }
+  }
+
+  const silverBoost = nightBoosts[FISH_PROTOTYPES.findIndex(prototype => prototype.key === 'silver-streamline')];
+  function setNightBoost(value) {
+    const safe = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
+    if (silverBoost) silverBoost.value = safe;
+    return safe;
   }
   for (const instancer of instancers) {
     if (instancer.mesh.instanceColor) instancer.mesh.instanceColor.needsUpdate = true;
@@ -422,6 +438,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
     units,
     instancers,
     uTime,
+    setNightBoost,
     update,
     getStats,
     getSchoolStatus,

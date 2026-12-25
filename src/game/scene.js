@@ -152,7 +152,8 @@ function getFlowerClusterGeometry() {
 }
 
 function addLights(scene, quality) {
-  scene.add(new THREE.HemisphereLight('#fff9e9', '#6c9c92', SCENE_LIGHTING.hemisphere));
+  const hemisphere = new THREE.HemisphereLight('#fff9e9', '#6c9c92', SCENE_LIGHTING.hemisphere);
+  scene.add(hemisphere);
   const sun = new THREE.DirectionalLight('#fff0d6', SCENE_LIGHTING.key);
   // 主光位置/目标与水面 shader 的 sunDirection 共用 lighting.js 的唯一太阳定义。
   sun.position.fromArray(getSunPosition());
@@ -173,6 +174,8 @@ function addLights(scene, quality) {
   const fill = new THREE.DirectionalLight('#b7e1e8', SCENE_LIGHTING.fill);
   fill.position.set(40, 25, -50);
   scene.add(fill);
+  // R5a：返回三盏基础光源供昼夜系统运行时更新（不新增光源、不改初始 R3c 状态）。
+  return { sun, fill, hemisphere };
 }
 
 function makeIsland(world, def, index, obstacles, palmGroups, vegetation) {
@@ -622,7 +625,7 @@ export function createSceneWorld(scene, quality) {
   const world = new THREE.Group();
   world.name = 'island-world';
   scene.add(world);
-  addLights(scene, quality);
+  const lights = addLights(scene, quality);
   const obstacles = [];
   const palmGroups = [];
   const vegetation = { shrubs: 0, flowers: 0, shrubMeshes: 0, flowerMeshes: 0 };
@@ -641,5 +644,5 @@ export function createSceneWorld(scene, quality) {
   vegetation.flowerInstancedMeshes = vegetation.flowerMeshes;
   vegetation.boulderMeshes = boulderMeshes;
   vegetation.drawCalls = palmMeshes + vegetation.shrubMeshes + vegetation.flowerMeshes + boulderMeshes;
-  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef, vegetation };
+  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef, vegetation, lights };
 }
