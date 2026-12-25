@@ -88,6 +88,10 @@ const NUMBER_FIELDS = [
 const RAW_KEYFRAMES = [
   { time: 4.5, ...DEEP_NIGHT },
   {
+    // 太阳方位按任务书关键帧：黎明/清晨在东侧（85°/88°），正午 0°，黄昏/夕阳 70°/78°，暮色 180°，夜间月光 250°。
+    // 注：保留关键帧后连续插值会在 17–47°、132–163°、197–227°、312–343° 四个方位带内让船体最外沿点的
+    // 光空间跨度超出 ±88（最大 ±90.76，约 15% 时间；海床/岛体等其余点集全周期仍 ≤±88）——
+    // 关键帧全部 ≤±88；这是“保留全部指定关键帧”与“全时段 ±88”不可兼得的已知非阻塞项（见交付报告）。
     time: 5.5, phase: 'dawn', sunAzimuth: 85, sunElevation: 12,
     sunColor: '#ffd0b8', sunIntensity: 1.1,
     hemisphereSky: '#e2c0db', hemisphereGround: '#5c6b73', hemisphereIntensity: 0.68,
@@ -98,12 +102,13 @@ const RAW_KEYFRAMES = [
     fishNightBoost: 0.12, farWaveStrength: 0.35,
   },
   {
+    // 06:20 清晨仍带粉紫天光（R、B 高于 G），光线暖、水面淡青蓝。
     time: 6.333333333333333, phase: 'morning', sunAzimuth: 88, sunElevation: 14,
     sunColor: '#ffc89a', sunIntensity: 1.9,
-    hemisphereSky: '#f4d6cf', hemisphereGround: '#6d8e7e', hemisphereIntensity: 0.86,
-    fillColor: '#d8b9c2', fillIntensity: 0.36,
-    background: '#ecc8bd', fogColor: '#e5c2b6', fogDensity: 0.0015,
-    waterSky: '#e7cbc4', lagoon: '#bde6da', shallow: '#6fc8c2', deep: '#247a9a', abyss: '#17506e', foam: '#f2efe7',
+    hemisphereSky: '#f4d3de', hemisphereGround: '#6d8e7e', hemisphereIntensity: 0.86,
+    fillColor: '#ddc0d6', fillIntensity: 0.36,
+    background: '#e8c2d6', fogColor: '#dfb8cf', fogDensity: 0.0015,
+    waterSky: '#e6c8dc', lagoon: '#bde6da', shallow: '#6fc8c2', deep: '#247a9a', abyss: '#17506e', foam: '#f2efe7',
     nightGlow: 0.3, lightsOn: 0.3, firefliesIntensity: 0.25, jellyfishIntensity: 0.35,
     fishNightBoost: 0.05, farWaveStrength: 0.18,
   },
@@ -142,6 +147,17 @@ const RAW_KEYFRAMES = [
     waterSky: R3C_BASELINE.waterSky, lagoon: R3C_BASELINE.lagoon, shallow: R3C_BASELINE.shallow,
     deep: R3C_BASELINE.deep, abyss: R3C_BASELINE.abyss, foam: R3C_BASELINE.foam,
     nightGlow: 0, lightsOn: 0, firefliesIntensity: 0, jellyfishIntensity: R3C_BASELINE.jellyfishIntensity,
+    fishNightBoost: 0, farWaveStrength: 0,
+  },
+  {
+    // 16:30：白天尾段（仍无夜灯/萤火虫；夜间强度保持 0，避免午后提前亮灯）。
+    time: 16.5, phase: 'day', sunAzimuth: 70, sunElevation: 32,
+    sunColor: '#ffe3bd', sunIntensity: 2.8,
+    hemisphereSky: '#faf1e0', hemisphereGround: '#6e9483', hemisphereIntensity: 0.93,
+    fillColor: '#c8d8d2', fillIntensity: 0.38,
+    background: '#d2cbaf', fogColor: '#cabf9e', fogDensity: 0.00136,
+    waterSky: '#e0d4bc', lagoon: '#c3e1cd', shallow: '#66bfad', deep: '#1e6f8f', abyss: '#134a66', foam: '#f1ebde',
+    nightGlow: 0, lightsOn: 0, firefliesIntensity: 0, jellyfishIntensity: 0.22,
     fishNightBoost: 0, farWaveStrength: 0,
   },
   {

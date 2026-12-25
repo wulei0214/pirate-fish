@@ -121,11 +121,12 @@ export function planStringLights({ islands = ISLANDS, seed = NIGHT_SEED } = {}) 
         push(x, 0.84, z, 0.03);
       }
     }
-    // 栈桥两侧沿边 8 个（板缘外侧 x=±0.90、y=0.72，位于甲板与立柱上方）。
-    for (const lx of [-0.9, 0.9]) {
-      for (const lz of [-2.9, -1.0, 1.0, 2.9]) {
+    // 栈桥甲板边 8 个小灯：直接放在木板（顶面 y≈0.54、半宽 0.775）上，不悬浮。
+    // 球心 y=0.60（半径 0.053–0.077）→ 底缘 0.523–0.547，贴合/略嵌入板面。
+    for (const lx of [-0.62, 0.62]) {
+      for (const lz of [-2.6, -0.9, 0.9, 2.6]) {
         const [x, z] = dockAt(lx, lz);
-        push(x, 0.72, z, 0.04);
+        push(x, 0.6, z, 0.02, 0.2);
       }
     }
     // 主港两座小屋屋檐下 10 个（小屋 A 前缘 4 + 侧缘 2；小屋 B 前缘 4）。
@@ -143,7 +144,8 @@ export function planStringLights({ islands = ISLANDS, seed = NIGHT_SEED } = {}) 
       const baseY = groundHeightAt(house.x, house.z, islands) - 0.02;
       for (const spot of eaveLayouts[index] ?? eaveLayouts[1]) {
         const [x, z] = rotateLocal(house, spot.lx, spot.lz);
-        push(x, baseY + 0.86 * house.scale, z, 0.025, 0.35);
+        // 檐板底 local y=0.895；球心 0.77、最大半径 0.077 → 顶缘 ≤0.847，不穿入檐板。
+        push(x, baseY + 0.77 * house.scale, z, 0.025, 0.3);
       }
     });
     // 沙滩小径 6 个贴地的小灯（沿海滩路径，y=地面+0.14）。
@@ -164,7 +166,7 @@ export function planStringLights({ islands = ISLANDS, seed = NIGHT_SEED } = {}) 
     const baseY = groundHeightAt(house.x, house.z, islands) - 0.02;
     for (const spot of sandLayout) {
       const [x, z] = rotateLocal(house, spot.lx, spot.lz);
-      push(x, baseY + 0.86 * house.scale, z, 0.025, 0.35);
+      push(x, baseY + 0.77 * house.scale, z, 0.025, 0.3);
     }
   }
   return bulbs;
@@ -242,6 +244,24 @@ export function planFireflies({ islands = ISLANDS, seed = NIGHT_SEED, count = FI
 
 export function planJellyfish() {
   return JELLY_SITES.map(site => ({ ...site }));
+}
+
+// 水母站点与珊瑚/礁石/礁台的最小中心距（由真实 reef.plan 计算；无 plan 时返回 null）。
+export function jellyReefClearance(reefPlan) {
+  const obstacles = [...(reefPlan?.clusters ?? []), ...(reefPlan?.rocks ?? []), ...(reefPlan?.platforms ?? [])];
+  if (!obstacles.length) return null;
+  const perSite = JELLY_SITES.map(site => {
+    let nearest = Infinity;
+    for (const obstacle of obstacles) {
+      for (let i = 0; i < 24; i += 1) {
+        const angle = (i / 24) * Math.PI * 2;
+        const d = Math.hypot(obstacle.x - (site.x + Math.cos(angle) * site.orbitRadius), obstacle.z - (site.z + Math.sin(angle) * site.orbitRadius));
+        if (d < nearest) nearest = d;
+      }
+    }
+    return +nearest.toFixed(3);
+  });
+  return { perSite, min: Math.min(...perSite) };
 }
 
 // ---------------------------------------------------------------------------
@@ -388,7 +408,8 @@ export function createWindowMaterial() {
     color: WINDOW_COLOR,
     transparent: true,
     opacity: 1,
-    side: THREE.DoubleSide,
+    // 窗户平面朝外；FrontSide 避免透明双面材质被 three 分两遍绘制（draw call/三角翻倍）。
+    side: THREE.FrontSide,
     depthWrite: false,
   });
 }
@@ -433,7 +454,8 @@ export function createJellyMaterial(uTime) {
     opacity: JELLY_OPACITY_NIGHT,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    // 水母始终从外侧看；FrontSide 单遍绘制（主/水下各 +1 call，避免透明双面 ×2）。
+    side: THREE.FrontSide,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = uTime;
@@ -521,6 +543,7 @@ export function createAtmosphere({
   const bulbPlans = planStringLights({ islands, seed });
   const windowPlans = planHouseWindows({ islands });
   const windowCount = windowPlans.length;
+  const jellyClearance = jellyReefClearance(reefPlan);
   const glowPlans = planGroundGlows({ islands });
   const fireflyPlans = planFireflies({ islands, seed });
   const jellyPlans = planJellyfish();
@@ -774,6 +797,7 @@ export function createAtmosphere({
       },
       triangles,
       drawCalls: 5,
+      jellyReefClearance: jellyClearance,
       lightsCount,
       pointLightCount: pointLights,
       timeOfDay,

@@ -378,6 +378,8 @@ window.__pirateGame = {
       },
     };
   },
+  // R5a 调试：列出当前 WebGL 程序缓存键（用于验证昼夜切换不新增 Shader 编译）。
+  getWebGLPrograms: () => (renderer.info.programs ?? []).map(program => program.cacheKey),
   getIslandDistances: () => ISLANDS.map(item => ({ name: item.name, distance: Math.hypot(boat.x - item.x, boat.z - item.z), radius: item.radius })),
   getReefStats: () => (reef ? reef.getStats() : null),
   getAmbientLifeStats: () => ambientLife?.getStats() ?? null,
@@ -508,6 +510,12 @@ async function start() {
   world.add(boatObject);
   applyWakeVariant();
   boatObject.position.set(boat.x, .06, boat.z);
+  // R5a：加载阶段（loading 遮挡下）先在夜间状态真实渲染一帧，把串灯/窗/光斑/萤火虫等夜间材质
+  // 的 Shader 程序全部创建好；恢复默认白昼并再渲染一帧。进入主循环后时间变化不再触发 Shader 编译。
+  atmosphere.setTimeOfDay(23);
+  renderFrame();
+  atmosphere.setTimeOfDay(9.5);
+  renderFrame();
   document.querySelector('#loading').style.display = 'none';
 
   let last = performance.now();

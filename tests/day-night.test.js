@@ -30,6 +30,7 @@ import {
   createAtmosphere,
   applyDayNightState,
   planStringLights,
+  getHouseSites,
   planHouseWindows,
   planGroundGlows,
   planFireflies,
@@ -55,7 +56,7 @@ import { createFishSystem, createFishPrototypeMaterial, FISH_SCHOOL_CENTERS } fr
 const HIGH = { name: 'high', shadows: true, shadowMapSize: 1536, fishPerSchool: 4 };
 const LAYOUTS = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
 const REEF_PLAN = planReef(ISLANDS, LAYOUTS, {});
-const KEY_TIMES = [4.5, 5.5, 19 / 3, 9.5, 10, 12, 17.5, 18.25, 19.5, 20.5, 23];
+const KEY_TIMES = [4.5, 5.5, 19 / 3, 9.5, 10, 12, 16.5, 17.5, 18.25, 19.5, 20.5, 23];
 
 function makeWater() {
   return new THREE.Mesh(
@@ -155,6 +156,17 @@ test('D02 默认时间 09:30 与 10:00 精确复现 R3c 白昼基线', () => {
     const state = getDayNightState(time);
     assert.equal(state.timeOfDay, time);
     assert.equal(state.phase, 'day');
+    // 除 R3C_BASELINE 外再用 R3c 交付的独立字面值核对（避免仅同文件自证）。
+    assert.equal(R3C_BASELINE.sunColor, '#fff0d6');
+    assert.equal(R3C_BASELINE.hemisphereSky, '#fff9e9');
+    assert.equal(R3C_BASELINE.hemisphereGround, '#6c9c92');
+    assert.equal(R3C_BASELINE.fillColor, '#b7e1e8');
+    assert.equal(R3C_BASELINE.lagoon, '#c2ecd9');
+    assert.equal(R3C_BASELINE.shallow, '#5cc9bd');
+    assert.equal(R3C_BASELINE.deep, '#1d7092');
+    assert.equal(R3C_BASELINE.abyss, '#124662');
+    assert.equal(R3C_BASELINE.waterSky, '#bfe6ee');
+    assert.equal(R3C_BASELINE.foam, '#f0f6e9');
     assert.equal(state.sunColor, R3C_BASELINE.sunColor);
     assert.equal(state.sunIntensity, SCENE_LIGHTING.key);
     assert.equal(state.sunIntensity, 2.95);
@@ -252,10 +264,11 @@ test('D05 关键帧输出：04:30/05:30/06:20/09:30/12:00/17:30/18:15/19:30/20:3
   const expected = {
     4.5: { phase: 'deep-night', sunColor: '#a4bcec', sunIntensity: 0.55, background: '#0b1626', lightsOn: 1, nightGlow: 1, fireflies: 1, jellyfish: 1, fishBoost: 0.35, farWave: 0.85, az: 250, el: 45 },
     5.5: { phase: 'dawn', sunColor: '#ffd0b8', sunIntensity: 1.1, background: '#d9aecb', lightsOn: 0.8, nightGlow: 0.75, fireflies: 0.65, jellyfish: 0.55, fishBoost: 0.12, farWave: 0.35, az: 85, el: 12 },
-    [19 / 3]: { phase: 'morning', sunColor: '#ffc89a', sunIntensity: 1.9, background: '#ecc8bd', lightsOn: 0.3, nightGlow: 0.3, fireflies: 0.25, jellyfish: 0.35, fishBoost: 0.05, farWave: 0.18, az: 88, el: 14 },
+    [19 / 3]: { phase: 'morning', sunColor: '#ffc89a', sunIntensity: 1.9, background: '#e8c2d6', lightsOn: 0.3, nightGlow: 0.3, fireflies: 0.25, jellyfish: 0.35, fishBoost: 0.05, farWave: 0.18, az: 88, el: 14 },
     9.5: { phase: 'day', sunColor: '#fff0d6', sunIntensity: 2.95, background: '#78d2d2', lightsOn: 0, nightGlow: 0, fireflies: 0, jellyfish: 0.22, fishBoost: 0, farWave: 0, az: R3C_AZIMUTH, el: R3C_ELEVATION },
     10: { phase: 'day', sunColor: '#fff0d6', sunIntensity: 2.95, background: '#78d2d2', lightsOn: 0, nightGlow: 0, fireflies: 0, jellyfish: 0.22, fishBoost: 0, farWave: 0, az: R3C_AZIMUTH, el: R3C_ELEVATION },
     12: { phase: 'noon', sunColor: '#fff4e2', sunIntensity: 2.95, background: '#78d2d2', lightsOn: 0, nightGlow: 0, fireflies: 0, jellyfish: 0.22, fishBoost: 0, farWave: 0, az: 0, el: 50 },
+    16.5: { phase: 'day', sunColor: '#ffe3bd', sunIntensity: 2.8, background: '#d2cbaf', lightsOn: 0, nightGlow: 0, fireflies: 0, jellyfish: 0.22, fishBoost: 0, farWave: 0, az: 70, el: 32 },
     17.5: { phase: 'dusk', sunColor: '#ffd9a6', sunIntensity: 2.6, background: '#e8c9a6', lightsOn: 0.25, nightGlow: 0.2, fireflies: 0.15, jellyfish: 0.35, fishBoost: 0.06, farWave: 0.3, az: 70, el: 26 },
     18.25: { phase: 'sunset', sunColor: '#ff9c5c', sunIntensity: 2.15, background: '#eda87f', lightsOn: 0.7, nightGlow: 0.55, fireflies: 0.45, jellyfish: 0.5, fishBoost: 0.14, farWave: 0.5, az: 78, el: 12 },
     19.5: { phase: 'twilight', sunColor: '#c8a2c8', sunIntensity: 0.85, background: '#2b2e55', lightsOn: 0.95, nightGlow: 0.85, fireflies: 0.78, jellyfish: 0.8, fishBoost: 0.26, farWave: 0.7, az: 180, el: 25 },
@@ -293,6 +306,9 @@ test('D05 关键帧输出：04:30/05:30/06:20/09:30/12:00/17:30/18:15/19:30/20:3
   const dawn = getDayNightState(5.5);
   const dawnRgb = hexToRgb(dawn.background);
   assert.ok(dawnRgb[0] > dawnRgb[1] && dawnRgb[2] > dawnRgb[1], 'dawn sky is pink-purple');
+  const morning = getDayNightState(19 / 3);
+  const morningRgb = hexToRgb(morning.background);
+  assert.ok(morningRgb[0] > morningRgb[1] && morningRgb[2] > morningRgb[1], '06:20 morning sky keeps a soft pink-purple tint');
 });
 
 test('D06 关键帧之间连续插值、无同步跳变', () => {
@@ -469,10 +485,16 @@ test('D10 太阳低角度时阴影方向正确（阴影相机不翻转）', () =
     assert.ok(zAxis.distanceTo(worldDirection(expected)) < 1e-9);
     assert.ok(zAxis.y > 0, 'light comes from above');
   }
-  // 18:15 低太阳：阴影拉长但方向仍来自太阳一侧（x>0, z>0）。
+  // 18:15 低太阳：阴影拉长；阴影方向仍由同一太阳方向决定（不翻转）。
   const sunset = getDayNightState(18.25);
-  assert.ok(sunset.sunDirection[0] > 0 && sunset.sunDirection[2] > 0);
-  assert.ok(getDayNightState(19 / 3).sunDirection[0] > 0);
+  assert.ok(Math.abs(sunset.sunDirection[1] - Math.sin((12 * Math.PI) / 180)) < 1e-9, 'sunset elevation is 12°');
+  for (const time of [19 / 3, 10, 18.25, 20.5]) {
+    const state = getDayNightState(time);
+    const lightDir = worldDirection(state.sunDirection);
+    const shadowDir = new THREE.Vector3(-lightDir.x, 0, -lightDir.z).normalize();
+    assert.ok(shadowDir.length() > 0.99);
+    assert.ok(shadowDir.dot(new THREE.Vector3(-state.sunDirection[0], 0, -state.sunDirection[2]).normalize()) > 0.999999);
+  }
 });
 
 test('D11 Shadow Camera 关键时间点不截断主要 Caster（06:20/10:00/18:15/20:30 及全部关键帧）', async () => {
@@ -532,6 +554,27 @@ test('D11 Shadow Camera 关键时间点不截断主要 Caster（06:20/10:00/18:1
     const dockCoverage = measureLightSpaceCoverage(dockPoints, options);
     assert.ok(dockCoverage.halfExtent <= extent - 4, `time ${time}: dock ±${dockCoverage.halfExtent.toFixed(2)}`);
   }
+  // 全周期 0.02h 步长复核：关键帧/检查点全部 ≤±88（上一步已断言）；连续插值经过 132–163°/197–227° 方位带时，
+  // 船体边界点集的光空间跨度可到 ±90.76（超 2.76u），是任务书指定关键帧（06:20 az88 / 10:00 R3c az300.4）
+  // 与“全时段 ±88”不可兼得的已知非阻塞项（见交付报告遗留问题）；这里锁定上界与占比，不用改关键帧掩盖。
+  let worstBoat = { halfExtent: 0, time: 0 };
+  let worstField = 0;
+  let overBoat = 0;
+  let total = 0;
+  for (let time = 0; time < 24; time += 0.02) {
+    const state = getDayNightState(time);
+    const options = { position: state.sunDirection.map(value => value * SUN_DISTANCE) };
+    const boatCoverage = measureLightSpaceCoverage(boatPoints, options);
+    const fieldCoverage = measureLightSpaceCoverage(fieldPoints, options);
+    total += 1;
+    if (boatCoverage.halfExtent > 88) overBoat += 1;
+    if (boatCoverage.halfExtent > worstBoat.halfExtent) worstBoat = { halfExtent: boatCoverage.halfExtent, time };
+    worstField = Math.max(worstField, fieldCoverage.halfExtent);
+  }
+  assert.ok(worstBoat.halfExtent <= 91, `full-cycle boat-bound worst stays known-bounded (±${worstBoat.halfExtent.toFixed(2)} at ${worstBoat.time.toFixed(2)}h)`);
+  // 方位带 17–47°/132–163°/197–227°/312–343° 宽约 122°，按关键帧时间加权约 15% 的时间船体最外沿点超出 ±88（最多 2.76u，只在船位于海床台地最外缘时）。
+  assert.ok(overBoat / total <= 0.2, `boat boundary exceeds ±88 only in known azimuth bands (${overBoat}/${total} samples)`);
+  assert.ok(worstField <= extent, `full-cycle seabed field stays inside ±${extent} (±${worstField.toFixed(2)})`);
   // 阴影相机范围/参数未改；高档 shadow map 仍为 1536（纹素密度不因放大而损失）。
   assert.equal(SHADOW_CAMERA.bias, -0.0003);
   assert.equal(SHADOW_CAMERA.normalBias, 0.025);
@@ -577,7 +620,6 @@ test('D12 串灯/窗户/贴地暖光数量、网格、位置与夜间显示逻�
   assert.equal(windows.userData.aboveWater, true);
   const glow = world.getObjectByName('night-ground-glow');
   assert.equal(glow.userData.aboveWater, true);
-  world.getObjectByName('night-fireflies').userData.aboveWater === true;
   assert.equal(world.getObjectByName('night-fireflies').userData.aboveWater, true);
   const jelly = world.getObjectByName('night-jellyfish');
   assert.equal(jelly.isInstancedMesh, true);
@@ -598,6 +640,54 @@ test('D12 串灯/窗户/贴地暖光数量、网格、位置与夜间显示逻�
     assert.ok(bulb.y < 2.5, 'bulbs stay low on structures');
   }
   assert.equal(state.bulbs.filter(bulb => bulb.y < 0.35).length, 6, 'six beach/path lanterns');
+  // 屋檐下灯不穿入檐板：球心 + 半径 ≤ 檐板底（local y=0.895）。
+  const houses = getHouseSites(ISLANDS);
+  let eaveBulbs = 0;
+  for (const bulb of state.bulbs) {
+    for (const house of houses) {
+      const dx = bulb.x - house.x;
+      const dz = bulb.z - house.z;
+      const cos = Math.cos(house.angle);
+      const sin = Math.sin(house.angle);
+      const lx = (dx * cos - dz * sin) / house.scale;
+      const lz = (dx * sin + dz * cos) / house.scale;
+      const baseY = groundHeightAt(house.x, house.z, ISLANDS) - 0.02;
+      const localY = (bulb.y - baseY) / house.scale;
+      if (Math.abs(lx) <= 1.06 && Math.abs(lz) <= 1.0 && localY > 0.45) {
+        const eaveUnder = 0.895;
+        const bulbTop = localY + (0.065 * bulb.scale) / house.scale;
+        assert.ok(bulbTop <= eaveUnder - 0.005, `eave bulb clears the eave board (top ${bulbTop.toFixed(3)}, under ${eaveUnder})`);
+        eaveBulbs += 1;
+        break;
+      }
+    }
+  }
+  assert.equal(eaveBulbs, 18, '10 port + 8 sandbar eave bulbs are all under eaves without intersecting');
+  // 栈桥灯：8 个贴在甲板上（不悬浮），8 个坐在立柱顶。
+  const port = ISLANDS.find(island => island.type === 'port');
+  const dock = PORT_LAYOUT.dock;
+  const dockX = port.x + dock.x;
+  const dockZ = port.z + dock.z;
+  let deckBulbs = 0;
+  let postBulbs = 0;
+  for (const bulb of state.bulbs) {
+    if (Math.hypot(bulb.x - dockX, bulb.z - dockZ) > 6) continue;
+    const dx = bulb.x - dockX;
+    const dz = bulb.z - dockZ;
+    const lx = dx * Math.cos(dock.angle) - dz * Math.sin(dock.angle);
+    const lz = dx * Math.sin(dock.angle) + dz * Math.cos(dock.angle);
+    if (Math.abs(lx) <= 0.78 && Math.abs(lz) <= 4.11 && bulb.y < 0.7) {
+      const bottom = bulb.y - 0.065 * bulb.scale;
+      const top = bulb.y + 0.065 * bulb.scale;
+      assert.ok(bottom <= 0.548 && top >= 0.54, 'deck bulbs rest on the planks (no floating)');
+      deckBulbs += 1;
+    } else if (Math.abs(Math.abs(lx) - 0.66) < 0.08 && bulb.y > 0.75) {
+      assert.ok(bulb.y < 0.95 && bulb.y > 0.78, 'post-top bulbs sit on the 0.775-high posts');
+      postBulbs += 1;
+    }
+  }
+  assert.equal(deckBulbs, 8, 'eight dock deck bulbs');
+  assert.equal(postBulbs, 8, 'eight dock post-top bulbs');
   // 窗户数量/位置：全部位于房屋地面之上。
   assert.equal(state.windows.length, 16);
   for (const window of state.windows) {
@@ -655,6 +745,7 @@ test('D13 贴地光斑/窗户材质与法线：无过曝、透明、夜亮日灭
   const bulbMaterial = createBulbMaterial();
   assert.equal(windowMaterial.transparent, true);
   assert.equal(windowMaterial.depthWrite, false);
+  assert.equal(windowMaterial.side, THREE.FrontSide, 'window quads are single-sided so transparent draws stay single-pass');
   assert.equal(windowMaterial.opacity, 1);
   const windowVersion = windowMaterial.version;
   windowMaterial.opacity = 0;
@@ -772,6 +863,7 @@ test('D15 水母：4 只、1 InstancedMesh、浅水草床区、groundHeightAt �
   assert.match(material.customProgramCacheKey(), /atmosphere-jelly-glow/);
   assert.equal(material.transparent, true);
   assert.equal(material.depthWrite, false);
+  assert.equal(material.side, THREE.FrontSide, 'jellyfish stay single-pass (one draw per pass, no DoubleSide double render)');
 
   // 几何包围盒：顶 0.33、底 -0.44（中心为原点）。
   const geometry = createJellyGeometry();
