@@ -24,6 +24,7 @@ import {
   TURTLE_SPEED,
   TURTLE_CLEARANCE,
   TURTLE_BOB_AMPLITUDE,
+  TURTLE_FIN_SPEED,
   TURTLE_SHORE_MIN,
   TURTLE_SHORE_MAX,
   TURTLE_MIN_RADIUS,
@@ -149,7 +150,7 @@ function nearestIsland(x, z) {
 }
 
 // ===========================================================================
-// 海鸥（10）
+// 海鸥（11）
 // ===========================================================================
 
 test('G1 海鸥：5 只 / 3 条闭环路线 / 单一 InstancedMesh', async () => {
@@ -162,11 +163,19 @@ test('G1 海鸥：5 只 / 3 条闭环路线 / 单一 InstancedMesh', async () =>
   assert.equal(state.gulls.length, 5);
   assert.equal(state.routes.length, 3);
   assert.equal(GULL_ROUTES.length, 3);
-  // 三条路线中心：沙洲≈(-56,14)、主港(-22,17)、珊瑚-岩脊大环。
-  assert.ok(Math.abs(GULL_ROUTES[0].cx + 56.5) < 1.5 && Math.abs(GULL_ROUTES[0].cz - 14) < 1.5);
-  assert.ok(Math.abs(GULL_ROUTES[1].cx + 22) < 1 && Math.abs(GULL_ROUTES[1].cz - 17) < 1);
+  // 三条路线中心/半径：沙洲(-56,14) rx8/rz16、主港岛(-22,17) r9.5、珊瑚-岩脊(22,-1) rx16/rz28。
+  assert.equal(GULL_ROUTES[0].cx, -56);
+  assert.equal(GULL_ROUTES[0].cz, 14);
+  assert.equal(GULL_ROUTES[0].rx, 8);
+  assert.equal(GULL_ROUTES[0].rz, 16);
+  assert.equal(GULL_ROUTES[1].cx, -22);
+  assert.equal(GULL_ROUTES[1].cz, 17);
+  assert.equal(GULL_ROUTES[1].rx, 9.5);
+  assert.equal(GULL_ROUTES[1].rz, 9.5);
   assert.equal(GULL_ROUTES[2].cx, 22);
   assert.equal(GULL_ROUTES[2].cz, -1);
+  assert.equal(GULL_ROUTES[2].rx, 16);
+  assert.equal(GULL_ROUTES[2].rz, 28);
   // 珊瑚-岩脊大环的椭圆内部同时包住珊瑚环礁与岩脊岛。
   for (const island of ISLANDS.filter(item => item.type === 'coral' || item.type === 'rock')) {
     const dx = (island.x - GULL_ROUTES[2].cx) / GULL_ROUTES[2].rx;
@@ -264,6 +273,8 @@ test('G3 海鸥材质：共享 uTime + 拍翅 Shader（wing/wingSide/aFlapPhase�
   assert.equal(fake.uniforms.uTime, ambient.uTime);
   ambient.update(2.5, DT);
   assert.equal(ambient.uTime.value, 2.5, 'update advances the shared uniform by absolute time');
+  const gullClock = ambient.getState().gulls[0];
+  assert.ok(Math.abs(gullClock.flapPhase - (2.5 * GULL_FLAP_SPEED + gullClock.wingPhase)) < 1e-9, 'flapPhase is the live shader clock');
   ambient.update(4.25, DT);
   assert.equal(fake.uniforms.uTime.value, 4.25);
   // 拍翅只改顶点，不在 JS 里重建几何。
@@ -272,9 +283,10 @@ test('G3 海鸥材质：共享 uTime + 拍翅 Shader（wing/wingSide/aFlapPhase�
   assert.deepEqual(mesh.geometry.getAttribute('position').array, before, 'flapping is a vertex shader effect only');
 });
 
-test('G4 海鸥路线：世界边界内、不越岛上空、高度 6–10', async () => {
+test('G4 海鸥路线：世界边界内、四岛上空覆盖、高度 6–10', async () => {
   const { ambient } = await makeAmbient();
   const state0 = ambient.getState();
+  // 逐只沿完整闭环采样：位置在 SEABED_FIELD 内、高度 6–10、无 NaN。
   for (let i = 0; i < 5; i += 1) {
     const route = state0.routes[state0.gulls[i].route];
     const period = route.length / GULL_SPEED;
@@ -284,11 +296,40 @@ test('G4 海鸥路线：世界边界内、不越岛上空、高度 6–10', asyn
       const gull = ambient.getState().gulls[i];
       assert.ok(gull.x >= SEABED_FIELD.minX && gull.x <= SEABED_FIELD.maxX, `gull ${i} x inside field`);
       assert.ok(gull.z >= SEABED_FIELD.minZ && gull.z <= SEABED_FIELD.maxZ, `gull ${i} z inside field`);
-      assert.ok(shoreDistanceAt(gull.x, gull.z, ISLANDS) > 0.5, `gull ${i} stays over water/shallow shelf`);
       assert.ok(gull.y >= GULL_MIN_HEIGHT && gull.y <= GULL_MAX_HEIGHT, `gull ${i} altitude ${gull.y}`);
       assert.ok(Number.isFinite(gull.heading));
+      const ground = groundHeightAt(gull.x, gull.z, ISLANDS);
+      assert.ok(Number.isFinite(ground) && ground >= -3.6 && ground <= 0.15, `gull ${i} ground ${ground}`);
+      assert.equal(gull.groundHeight, ground);
+      assert.equal(gull.overWater, ground <= 0);
     }
   }
+  // 路线级覆盖：主港环线明显在陆地上空（>0.1 占比 ≥15%），至少两条路线有岛面采样，四岛都被掠过。
+  const landIslands = new Set();
+  const routesWithHighGround = [];
+  for (const route of state0.routes) {
+    let overLand = 0;
+    let overHigh = 0;
+    const samples = 720;
+    for (let k = 0; k < samples; k += 1) {
+      const theta = (k / samples) * Math.PI * 2;
+      const x = route.cx + Math.cos(theta) * route.rx;
+      const z = route.cz + Math.sin(theta) * route.rz;
+      const ground = groundHeightAt(x, z, ISLANDS);
+      const shore = shoreDistanceAt(x, z, ISLANDS);
+      assert.ok(Number.isFinite(ground) && ground <= 0.15, `route ${route.id} stays out of deep island interior (ground ${ground})`);
+      assert.ok(shore >= -6.5, `route ${route.id} shore ${shore} is not too deep inside an island`);
+      if (ground > 0) {
+        overLand += 1;
+        landIslands.add(nearestIsland(x, z).name);
+      }
+      if (ground > 0.1) overHigh += 1;
+    }
+    if (overHigh / samples >= 0.15) routesWithHighGround.push(route.id);
+  }
+  assert.ok(routesWithHighGround.includes('harbor'), `harbor loop must spend ≥15% of samples over ground >0.1, got ${routesWithHighGround}`);
+  assert.ok(routesWithHighGround.length >= 2, `at least two routes should cross high ground, got ${routesWithHighGround}`);
+  assert.deepEqual([...landIslands].sort(), ISLANDS.map(island => island.name).sort(), 'all four islands are flown over');
 });
 
 test('G5 海鸥速度：弧长参数化 ≈4 u/s，航向为路线切线', async () => {
@@ -362,14 +403,14 @@ test('G7 海鸥相位：5 只不同相位、同路线不同时重叠', async () 
       assert.ok(gap > 0.3, `phase gap stays constant at t=${k * 0.37}`);
     }
   }
-  // 任意两只海鸥、任意时刻都不同时完全重叠（三条路线彼此相距 ≥2.1u）。
+  // 任意两只海鸥、任意时刻都不同时完全重叠（三条路线彼此保持 ≥10u 安全距离；实测最小 16.58u）。
   for (let k = 0; k < 180; k += 1) {
     ambient.update(k * 0.53, DT);
     const gulls = ambient.getState().gulls;
     for (let i = 0; i < gulls.length; i += 1) {
       for (let j = i + 1; j < gulls.length; j += 1) {
         const distance = Math.hypot(gulls[i].x - gulls[j].x, gulls[i].z - gulls[j].z);
-        assert.ok(distance > 1.5, `gulls ${i}/${j} overlap at t=${k * 0.53}: ${distance}`);
+        assert.ok(distance > 10, `gulls ${i}/${j} too close at t=${k * 0.53}: ${distance}`);
       }
     }
   }
@@ -439,8 +480,47 @@ test('G10 海鸥无逐帧重建：几何/材质/实例属性引用稳定，不�
   assert.equal(ambient.getStats().aboveWater.gulls, true);
 });
 
+test('G11 海鸥路线：三条路线互不相交（最小距离 ≥10u）、不越 SEABED_FIELD、不穿岛内深部', async () => {
+  const { ambient } = await makeAmbient();
+  const state = ambient.getState();
+  const points = state.routes.map(route => {
+    const list = [];
+    for (let k = 0; k < 720; k += 1) {
+      const theta = (k / 720) * Math.PI * 2;
+      list.push({
+        x: route.cx + Math.cos(theta) * route.rx,
+        z: route.cz + Math.sin(theta) * route.rz,
+      });
+    }
+    return list;
+  });
+  for (let i = 0; i < 3; i += 1) {
+    for (let j = i + 1; j < 3; j += 1) {
+      let minDistance = Infinity;
+      for (const a of points[i]) {
+        for (const b of points[j]) {
+          const distance = Math.hypot(a.x - b.x, a.z - b.z);
+          if (distance < minDistance) minDistance = distance;
+        }
+      }
+      assert.ok(minDistance >= 10, `routes ${i}/${j} min distance ${minDistance} must stay safe`);
+    }
+  }
+  for (let r = 0; r < 3; r += 1) {
+    const route = state.routes[r];
+    for (const point of points[r]) {
+      assert.ok(point.x >= SEABED_FIELD.minX && point.x <= SEABED_FIELD.maxX, `route ${route.id} x inside field`);
+      assert.ok(point.z >= SEABED_FIELD.minZ && point.z <= SEABED_FIELD.maxZ, `route ${route.id} z inside field`);
+      const shore = shoreDistanceAt(point.x, point.z, ISLANDS);
+      const ground = groundHeightAt(point.x, point.z, ISLANDS);
+      assert.ok(shore >= -6.5, `route ${route.id} stays out of deep island interior (shore ${shore})`);
+      assert.ok(ground >= -3.6 && ground <= 0.15, `route ${route.id} ground ${ground}`);
+    }
+  }
+});
+
 // ===========================================================================
-// 海鸥影子（6）
+// 海鸥影子（7）
 // ===========================================================================
 
 test('S1 影子：第二个 InstancedMesh（5 实例、低模圆片、独立于海鸥网格）', async () => {
@@ -491,8 +571,10 @@ test('S3 影子跟随海鸥 XZ 与朝向，aboveWater=true', async () => {
   const { ambient } = await makeAmbient();
   assert.equal(ambient.meshes.gullShadows.userData.aboveWater, true);
   assert.equal(ambient.getStats().aboveWater.gullShadows, true);
-  for (let k = 0; k < 80; k += 1) {
-    ambient.update(k * 0.41, DT);
+  let landSamples = 0;
+  let waterSamples = 0;
+  for (let k = 0; k < 140; k += 1) {
+    ambient.update(k * 0.53, DT);
     const state = ambient.getState();
     for (let i = 0; i < 5; i += 1) {
       const gull = state.gulls[i];
@@ -500,9 +582,22 @@ test('S3 影子跟随海鸥 XZ 与朝向，aboveWater=true', async () => {
       assert.equal(shadow.x, gull.x);
       assert.equal(shadow.z, gull.z);
       assert.equal(shadow.heading, gull.heading);
-      assert.equal(shadow.y, SHADOW_WATER_Y, 'routes stay over water so the shadow sits just above the water surface');
+      const expectedY = gullShadowYAt(gull.x, gull.z, ISLANDS);
+      assert.ok(Math.abs(shadow.y - expectedY) < 1e-9, `shadow y ${shadow.y} vs ${expectedY}`);
+      if (gull.groundHeight > 0) {
+        assert.equal(gull.overWater, false, 'gull over island ground is not marked overWater');
+        assert.ok(shadow.y > SHADOW_WATER_Y, 'island shadow floats at groundHeightAt + offset');
+        assert.ok(Math.abs(shadow.y - (gull.groundHeight + SHADOW_GROUND_OFFSET)) < 1e-9);
+        landSamples += 1;
+      } else {
+        assert.equal(gull.overWater, true, 'gull over water is marked overWater');
+        assert.ok(Math.abs(shadow.y - SHADOW_WATER_Y) < 1e-9, 'water shadow stays at the water surface offset');
+        waterSamples += 1;
+      }
     }
   }
+  assert.ok(landSamples > 0, 'island shadows are reachable on the corrected routes');
+  assert.ok(waterSamples > 0, 'water shadows remain reachable too');
 });
 
 test('S4 影子高度：水面 0.03、岛面 groundHeightAt+0.03', async () => {
@@ -585,6 +680,31 @@ test('S6 影子透明度 InstancedBufferAttribute + Shader 注入', async () => 
   standalone.onBeforeCompile(fake);
   assert.match(fake.fragmentShader, /diffuseColor\.a \*= vShadowAlpha;/);
   standalone.dispose();
+});
+
+test('S7 影子可达性：至少两条路线有岛面影子采样，四岛均被掠过，水面影子仍存在', async () => {
+  const { ambient } = await makeAmbient();
+  const state = ambient.getState();
+  const routesWithLand = new Set();
+  const routesWithWater = new Set();
+  const landIslands = new Set();
+  for (const route of state.routes) {
+    for (let k = 0; k < 360; k += 1) {
+      const theta = (k / 360) * Math.PI * 2;
+      const x = route.cx + Math.cos(theta) * route.rx;
+      const z = route.cz + Math.sin(theta) * route.rz;
+      const ground = groundHeightAt(x, z, ISLANDS);
+      if (ground > 0.1) {
+        routesWithLand.add(route.id);
+        landIslands.add(nearestIsland(x, z).name);
+      }
+      if (ground <= 0) routesWithWater.add(route.id);
+    }
+  }
+  assert.ok(routesWithLand.size >= 2, `island shadow must be reachable on at least two routes, got ${[...routesWithLand]}`);
+  assert.ok(routesWithLand.has('harbor'), 'the harbor loop must provide island shadows');
+  assert.ok(routesWithWater.size >= 2, `water shadows must stay reachable on at least two routes, got ${[...routesWithWater]}`);
+  assert.deepEqual([...landIslands].sort(), ISLANDS.map(island => island.name).sort(), 'all four islands are crossed at ground >0.1');
 });
 
 // ===========================================================================
@@ -816,6 +936,8 @@ test('T9 海龟鳍肢动画 Shader 与材质/aboveWater 分类', async () => {
   assert.equal(fake.uniforms.uTime, ambient.uTime);
   ambient.update(3.75, DT);
   assert.equal(fake.uniforms.uTime.value, 3.75);
+  const turtleClock = ambient.getState().turtles[0];
+  assert.ok(Math.abs(turtleClock.finPhaseLive - (3.75 * TURTLE_FIN_SPEED + turtleClock.finPhase)) < 1e-9, 'finPhaseLive is the live shader clock');
   assert.equal(turtleMesh.userData.aboveWater, undefined, 'turtles are not marked aboveWater');
   assert.equal(ambient.getStats().aboveWater.turtles, false);
   assert.equal(turtleMesh.castShadow, false);
@@ -1165,6 +1287,12 @@ test('O1 createAmbientLife API 与 getStats 字段', async () => {
   assert.ok(stats.triangles.ambientFish > 0);
   assert.equal(stats.drawCalls.main, 4);
   assert.equal(stats.drawCalls.underwater, 2);
+  assert.deepEqual(stats.derived, {
+    gullFlapSpeed: 5.2,
+    turtleFinSpeed: 2.1,
+    gullFlapPhase: 'time * 5.2 + wingPhase',
+    turtleFinPhaseLive: 'time * 2.1 + finPhase',
+  });
   ambient.update(2.5, 0.016);
   const updated = ambient.getStats();
   assert.equal(updated.lastTime, 2.5);
@@ -1172,8 +1300,8 @@ test('O1 createAmbientLife API 与 getStats 字段', async () => {
   assert.equal(updated.updated, true);
   assert.equal(updated.updateCount, 1);
   const state = ambient.getState();
-  for (const key of ['x', 'y', 'z', 'heading', 'phase', 'wingPhase', 'routeId']) assert.ok(key in state.gulls[0], `gull state has ${key}`);
-  for (const key of ['x', 'y', 'z', 'heading', 'phase', 'finPhase', 'bedId']) assert.ok(key in state.turtles[0], `turtle state has ${key}`);
+  for (const key of ['x', 'y', 'z', 'heading', 'phase', 'wingPhase', 'flapPhase', 'routeId']) assert.ok(key in state.gulls[0], `gull state has ${key}`);
+  for (const key of ['x', 'y', 'z', 'heading', 'phase', 'finPhase', 'finPhaseLive', 'bedId']) assert.ok(key in state.turtles[0], `turtle state has ${key}`);
   for (const key of ['x', 'y', 'z', 'heading', 'phase', 'color']) assert.ok(key in state.ambientFish[0], `fish state has ${key}`);
   for (const key of ['x', 'y', 'z', 'alpha', 'opacity', 'scaleX']) assert.ok(key in state.gullShadows[0], `shadow state has ${key}`);
   assert.equal(state.time, 2.5);

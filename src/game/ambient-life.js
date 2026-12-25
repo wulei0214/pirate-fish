@@ -16,18 +16,21 @@ export const GULL_SHADOW_COUNT = 5;
 export const TURTLE_COUNT = 2;
 export const AMBIENT_FISH_COUNT = 10;
 
-// 海鸥：3 条闭环路线（椭圆，弧长参数化），高度 6–10、水平速度恒定 4 u/s。
-// 沙洲环线（rx 14.5 / rz 19）与主港环线（r 18）保持 ≥2.1u 间距；
-// 珊瑚-岩脊大环需要同时包住两岛，长轴 35（世界范围 x 1..43、z -36..34，仍在 SEABED_FIELD 内）。
+// 海鸥：3 条闭环路线（椭圆/圆，弧长参数化），高度 6–10、水平速度恒定 4 u/s。
+// R4B 路线修正：三条路线都掠过岛上空（岛面影子可达），路线间仍保持 ≥16u 安全距离、全部在 SEABED_FIELD 内；
+// 高度 ≥6 远高于棕榈（约 4.4）与房屋，不会穿过模型。
+// - 沙洲环线 rx8/rz16：32.3% 采样点在沙洲陆地上空（groundHeightAt>0.1 占 17.8%）；
+// - 主港环线 r9.5：100% 在主港岛陆地上空（groundHeightAt>0.1 占 57.4%），岛面影子随时可达；
+// - 珊瑚-岩脊大环 rx16/rz28：42.8% 在珊瑚/岩脊陆地上空（珊瑚 16.1%、岩脊 26.7%，>0.1 占 12.2%）。
 export const GULL_SPEED = 4;
 export const GULL_MIN_HEIGHT = 6;
 export const GULL_MAX_HEIGHT = 10;
 export const GULL_FLAP_SPEED = 5.2;
 export const GULL_ROUTE_SEGMENTS = 512;
 export const GULL_ROUTES = Object.freeze([
-  Object.freeze({ id: 'sandbar', name: '棕榈沙洲环线', cx: -56.5, cz: 14, rx: 14.5, rz: 19 }),
-  Object.freeze({ id: 'harbor', name: '主港环线', cx: -22, cz: 17, rx: 18, rz: 18 }),
-  Object.freeze({ id: 'coral-rock', name: '珊瑚-岩脊大环', cx: 22, cz: -1, rx: 21, rz: 35 }),
+  Object.freeze({ id: 'sandbar', name: '棕榈沙洲环线', cx: -56, cz: 14, rx: 8, rz: 16 }),
+  Object.freeze({ id: 'harbor', name: '主港岛环线', cx: -22, cz: 17, rx: 9.5, rz: 9.5 }),
+  Object.freeze({ id: 'coral-rock', name: '珊瑚-岩脊大环', cx: 22, cz: -1, rx: 16, rz: 28 }),
 ]);
 // 5 只分配到 3 条路线（2 / 1 / 2）；同一路线的基础相位相隔 >0.4 圈，永不同时重叠。
 export const GULL_ASSIGNMENTS = Object.freeze([
@@ -804,6 +807,13 @@ export function createAmbientLife({ world = null, islands = [], reefPlan = null,
         main: (gullMesh ? 1 : 0) + (shadowMesh ? 1 : 0) + (turtleMesh ? 1 : 0) + (ambientFishMesh ? 1 : 0),
         underwater: (turtleMesh ? 1 : 0) + (ambientFishMesh ? 1 : 0),
       },
+      // 派生相位口径（与 Shader 一致）：getState 中 gulls[].flapPhase / turtles[].finPhaseLive。
+      derived: {
+        gullFlapSpeed: GULL_FLAP_SPEED,
+        turtleFinSpeed: TURTLE_FIN_SPEED,
+        gullFlapPhase: 'time * 5.2 + wingPhase',
+        turtleFinPhaseLive: 'time * 2.1 + finPhase',
+      },
       lastTime,
       lastDt,
       updated: updateCount > 0,
@@ -834,6 +844,7 @@ export function createAmbientLife({ world = null, islands = [], reefPlan = null,
         phaseOffset: gull.phaseOffset,
         speed: GULL_SPEED,
         wingPhase: gull.wingPhase,
+        flapPhase: lastTime * GULL_FLAP_SPEED + gull.wingPhase,
         altitudeBase: gull.altitudeBase,
         altitudeAmplitude: gull.altitudeAmplitude,
         scale: gull.scale,
@@ -875,6 +886,7 @@ export function createAmbientLife({ world = null, islands = [], reefPlan = null,
         phaseOffset: turtle.phaseOffset,
         speed: TURTLE_SPEED,
         finPhase: turtle.finPhase,
+        finPhaseLive: lastTime * TURTLE_FIN_SPEED + turtle.finPhase,
         scale: turtle.scale,
         shoreMin: turtle.shoreMin,
         shoreMax: turtle.shoreMax,
