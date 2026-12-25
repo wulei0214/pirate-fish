@@ -203,5 +203,13 @@
 
 ## 16. 合并与推送核对
 
-（合并后回填：最终 main SHA、origin/main、合并时间、ff-only 说明、工作区干净核对）
+- 基线：`main` = `origin/main` = `57f2aa7fd5335e33725d8f96c44cf4cad4e2a9c5`（2026-12-25 核对一致；未回退、未覆盖任何提交）
+- 实施提交：`23fe3f9`（实现）、`6f8c6c4`（默认 B）＋ TASK-00 `6b1ee3b`
+- 交付提交（10 张截图 + 本报告）：`94599ca4e5d386e84c955768d48f37721a7acb61`（`docs(r4a): 收录 R4A 截图与交付报告`）
+- 合并方式：**ff-only 快进**，无独立 merge commit、无冲突、无 force push；合并前分支 HEAD = 94599ca，合并后 main = 94599ca
+- 推送：`git push origin main` → `57f2aa7..94599ca  main -> main`；`feature/r4a-dotted-foam-wake` 分支同时推送（new branch）
+- **最终 Main SHA（合并推送时）= 94599ca4e5d386e84c955768d48f37721a7acb61**
+- 随后仅在 `main` 上追加本段核对记录（只改 `docs/reports/R4A交付报告.md`，不改代码/测试/截图，提交信息 `docs(report): 记录 R4A 合并与推送核对`），使 `main` 前进到该记录提交；当前 `origin/main` 即该记录提交（`git rev-parse origin/main` 可核对），其父为 94599ca
+- 合并后核对（`git fetch origin; git status --short; git rev-parse HEAD; git rev-parse origin/main; git log -5 --oneline --decorate`）：工作区干净；本地 `main` 与 `origin/main` 指向同一提交；R4A-15 满足；阶段结束，不启动 R4b
+
 
