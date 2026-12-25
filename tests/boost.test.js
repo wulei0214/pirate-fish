@@ -679,7 +679,7 @@ test('orthographic bounds and camera pose are derived from the same frame', () =
 test('main.js wires Shift boost, split camera distance and the R3.5 debug fields', () => {
   const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.match(source, /isBoostHeld\(keys\)/, 'main reads Shift through the shared gameplay helper');
-  assert.match(source, /stepBoat\(boat, \{ \.\.\.sailing, dt, boost \}, \{ obstacles \}\)/, 'boost reaches stepBoat in both manual and auto sailing');
+  assert.match(source, /stepBoat\(boat, \{ \.\.\.sailing, dt, boost \}, \{ obstacles, buoys, getWaterDepth: getWaterDepthAt \}\)/, 'boost reaches stepBoat with the R5-P physics options in both manual and auto sailing');
   assert.match(source, /let manualCameraDistance = DEFAULT_CAMERA_DISTANCE;/, 'camera distance is split into manual + boost offset');
   assert.match(source, /computeBoostCameraOffset\(\{ boostProgress: boat\.boostProgress, speed: boat\.speed, effectiveMaxSpeed \}\)/, 'boost camera target derives from boat state');
   assert.match(source, /getEffectiveCameraDistance\(manualCameraDistance, boostCameraOffset\)/, 'effective distance = clamp(manual + boost)');

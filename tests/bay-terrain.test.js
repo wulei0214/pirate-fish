@@ -191,7 +191,7 @@ test('the new bay keeps clear of the harbor route, buoys, spawn and island colli
   assert.equal(getIslandCollisionRadius(14), 11.76);
 });
 
-test('fish stay above the local seabed so they remain visible inside the shallow bay', async () => {
+test('fish logic and rendered positions both stay above the local seabed inside the shallow bay', async () => {
   const world = new THREE.Scene();
   const obstacles = ISLANDS.map((island, index) => ({
     x: island.x,
@@ -207,20 +207,20 @@ test('fish stay above the local seabed so they remain visible inside the shallow
     islands: ISLANDS,
     rng: () => 0.42,
   });
-  // 在 0 号鱼群中心踩住 10 秒：鱼群惊散并想往下沉（逻辑 y 会沉到 -4.5，boids 行为不变）
+  // 在 0 号鱼群中心踩住 10 秒：鱼群惊散；硬约束必须把逻辑 y 也限制在海床净空之上。
   const boat = { x: FISH_SCHOOL_CENTERS[0][0], z: FISH_SCHOOL_CENTERS[0][1], heading: 0, speed: 0 };
   for (let i = 0; i < 600; i += 1) system.update(1 / 60, boat, i / 60);
-  let logicalSank = false;
   for (const fish of system.units) {
-    if (fish.y < groundHeightAt(fish.x, fish.z, ISLANDS)) logicalSank = true;
+    const ground = groundHeightAt(fish.x, fish.z, ISLANDS);
+    assert.ok(ground <= -0.45 - FISH_SEABED_CLEARANCE + 1e-6, `fish ${fish.seed} entered too-shallow water/land at (${fish.x},${fish.z})`);
+    assert.ok(fish.y >= ground + FISH_SEABED_CLEARANCE - 1e-6, `logical y ${fish.y} penetrates seabed ${ground}`);
+    assert.ok(fish.y <= -0.45 + 1e-6, `logical y ${fish.y} floats above the water surface`);
+    assert.ok(Math.abs(fishDisplayY(fish, ISLANDS) - fish.y) < 1e-9, 'rendered height must agree with legal logical y');
     const display = fishDisplayY(fish, ISLANDS);
     assert.ok(display >= Math.min(-0.45, groundHeightAt(fish.x, fish.z, ISLANDS) + FISH_SEABED_CLEARANCE) - 1e-6, 'rendered fish stay above the local seabed');
     assert.ok(display <= -0.45 + 1e-6, 'rendered fish stay underwater');
-    // 逻辑 y 不被改动（TASK-03：不改变鱼群 AI 行为），只做渲染抬升
-    assert.ok(fish.y <= -0.45 + 1e-6);
   }
-  assert.ok(logicalSank, 'this test should exercise the sinking fish (logical y below the seabed)');
-  // 逻辑 y 与渲染 y 分离：未贴地时一致
+  // 逻辑 y 与渲染 y 一致：未贴地时保持原始高度
   const sampleFish = { x: -60, z: 30, y: -1.2 };
   assert.equal(fishDisplayY(sampleFish, ISLANDS), -1.2);
   // 浅湾里任意点的海床 + 净空都低于水面，鱼群在浅湾内可被看到

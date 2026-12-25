@@ -8,6 +8,7 @@ import {
   fishRegroupDuration,
 } from './boids.js';
 import { groundHeightAt } from './island-terrain.js';
+import { seabedHeightAt, shoreDistanceAt } from './seabed-field.js';
 import { SPLASH_GROUP_COOLDOWN } from './splash-particles.js';
 
 export const FISH_SCHOOL_CENTERS = [[-39, 32], [-4, 11], [5, 8], [10, -7], [-14, -11], [36, 7]];
@@ -177,7 +178,79 @@ export const HERD_ANCHOR_FOLLOW_RATE = 1.5;
 export const HERD_ANCHOR_RETURN_RATE = 1.0;
 // 鱼与海床的最小净空：鱼群进入浅湾时不会钻到海床/沙面以下（浅湾需要能看见鱼）。
 export const FISH_SEABED_CLEARANCE = 0.35;
-// 只影响渲染高度：逻辑 y 与 boids（含 3D 速度上限 / 逃散）保持原样，浅水湾里仍能看见鱼。
+// R5-P：最终硬约束。鱼必须处于有效水域，并同时高于海床净空、低于水面。
+export const FISH_HARD_BOUNDS = 98;
+export const FISH_MIN_WATER_GROUND_Y = -0.45 - FISH_SEABED_CLEARANCE;
+
+function isLegalFishPoint(x, z, islands) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+  if (Math.abs(x) > FISH_HARD_BOUNDS || Math.abs(z) > FISH_HARD_BOUNDS) return false;
+  if (shoreDistanceAt(x, z, islands) < 0.5) return false;
+  return groundHeightAt(x, z, islands) <= FISH_MIN_WATER_GROUND_Y + 1e-9;
+}
+
+function findSafeFishPoint(x, z, islands) {
+  const startX = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, Number.isFinite(x) ? x : 0));
+  const startZ = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, Number.isFinite(z) ? z : 0));
+  if (isLegalFishPoint(startX, startZ, islands)) return { x: startX, z: startZ };
+  for (let radius = 0.5; radius <= 100; radius += 0.5) {
+    for (let i = 0; i < 24; i += 1) {
+      const angle = (i / 24) * Math.PI * 2;
+      const px = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, startX + Math.cos(angle) * radius));
+      const pz = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, startZ + Math.sin(angle) * radius));
+      if (isLegalFishPoint(px, pz, islands)) return { x: px, z: pz };
+    }
+  }
+  return { x: startX, z: startZ };
+}
+
+// 确定性位置修正：优先沿原方向做轴滑动，其次回退到上一步合法位置；若上一步本身不合法
+// （例如外部把鱼放进岛内），则向外搜索最近的合法水域。最后统一钳制 y 的上下界。
+export function constrainFishToWater(fish, islands = [], previous = null) {
+  const hasPrevious = previous && Number.isFinite(previous.x) && Number.isFinite(previous.z);
+  const prevX = hasPrevious ? previous.x : fish.x;
+  const prevZ = hasPrevious ? previous.z : fish.z;
+  let x = Number.isFinite(fish.x) ? fish.x : prevX;
+  let z = Number.isFinite(fish.z) ? fish.z : prevZ;
+  let repaired = false;
+  if (!isLegalFishPoint(x, z, islands)) {
+    repaired = true;
+    const clampedX = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, x));
+    const clampedZ = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, z));
+    if (isLegalFishPoint(clampedX, z, islands)) {
+      x = clampedX;
+    } else if (isLegalFishPoint(x, clampedZ, islands)) {
+      z = clampedZ;
+    } else if (isLegalFishPoint(prevX, prevZ, islands)) {
+      x = prevX;
+      z = prevZ;
+    } else {
+      const safe = findSafeFishPoint(clampedX, clampedZ, islands);
+      x = safe.x;
+      z = safe.z;
+    }
+  }
+  fish.x = x;
+  fish.z = z;
+  if (repaired) {
+    if (Number.isFinite(fish.vx)) fish.vx *= 0.25;
+    if (Number.isFinite(fish.vz)) fish.vz *= 0.25;
+  }
+  const ground = Math.max(groundHeightAt(x, z, islands), seabedHeightAt(x, z, islands));
+  const floor = Math.min(-0.45, ground + FISH_SEABED_CLEARANCE);
+  let y = Number.isFinite(fish.y) ? fish.y : floor;
+  if (y < floor) {
+    y = floor;
+    if (Number.isFinite(fish.vy) && fish.vy < 0) fish.vy = 0;
+  } else if (y > -0.45) {
+    y = -0.45;
+    if (Number.isFinite(fish.vy) && fish.vy > 0) fish.vy = 0;
+  }
+  fish.y = y;
+  return fish;
+}
+
+// 兼容旧调用：硬约束后的逻辑 y 已高于海床净空，因此这里返回的渲染高度与 fish.y 一致。
 export function fishDisplayY(fish, islands = []) {
   const floor = Math.min(-0.45, groundHeightAt(fish.x, fish.z, islands) + FISH_SEABED_CLEARANCE);
   return fish.y < floor ? floor : fish.y;
@@ -251,6 +324,7 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       fish.reactionDelay = fishReactionDelay(fish.seed);
       fish.holdDuration = fishHoldDuration(fish.seed);
       fish.regroupDuration = fishRegroupDuration(fish.seed);
+      constrainFishToWater(fish, islands);
       units.push(fish);
       schoolGroups[school].push(fish);
     }
@@ -321,6 +395,8 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
       const center = anchor;
       const neighbors = schoolGroups[fish.schoolId];
       const stateBefore = fish.state;
+      const previousX = fish.x;
+      const previousZ = fish.z;
       stepFish(fish, {
         dt,
         boat: boatThreat,
@@ -334,12 +410,13 @@ export async function createFishSystem({ world, quality, obstacles = [], rng = M
         regroupDuration: fish.regroupDuration,
         lateralSpread: 1,
       });
+      constrainFishToWater(fish, islands, { x: previousX, z: previousZ });
       if (stateBefore !== 'flee' && fish.state === 'flee') newlyFlee[fish.schoolId] += 1;
       const speed = Math.hypot(fish.vx, fish.vz);
       const angle = speed > .05 ? Math.atan2(fish.vx, fish.vz) : 0;
       const scale = fish.state === 'flee' ? 1.1 : 1;
-      // 渲染高度不低于当地海床 + 净空：浅湾里鱼群可见；逻辑 y / boids 行为不变。
-      instanceDummy.position.set(fish.x, fishDisplayY(fish, islands), fish.z);
+      // R5-P：硬约束已保证逻辑坐标在有效水域、海床净空之上；渲染直接使用同一逻辑位置。
+      instanceDummy.position.set(fish.x, fish.y, fish.z);
       instanceDummy.rotation.set(0, angle, 0);
       instanceDummy.scale.setScalar(scale * 1.05);
       instanceDummy.updateMatrix();

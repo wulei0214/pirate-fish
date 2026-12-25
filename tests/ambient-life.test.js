@@ -1617,7 +1617,7 @@ test('O9 main.js 接线：start 创建、frame 更新、step 更新、debug API'
   assert.match(main, /fishSystem\.update\(dt, boat, t\);/);
   assert.match(main, /reef\?\.update\(t\);/);
   assert.match(main, /updateWater\(ocean, t, boat\);/);
-  assert.match(main, /stepBoat\(boat, \{ \.\.\.sailing, dt, boost \}, \{ obstacles \}\);/);
+  assert.match(main, /stepBoat\(boat, \{ \.\.\.sailing, dt, boost \}, \{ obstacles, buoys, getWaterDepth: getWaterDepthAt \}\);/);
   // ambient-life 模块不修改既有系统的配置/质量档。
   const quality = readFileSync(new URL('../src/game/quality.js', import.meta.url), 'utf8');
   assert.match(quality, /fishPerSchool/);

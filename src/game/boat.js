@@ -1,4 +1,14 @@
 const MAX_SPEED = 4.5;
+// R5-P 物理参数：来自 public/models/boat/motorboat.glb 在 0.92 缩放下的实测包围盒。
+// 原始尺寸 (2.04,1.625,5.77) → 缩放后 宽 1.8768、长 5.3084、局部最低 y=-0.2944。
+// 运行时 y 基点 0.06 ± 0.045，故最大吃水 0.2944-(0.06-0.045)=0.2794，向上取 0.28。
+export const BOAT_BEAM = 1.8768;
+export const BOAT_LENGTH = 5.3084;
+export const BOAT_DRAFT = 0.28;
+export const BOAT_KEEL_CLEARANCE = 0.12;
+export const BOAT_SAFE_DEPTH = 0.4;
+// 浅水减速起点：安全水深 + 半个船宽（0.4 + 0.9384）。
+export const BOAT_SHALLOW_DEPTH = BOAT_SAFE_DEPTH + BOAT_BEAM / 2;
 // Shift 渐进加速：上限 6.5，1.2s 渐入、1.0s 渐出（按实际 dt 累计；stepBoat 的 dt 仍钳到 ≤0.05）。
 export const BOOST_MAX_SPEED = 6.5;
 export const BOOST_RAMP_UP = 1.2;
@@ -44,6 +54,31 @@ export function getSailingInput(moveX, moveZ, heading) {
 
 export function createBoatState({ x = 0, z = 0, heading = 0 } = {}) {
   return { x, z, heading, headingVelocity: 0, vx: 0, vz: 0, speed: 0, roll: 0, pitch: 0, autoTarget: null, boostProgress: 0 };
+}
+
+function smoothstep01(value) {
+  const t = clamp01(value);
+  return t * t * (3 - 2 * t);
+}
+
+// 水深 ≥ 浅水起点时保持全速；安全水深到浅水起点之间平滑减速；不足安全水深时搁浅。
+export function shallowWaterSpeedFactor(depth) {
+  if (!Number.isFinite(depth)) return 1;
+  if (depth >= BOAT_SHALLOW_DEPTH) return 1;
+  if (depth <= BOAT_SAFE_DEPTH) return 0;
+  return smoothstep01((depth - BOAT_SAFE_DEPTH) / (BOAT_SHALLOW_DEPTH - BOAT_SAFE_DEPTH));
+}
+
+// 用与碰撞相同的三点船体采样判断局部水深；任何一点不足安全水深即不能继续进入。
+export function hullMinWaterDepth(x, z, heading, getWaterDepth) {
+  let minimum = Infinity;
+  for (const offset of BOAT_HULL_OFFSETS) {
+    const px = x + Math.sin(heading) * offset;
+    const pz = z + Math.cos(heading) * offset;
+    const depth = getWaterDepth(px, pz);
+    if (Number.isFinite(depth) && depth < minimum) minimum = depth;
+  }
+  return minimum;
 }
 
 // 转向时横向速度分量会让速度模长瞬时略超目标；这里只在超过绝对上限 6.5 时截断。
@@ -111,13 +146,53 @@ export function resolveBoatBarriers(state, barriers) {
   }
 }
 
+// R5-P：浮标轻量碰撞。沿用三点船体采样，但使用浮标真实半径（0.48）与既有船体半径，
+// 不使用岛屿碰撞的 2u 余量；碰撞只推离并小幅减速，不会把航道封成墙。
+export function resolveBoatBuoys(state, buoys = []) {
+  if (!Array.isArray(buoys) || buoys.length === 0) return false;
+  let hit = false;
+  for (let pass = 0; pass < 3; pass += 1) {
+    let touched = false;
+    for (const buoy of buoys) {
+      if (!buoy || !Number.isFinite(buoy.x) || !Number.isFinite(buoy.z)) continue;
+      const radius = Number.isFinite(buoy.radius) ? Math.max(0, buoy.radius) : 0;
+      const minimum = radius + BOAT_HULL_RADIUS;
+      for (const offset of BOAT_HULL_OFFSETS) {
+        const px = state.x + Math.sin(state.heading) * offset;
+        const pz = state.z + Math.cos(state.heading) * offset;
+        const dx = px - buoy.x;
+        const dz = pz - buoy.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance >= minimum || distance < 1e-6) continue;
+        const nx = dx / distance;
+        const nz = dz / distance;
+        state.x += nx * (minimum - distance);
+        state.z += nz * (minimum - distance);
+        const inward = state.vx * nx + state.vz * nz;
+        if (inward < 0) {
+          state.vx -= inward * nx;
+          state.vz -= inward * nz;
+        }
+        state.vx *= 0.82;
+        state.vz *= 0.82;
+        state.headingVelocity *= 0.82;
+        state.speed = Math.hypot(state.vx, state.vz);
+        touched = true;
+        hit = true;
+      }
+    }
+    if (!touched) break;
+  }
+  return hit;
+}
+
 // 点击自动航行被挡住时放弃目标，避免船一直顶着障碍。
 export function isAutoSailStuck(time, speed, dt) {
   const next = speed < 0.4 ? time + dt : 0;
   return { time: next, stuck: next >= 1.5 };
 }
 
-export function stepBoat(state, input, { obstacles = [] } = {}) {
+export function stepBoat(state, input, { obstacles = [], buoys = [], getWaterDepth = null } = {}) {
   const dt = Math.min(input.dt ?? 1 / 60, 0.05);
   // 加速进度按 dt 推进（不按帧数）；dt 已被钳到 ≤0.05，所以真实时间可能慢于 1.2s/1.0s，见报告。
   const boostHeld = Boolean(input.boost);
@@ -129,6 +204,12 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
   if (state.boostProgress > 1 - 1e-12) state.boostProgress = 1;
   else if (state.boostProgress < 1e-12) state.boostProgress = 0;
   const effectiveMaxSpeed = getEffectiveMaxSpeed(state.boostProgress);
+  const previousX = state.x;
+  const previousZ = state.z;
+  const waterFactor = typeof getWaterDepth === 'function'
+    ? shallowWaterSpeedFactor(hullMinWaterDepth(state.x, state.z, state.heading, getWaterDepth))
+    : 1;
+  const localMaxSpeed = effectiveMaxSpeed * waterFactor;
   let moveX = Number.isFinite(input.moveX) ? input.moveX : 0;
   let moveZ = Number.isFinite(input.moveZ) ? input.moveZ : 0;
   let steering = 0;
@@ -145,7 +226,7 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
     const forwardZ = Math.cos(state.heading);
     let forwardSpeed = state.vx * forwardX + state.vz * forwardZ;
     // 加速只作用于前进；倒车仍用未加速的 4.5*0.35。
-    const reverseTarget = throttle < 0 ? throttle * MAX_SPEED * 0.35 : throttle * effectiveMaxSpeed;
+    const reverseTarget = throttle < 0 ? throttle * MAX_SPEED * 0.35 * (localMaxSpeed / Math.max(effectiveMaxSpeed, 0.001)) : throttle * localMaxSpeed;
     forwardSpeed = moveToward(forwardSpeed, reverseTarget, (Math.abs(throttle) > 0.02 ? ACCELERATION : DRAG) * dt);
     const targetVX = forwardX * forwardSpeed;
     const targetVZ = forwardZ * forwardSpeed;
@@ -173,7 +254,17 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
       else { state.x = blockedObstacle.x + nxNormal * minimum; state.z = blockedObstacle.z + nzNormal * minimum; }
       state.vx *= 0.72; state.vz *= 0.72; state.speed = Math.hypot(state.vx, state.vz); state.headingVelocity *= 0.75;
     } else { state.x = nx; state.z = nz; }
-    state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / effectiveMaxSpeed, 1) * 0.08, dt * 1.8);
+    resolveBoatBuoys(state, buoys);
+    if (typeof getWaterDepth === 'function'
+      && hullMinWaterDepth(state.x, state.z, state.heading, getWaterDepth) < BOAT_SAFE_DEPTH) {
+      state.x = previousX;
+      state.z = previousZ;
+      state.vx *= 0.2;
+      state.vz *= 0.2;
+      state.speed = Math.hypot(state.vx, state.vz);
+      state.headingVelocity *= 0.5;
+    }
+    state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / Math.max(localMaxSpeed, 0.001), 1) * 0.08, dt * 1.8);
     state.pitch = moveToward(state.pitch, Math.sin(state.speed * 0.35) * 0.025, dt * 1.4);
     return state;
   }
@@ -192,7 +283,7 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
   const rightZ = -forwardX;
   let forwardSpeed = state.vx * forwardX + state.vz * forwardZ;
   let lateralSpeed = state.vx * rightX + state.vz * rightZ;
-  const targetSpeed = moveLength * effectiveMaxSpeed;
+  const targetSpeed = moveLength * localMaxSpeed;
   forwardSpeed = moveToward(forwardSpeed, targetSpeed, (moveLength > 0.001 ? ACCELERATION : DRAG) * dt);
   lateralSpeed = moveToward(lateralSpeed, 0, LATERAL_GRIP * dt);
   state.vx = forwardX * forwardSpeed + rightX * lateralSpeed;
@@ -245,7 +336,17 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
     state.speed = Math.hypot(state.vx, state.vz);
     state.headingVelocity *= 0.75;
   }
-  state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / effectiveMaxSpeed, 1) * 0.08, dt * 1.8);
+  resolveBoatBuoys(state, buoys);
+  if (typeof getWaterDepth === 'function'
+    && hullMinWaterDepth(state.x, state.z, state.heading, getWaterDepth) < BOAT_SAFE_DEPTH) {
+    state.x = previousX;
+    state.z = previousZ;
+    state.vx *= 0.2;
+    state.vz *= 0.2;
+    state.speed = Math.hypot(state.vx, state.vz);
+    state.headingVelocity *= 0.5;
+  }
+  state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / Math.max(localMaxSpeed, 0.001), 1) * 0.08, dt * 1.8);
   state.pitch = moveToward(state.pitch, Math.sin(state.speed * 0.35) * 0.025, dt * 1.4);
   return state;
 }

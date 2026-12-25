@@ -1,6 +1,26 @@
 import * as THREE from 'three';
+import { groundHeightAt } from './island-terrain.js';
+import { BOAT_SAFE_DEPTH } from './boat.js';
 
-export function bindControls({ canvas, camera, keys, getOcean, onTarget, onClearTarget, onZoom, onReset }) {
+export function isNavigableWaterAt(x, z, islands = []) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
+  return groundHeightAt(x, z, islands) <= -BOAT_SAFE_DEPTH + 1e-9;
+}
+
+// 同一次有序射线检测水面与真实遮挡物：只有首先命中水面，且当地水深足够时才返回目标。
+export function pickWaterTarget({ raycaster, camera, pointer, ocean, blockers = [], isNavigable = () => true }) {
+  if (!ocean) return { status: 'none' };
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects([ocean, ...blockers.filter(Boolean)], true);
+  if (!hits.length) return { status: 'none' };
+  const first = hits[0];
+  if (first.object !== ocean) return { status: 'blocked' };
+  const point = { x: first.point.x, z: first.point.z };
+  if (!isNavigable(point.x, point.z)) return { status: 'invalid' };
+  return { status: 'water', point };
+}
+
+export function bindControls({ canvas, camera, keys, getOcean, getNavigationBlockers = () => [], isNavigable = () => true, onTarget, onClearTarget, onZoom, onReset }) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
 
@@ -19,12 +39,16 @@ export function bindControls({ canvas, camera, keys, getOcean, onTarget, onClear
     const rect = canvas.getBoundingClientRect();
     pointer.x = (event.clientX - rect.left) / rect.width * 2 - 1;
     pointer.y = -(event.clientY - rect.top) / rect.height * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const ocean = getOcean();
-    const hits = ocean ? raycaster.intersectObject(ocean) : [];
-    if (!hits.length) return;
-    const point = hits[0].point;
-    onTarget({ x: point.x, z: point.z });
+    const result = pickWaterTarget({
+      raycaster,
+      camera,
+      pointer,
+      ocean: getOcean(),
+      blockers: getNavigationBlockers(),
+      isNavigable,
+    });
+    if (result.status === 'water') onTarget(result.point);
+    else if (result.status === 'blocked' || result.status === 'invalid') onClearTarget?.();
   };
   canvas.addEventListener('pointerdown', setPointerTarget);
 

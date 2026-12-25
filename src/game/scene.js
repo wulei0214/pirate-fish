@@ -630,8 +630,13 @@ export function createSceneWorld(scene, quality) {
   const palmGroups = [];
   const vegetation = { shrubs: 0, flowers: 0, shrubMeshes: 0, flowerMeshes: 0 };
   const routeMarkers = HARBOR_ROUTE.buoys.map((buoy, index) => makeRouteBuoy(world, buoy, index));
+  const navigationBlockers = [...routeMarkers];
   makeSeabed(world);
-  ISLANDS.forEach((island, index) => makeIsland(world, island, index, obstacles, palmGroups, vegetation));
+  ISLANDS.forEach((island, index) => {
+    const group = makeIsland(world, island, index, obstacles, palmGroups, vegetation);
+    // 自动航行只把真实岛屿（含建筑/栈桥）与浮标当遮挡；鱼群和粒子不参与点击命中。
+    navigationBlockers.push(group);
+  });
   const layouts = { port: PORT_LAYOUT, coral: ISLAND_LAYOUTS.coral, rock: ISLAND_LAYOUTS.rock, sand: ISLAND_LAYOUTS.sand };
   const reef = createReef(world, { islands: ISLANDS, layouts, quality });
   let palmMeshes = 0;
@@ -644,5 +649,5 @@ export function createSceneWorld(scene, quality) {
   vegetation.flowerInstancedMeshes = vegetation.flowerMeshes;
   vegetation.boulderMeshes = boulderMeshes;
   vegetation.drawCalls = palmMeshes + vegetation.shrubMeshes + vegetation.flowerMeshes + boulderMeshes;
-  return { world, islands: ISLANDS, obstacles, palmGroups, routeMarkers, reef, vegetation, lights };
+  return { world, islands: ISLANDS, obstacles, navigationBlockers, palmGroups, routeMarkers, reef, vegetation, lights };
 }

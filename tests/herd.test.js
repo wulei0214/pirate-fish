@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { FISH_SCHOOL_CENTERS, createFishSystem, fishDisplayY } from '../src/game/fish-school.js';
+import { FISH_SCHOOL_CENTERS, FISH_SEABED_CLEARANCE, createFishSystem, fishDisplayY } from '../src/game/fish-school.js';
 import { createBoatState, stepBoat, START_POSITION } from '../src/game/boat.js';
 import { ISLANDS } from '../src/game/scene.js';
 import { createIslandOutline, getIslandCollisionRadius } from '../src/game/scene-art.js';
@@ -43,6 +43,15 @@ function mulberry32(seed) {
 }
 
 const schoolFish = (system, id = HERD_TARGET_SCHOOL) => system.units.filter(fish => fish.schoolId === id);
+function assertSchoolFishLegal(system, context = '') {
+  for (const fish of schoolFish(system)) {
+    const ground = groundHeightAt(fish.x, fish.z, ISLANDS);
+    assert.ok(ground <= -0.45 - FISH_SEABED_CLEARANCE + 1e-6, `${context}: school fish entered land/too-shallow water`);
+    assert.ok(fish.y >= ground + FISH_SEABED_CLEARANCE - 1e-6, `${context}: logical y penetrates seabed`);
+    assert.ok(fish.y <= -0.45 + 1e-6, `${context}: logical y floats above water`);
+    assert.ok(Math.abs(fishDisplayY(fish, ISLANDS) - fish.y) < 1e-9, `${context}: rendered height must equal logical y`);
+  }
+}
 function fishCenter(fish) {
   let x = 0;
   let z = 0;
@@ -166,7 +175,7 @@ test('a finished herd keeps the anchor 20 seconds and then releases it; abandon 
 
 test('anchors start at FISH_SCHOOL_CENTERS and never move while herding is off', async () => {
   const world = new THREE.Scene();
-  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 6 }, obstacles, rng: mulberry32(11) });
+  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 6 }, obstacles, rng: mulberry32(11), islands: ISLANDS });
   assert.equal(typeof system.setHerdSchool, 'function', 'fish-system needs setHerdSchool(id | null)');
   assert.equal(typeof system.getAnchors, 'function');
   const anchors = system.getAnchors();
@@ -191,7 +200,7 @@ test('anchors start at FISH_SCHOOL_CENTERS and never move while herding is off',
 
 test('setHerdSchool only moves the selected school anchor toward its fleeing school', async () => {
   const world = new THREE.Scene();
-  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 8 }, obstacles, rng: mulberry32(23) });
+  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 8 }, obstacles, rng: mulberry32(23), islands: ISLANDS });
   system.setHerdSchool(HERD_TARGET_SCHOOL);
   const [baseX, baseZ] = FISH_SCHOOL_CENTERS[0];
   // 船从鱼群背向浅湾一侧把鱼往浅湾方向赶
@@ -235,7 +244,7 @@ test('setHerdSchool only moves the selected school anchor toward its fleeing sch
 
 test('success hold keeps the anchor in the bay for 20 seconds before it returns', async () => {
   const world = new THREE.Scene();
-  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 6 }, obstacles, rng: mulberry32(37) });
+  const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool: 6 }, obstacles, rng: mulberry32(37), islands: ISLANDS });
   const [baseX, baseZ] = FISH_SCHOOL_CENTERS[0];
   system.setHerdSchool(0);
   const boat = createBoatState({ x: baseX + 3.5, z: baseZ - 3.5, heading: 0 });
@@ -247,10 +256,17 @@ test('success hold keeps the anchor in the bay for 20 seconds before it returns'
   assert.equal(typeof system.holdAnchor, 'function');
   system.holdAnchor(0, 20);
   const farBoat = { x: 90, z: 90, heading: 0, speed: 0 };
-  for (let i = 0; i < 19 * 60; i += 1) system.update(1 / 60, farBoat, i / 60);
+  for (let i = 0; i < 19 * 60; i += 1) {
+    system.update(1 / 60, farBoat, i / 60);
+    if (i % 60 === 0) assertSchoolFishLegal(system, `stay hold step ${i}`);
+  }
   const duringHold = system.getAnchors()[0];
   assert.ok(Math.hypot(duringHold.x - parked.x, duringHold.z - parked.z) < 0.2, 'anchor must stay in the bay during the 20 second hold');
-  for (let i = 0; i < 5 * 60; i += 1) system.update(1 / 60, farBoat, i / 60);
+  for (let i = 0; i < 5 * 60; i += 1) {
+    system.update(1 / 60, farBoat, i / 60);
+    if (i % 60 === 0) assertSchoolFishLegal(system, `return step ${i}`);
+  }
+  assertSchoolFishLegal(system, 'after return');
   const returned = system.getAnchors()[0];
   assert.ok(Math.hypot(returned.x - baseX, returned.z - baseZ) < 0.3, 'after the hold the anchor smoothly returns to its original centre');
 });
@@ -299,16 +315,19 @@ async function runRobot(seed, { seconds = 90, fishPerSchool = 15 } = {}) {
     stepBoat(boat, { moveX: dx / length, moveZ: dz / length, dt }, { obstacles });
     system.update(dt, boat, elapsed);
     elapsed += dt;
+    if (step % 30 === 0) assertSchoolFishLegal(system, `robot seed ${seed} step ${step}`);
     const events = stepHerd(herd, dt, { fish: schoolFish(system).map(fishUnit => ({ x: fishUnit.x, z: fishUnit.z })) });
     const success = events.find(event => event.type === 'herd-success');
     if (success) {
-      // 浅湾里鱼群必须能看见：湾内每条鱼的渲染高度都在当地海床之上（≥0.3 净空；逻辑 y 不变）
+      // 浅湾里鱼群必须能看见：湾内每条鱼的逻辑/渲染高度都在当地海床之上（≥0.3 净空）
       let minClearance = Infinity;
       for (const fishUnit of schoolFish(system)) {
         if (!herdBayContains(fishUnit.x, fishUnit.z)) continue;
-        minClearance = Math.min(minClearance, fishDisplayY(fishUnit, ISLANDS) - groundHeightAt(fishUnit.x, fishUnit.z, ISLANDS));
+        assert.ok(Math.abs(fishDisplayY(fishUnit, ISLANDS) - fishUnit.y) < 1e-9, 'rendered height must equal legal logical y');
+        minClearance = Math.min(minClearance, fishUnit.y - groundHeightAt(fishUnit.x, fishUnit.z, ISLANDS));
       }
       assert.ok(Number.isFinite(minClearance), 'success needs fish inside the bay');
+      assertSchoolFishLegal(system, `robot success seed ${seed}`);
       return { seed, success: true, elapsed: success.elapsed, inside: success.inside, total: success.total, minClearance };
     }
   }

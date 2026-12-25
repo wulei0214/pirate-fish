@@ -10,7 +10,7 @@ import {
   getOrthographicBounds,
 } from './game/view.js';
 import { createSceneWorld, ISLANDS } from './game/scene.js';
-import { getDockBarrier, PORT_LAYOUT } from './game/scene-art.js';
+import { getDockBarrier, HARBOR_ROUTE, PORT_LAYOUT } from './game/scene-art.js';
 import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater, renderUnderwater } from './game/water.js';
 import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
@@ -20,7 +20,7 @@ import { createAmbientLife, AMBIENT_SEED } from './game/ambient-life.js';
 import { createAtmosphere } from './game/atmosphere.js';
 import { createSplashSystem } from './game/splash-particles.js';
 import { createWakeFoamSystem, applyWakeVariant as applyWakeTrailVariant, normalizeWakeVariant, WAKE_VARIANT_DEFAULT } from './game/wake-foam.js';
-import { bindControls } from './game/controls.js';
+import { bindControls, isNavigableWaterAt } from './game/controls.js';
 import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
 import {
   FISH_SPECIES,
@@ -43,6 +43,7 @@ import {
   stepObservation,
 } from './game/gameplay.js';
 import { createGameplayUI } from './game/gameplay-ui.js';
+import { groundHeightAt } from './game/island-terrain.js';
 import './styles.css';
 
 const canvas = document.querySelector('#game-canvas');
@@ -62,7 +63,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // 手动累计 renderer.info：一帧含水下目标 pass 与主 pass，autoReset 会在每个 pass 开头清空读数。
 renderer.info.autoReset = false;
 
-const { world, islands, obstacles, palmGroups, routeMarkers, reef, vegetation, lights } = createSceneWorld(scene, quality);
+const { world, islands, obstacles, navigationBlockers, palmGroups, routeMarkers, reef, vegetation, lights } = createSceneWorld(scene, quality);
 const ocean = createWater({ islands, quality });
 ocean.position.y = 0;
 world.add(ocean);
@@ -78,6 +79,8 @@ let autoTarget = null;
 let stuckTime = 0;
 const barriers = ISLANDS.filter(island => island.type === 'port')
   .map(island => getDockBarrier(island, PORT_LAYOUT.dock));
+const buoys = HARBOR_ROUTE.buoys.map(buoy => ({ x: buoy.x, z: buoy.z, radius: buoy.radius }));
+const getWaterDepthAt = (x, z) => -groundHeightAt(x, z, islands);
 // 取景距离 = 手动距离（滚轮/重置，20..72）+ 加速拉远量（满加速巡航 ≈8，平滑跟随）。
 let manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
 let boostCameraOffset = 0;
@@ -215,7 +218,7 @@ function updateBoat(dt) {
     }
   }
   const sailing = getSailingInput(moveX, moveZ, boat.heading);
-  stepBoat(boat, { ...sailing, dt, boost }, { obstacles });
+  stepBoat(boat, { ...sailing, dt, boost }, { obstacles, buoys, getWaterDepth: getWaterDepthAt });
   resolveBoatBarriers(boat, barriers);
   if (autoTarget && !hasKeyboard) {
     const state = isAutoSailStuck(stuckTime, boat.speed, dt);
@@ -284,6 +287,8 @@ bindControls({
   camera,
   keys,
   getOcean: () => ocean,
+  getNavigationBlockers: () => navigationBlockers,
+  isNavigable: (x, z) => isNavigableWaterAt(x, z, islands),
   onTarget: setPointerTarget,
   onClearTarget: clearPointerTarget,
   onZoom: delta => {
