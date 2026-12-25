@@ -120,7 +120,9 @@
 
 - **首轮**（reviewer-r6a，对象 `1f08d3f → 898d097` + 未提交改动）：逐章 3 WARN｜4 PASS｜5 FAIL｜6 WARN｜7 PASS｜8 PASS｜9 PASS｜10 PASS｜11 WARN｜13 PASS；结论“不阻塞合并但 6 个必须处理项”。报告 `.draft/R6A/review/审查报告.md`。
 - Lead 整改提交 `620b32e`（B-1/B-2/B-3/B-5/B-6 + WARN-1）。
-- **复审**：见 §9（reviewer-r6a 复审核对后补入）。
+- **复审结论：PASS，无阻塞项，可合并**（对象 `c9c69fd`；报告 `.draft/R6A/review/复审报告.md`）。独立复跑 `npm test` 331/331、全量并发 10 轮 10/10、单跑 `game-flow-source.test.js` 6/6；`npm run build` 产物与证据 `scriptSrc` 同为 `index-wUXoP5xk.js`；浏览器探针改用起点原地等待后，B-1 五方（`discovered/score/runDiscovered/permanent/rows`）一致。
+- 逐项：B-1～B-6 与 WARN-1 全部 PASS（细节：永久预置 silver 仍可被观察并计分；先赶鱼后发现立即结算 `remaining 170/bonus 340/score 690`；失败局仅赶鱼 → 0 分、发现 2 种 → 200 分；`backToMenu` 字段全清；观察规则时间线 0.53→惊散归零→重新累积→发现）；第 3/4/5/6/7/8/9/10/11/13 章全 PASS。
+- 复审遗留（非阻塞）：观察进度会被鱼群惊散清零（R5-P 既有规则，建议 HUD 提示）；真实窗口失焦也会触发自动暂停（自动化取证须先抬窗）；调试口随生产发布；`r6a-12-herd.png` 与 `r6a-13-success.png` 仍是同一帧；`getCodexState().rows` 现恒为永久收藏，判断本局发现请用 `runDiscovered`。
 
 ## 8. 验收对照
 
@@ -142,4 +144,8 @@
 
 ## 9. 独立复审与合并
 
-（复审通过后补入：结论、ff-only 合并、推送、最终 SHA 与干净工作区核对。）
+- 复审：**PASS，无阻塞项**（reviewer-r6a，`.draft/R6A/review/复审报告.md`）。
+- 合并方式：**ff-only 快进** `feature/r6a-game-loop` → `main`（`b1a5150..c9c69fd`），无 merge commit、无冲突、无 force push。
+- 推送：`git push origin main` → `b1a5150..c9c69fd main -> main`；功能分支 `feature/r6a-game-loop` 同时推送。
+- 合并后在 `main` 复跑：`npm test` 331/331、`npm run build` 成功（`index-wUXoP5xk.js` 180.36 kB）。
+- **最终 `main` = `origin/main` = `c9c69fd9b06994fd4555cc0ca70ca122a5b994d9`**；工作区干净；阶段结束，未启动 R6-B/R6-C。
