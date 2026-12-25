@@ -48,7 +48,7 @@ export function bindControls({ canvas, camera, keys, getOcean, getNavigationBloc
       isNavigable,
     });
     if (result.status === 'water') onTarget(result.point);
-    else if (result.status === 'blocked' || result.status === 'invalid') onClearTarget?.();
+    else onClearTarget?.();
   };
   canvas.addEventListener('pointerdown', setPointerTarget);
 

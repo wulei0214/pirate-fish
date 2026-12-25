@@ -70,6 +70,10 @@ test('auditFishWater reports land/seabed/render violations instead of hiding the
   assert.ok(audit.violations >= 1);
   assert.ok(audit.violationSamples[0].reasons.includes('land-or-too-shallow'));
   assert.equal(audit.stateCounts.flee, 1);
+  const nonFinite = auditFishWater([{ x: Number.NaN, z: 0, y: -1, state: 'school' }, { x: 0, z: Infinity, y: -1, state: 'school' }], ISLANDS);
+  assert.equal(nonFinite.total, 2);
+  assert.equal(nonFinite.violations, 2);
+  assert.ok(nonFinite.violationSamples.every(item => item.reasons.includes('non-finite')));
 });
 
 test('constrainFishToWater deterministically repairs land, seabed, surface and world-bound violations', () => {
@@ -91,7 +95,9 @@ test('constrainFishToWater deterministically repairs land, seabed, surface and w
 });
 
 test('a simulated candidate inside land or seabed is rejected instead of relying on render lift', () => {
-  const valid = { x: FISH_SCHOOL_CENTERS[0][0], z: FISH_SCHOOL_CENTERS[0][1] };
+  // previous (-56,32) is legal water; both axis slides ((-22,32) and (-56,17)) land on the port island / palm sandbar,
+  // so the only legal repair is falling back to the prior XZ.
+  const valid = { x: -56, z: 32 };
   const fish = {
     x: ISLANDS[0].x,
     z: ISLANDS[0].z,
@@ -103,7 +109,16 @@ test('a simulated candidate inside land or seabed is rejected instead of relying
   constrainFishToWater(fish, ISLANDS, valid);
   assert.ok(Math.hypot(fish.x - valid.x, fish.z - valid.z) < 1e-9, 'invalid step falls back to the prior legal XZ');
   assertFishLegal(fish, 'candidate rejection');
-  assert.ok(Math.abs(fish.vx) < 0.3 || Math.abs(fish.vz) < -1e-9);
+  assert.ok(Math.abs(fish.vx - 0.075) < 1e-9 && Math.abs(fish.vz - 0.05) < 1e-9, 'repaired velocity is damped by 0.25');
+});
+
+test('an in-bounds invalid candidate slides along the legal axis before falling back', () => {
+  const fish = { x: -15, z: 10, y: -1, vx: 0.3, vy: 0, vz: 0.2, state: 'flee' };
+  constrainFishToWater(fish, ISLANDS, { x: -8.5, z: 16 });
+  assert.ok(Math.abs(fish.x - -8.5) < 1e-9, `x should keep the prior legal column, got ${fish.x}`);
+  assert.ok(Math.abs(fish.z - 10) < 1e-9, `z should slide to the candidate legal row, got ${fish.z}`);
+  assertFishLegal(fish, 'axis slide');
+  assert.ok(Math.abs(fish.vx - 0.075) < 1e-9 && Math.abs(fish.vz - 0.05) < 1e-9);
 });
 
 test('continuous scare keeps every fish legal through flee, recover, regroup and school states', async () => {

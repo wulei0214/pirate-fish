@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { FISH_SCHOOL_CENTERS, FISH_SEABED_CLEARANCE, createFishSystem, fishDisplayY } from '../src/game/fish-school.js';
 import { createBoatState, stepBoat, START_POSITION } from '../src/game/boat.js';
 import { ISLANDS } from '../src/game/scene.js';
-import { createIslandOutline, getIslandCollisionRadius } from '../src/game/scene-art.js';
+import { createIslandOutline, getIslandCollisionRadius, HARBOR_ROUTE } from '../src/game/scene-art.js';
 import { groundHeightAt } from '../src/game/island-terrain.js';
 import {
   HERD_BAY,
@@ -29,6 +29,8 @@ const obstacles = ISLANDS.map((island, index) => ({
   radius: getIslandCollisionRadius(island.radius),
   outline: createIslandOutline(island.radius * 0.96, index + 3, 48, island.type === 'port' ? 'port' : island.type),
 }));
+const buoys = HARBOR_ROUTE.buoys.map(buoy => ({ x: buoy.x, z: buoy.z, radius: buoy.radius }));
+const getWaterDepth = (x, z) => -groundHeightAt(x, z, ISLANDS);
 
 // 确定性随机数（机器人测试用固定种子）
 function mulberry32(seed) {
@@ -272,7 +274,7 @@ test('success hold keeps the anchor in the bay for 20 seconds before it returns'
 });
 
 // 机器人：先绕到鱼群背向浅湾一侧 5.5，再向浅湾推进；固定步长 1/60。
-async function runRobot(seed, { seconds = 90, fishPerSchool = 15 } = {}) {
+async function runRobot(seed, { seconds = 90, fishPerSchool = 15, physics = false } = {}) {
   const dt = 1 / 60;
   const world = new THREE.Scene();
   const system = await createFishSystem({ world, quality: { name: 'high', fishPerSchool }, obstacles, rng: mulberry32(seed), islands: ISLANDS });
@@ -312,7 +314,8 @@ async function runRobot(seed, { seconds = 90, fishPerSchool = 15 } = {}) {
     const dx = target.x - boat.x;
     const dz = target.z - boat.z;
     const length = Math.hypot(dx, dz) || 1;
-    stepBoat(boat, { moveX: dx / length, moveZ: dz / length, dt }, { obstacles });
+    // physics=true 使用 R5-P 的真实浅水/搁浅与浮标碰撞（与 main.js 同一组参数）；默认保留旧 harness 的鱼群回归口径。
+    stepBoat(boat, { moveX: dx / length, moveZ: dz / length, dt }, physics ? { obstacles, buoys, getWaterDepth } : { obstacles });
     system.update(dt, boat, elapsed);
     elapsed += dt;
     if (step % 30 === 0) assertSchoolFishLegal(system, `robot seed ${seed} step ${step}`);
@@ -355,4 +358,19 @@ test('a robot boat can herd school 0 into the bay at the mobile fish count in at
   for (const result of successes) assert.ok(result.elapsed <= 90);
   for (const result of successes) assert.ok(result.minClearance >= 0.3, `fish clearance ${result.minClearance}`);
   for (const result of results) assert.equal(result.total, 8, 'all 8 fish per school were simulated');
+});
+
+// R5-P 真实船体物理对照：把浅水/搁浅/浮标碰撞接入同一赶鱼机器人，验收线仍为每档 ≥4/5。
+test('the herd robot still succeeds with R5-P shallow-water and buoy physics enabled', async () => {
+  for (const fishPerSchool of [15, 8]) {
+    const results = [];
+    for (const seed of [1, 2026, 777, 424242, 9001]) {
+      results.push(await runRobot(seed, { fishPerSchool, physics: true }));
+    }
+    const successes = results.filter(result => result.success);
+    console.log(`robot herd results (R5-P physics, ${fishPerSchool} fish):`, results.map(result => result.success ? `${result.seed}:${result.elapsed.toFixed(1)}s` : `${result.seed}:fail(${result.inside}/${result.total})`).join(' '));
+    assert.ok(successes.length >= 4, `R5-P physics ${fishPerSchool} fish must succeed at least 4/5, got ${successes.length}/5: ${JSON.stringify(results)}`);
+    for (const result of successes) assert.ok(result.elapsed <= 90);
+    for (const result of results) assert.equal(result.total, fishPerSchool, `all ${fishPerSchool} fish of school 0 were simulated`);
+  }
 });

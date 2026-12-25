@@ -228,6 +228,12 @@ export function constrainFishToWater(fish, islands = [], previous = null) {
       x = clampedX;
     } else if (legalFishGroundAt(x, clampedZ, islands) !== false) {
       z = clampedZ;
+    } else if (legalFishGroundAt(clampedX, prevZ, islands) !== false) {
+      x = clampedX;
+      z = prevZ;
+    } else if (legalFishGroundAt(prevX, clampedZ, islands) !== false) {
+      x = prevX;
+      z = clampedZ;
     } else if (legalFishGroundAt(prevX, prevZ, islands) !== false) {
       x = prevX;
       z = prevZ;
@@ -267,12 +273,19 @@ export function auditFishWater(units = [], islands = []) {
   const stateCounts = {};
   for (const fish of units ?? []) {
     if (!fish) continue;
+    if (!Number.isFinite(fish.x) || !Number.isFinite(fish.z) || !Number.isFinite(fish.y)) {
+      if (fish.state) stateCounts[fish.state] = (stateCounts[fish.state] ?? 0) + 1;
+      violations.push({
+        schoolId: fish.schoolId, seed: fish.seed, state: fish.state, x: fish.x, y: fish.y, z: fish.z,
+        ground: null, shore: null, reasons: ['non-finite'],
+      });
+      continue;
+    }
     const ground = Math.max(groundHeightAt(fish.x, fish.z, islands), seabedHeightAt(fish.x, fish.z, islands));
     const shore = shoreDistanceAt(fish.x, fish.z, islands);
     const clearance = fish.y - ground;
     const display = fishDisplayY(fish, islands);
     const reasons = [];
-    if (!Number.isFinite(fish.x) || !Number.isFinite(fish.z) || !Number.isFinite(fish.y)) reasons.push('non-finite');
     if (Math.abs(fish.x) > FISH_HARD_BOUNDS || Math.abs(fish.z) > FISH_HARD_BOUNDS) reasons.push('world-bounds');
     if (ground > FISH_MIN_WATER_GROUND_Y + 1e-6) reasons.push('land-or-too-shallow');
     if (clearance < FISH_SEABED_CLEARANCE - 1e-6) reasons.push('seabed-penetration');

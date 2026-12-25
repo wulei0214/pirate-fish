@@ -131,6 +131,30 @@ test('rapid valid and invalid clicks deterministically set or clear the previous
   }
 });
 
+test('a click with no ocean hit (ray miss / sky) also clears the previous auto target', () => {
+  const harness = controlsHarness({ ocean: null, blockers: [], isNavigable: () => true });
+  const targets = [];
+  let cleared = 0;
+  const controls = bindControls({
+    canvas: harness.canvas,
+    camera: cameraAboveOrigin(),
+    keys: new Set(),
+    getOcean: () => null,
+    onTarget: point => targets.push(point),
+    onClearTarget: () => { cleared += 1; },
+    onZoom: () => {},
+    onReset: () => {},
+  });
+  try {
+    harness.click();
+    assert.equal(cleared, 1);
+    assert.equal(targets.length, 0);
+  } finally {
+    controls.dispose();
+    harness.restore();
+  }
+});
+
 test('real scene geometry blocks island, dock and buoy clicks while open water still targets', () => {
   const scene = new THREE.Scene();
   const { navigationBlockers } = createSceneWorld(scene, { shadows: false, shadowMapSize: 512, name: 'high' });
