@@ -50,12 +50,15 @@ export const SHADOW_ALPHA_MAX = 1;
 export const SHADOW_BASE_SCALE = 1.55;
 export const SHADOW_ASPECT = 0.62;
 
-// 海龟：围绕草床区域中心的闭合圆，速度 0.55 u/s，y = groundHeightAt + 0.35（±0.04 起伏）。
+// 海龟：围绕草床区域中心的闭合圆，速度 0.55 u/s，y = groundHeightAt + 0.35（±0.025 起伏）。
 export const TURTLE_SPEED = 0.55;
 export const TURTLE_CLEARANCE = 0.35;
-export const TURTLE_BOB_AMPLITUDE = 0.04;
+export const TURTLE_BOB_AMPLITUDE = 0.02;
 export const TURTLE_BOB_FREQUENCY = 0.9;
 export const TURTLE_FIN_SPEED = 2.1;
+// 鳍肢 Shader：只向上划（0→LIFT），不下摆穿海床；前后小幅划水。
+export const TURTLE_FIN_LIFT = 0.3;
+export const TURTLE_FIN_STROKE = 0.1;
 export const TURTLE_SHORE_MIN = 0.8;
 export const TURTLE_SHORE_MAX = 7.5;
 // 选路时使用更严格的内缩边界，给采样误差留余量（最终验证仍按 0.8–7.5）。
@@ -213,7 +216,7 @@ function mergeParts(parts, label) {
   return merged;
 }
 
-// 海鸥：身体 / 头 / 喙 / 尾 / 左右内翼 / 左右外翼合并为一个 BufferGeometry（约 60 三角/只）。
+// 海鸥：身体 / 头 / 喙 / 尾 / 左右内翼 / 左右外翼合并为一个 BufferGeometry（51 三角/只）。
 // 顶点属性 wing=1 标记翼部、wingSide=±1 标记左右（+x 为右）；翼根在 |x|≈0.10。
 export function createGullGeometry() {
   const parts = [];
@@ -240,18 +243,20 @@ export function createGullGeometry() {
   return mergeParts(parts, 'gull');
 }
 
-// 海龟：壳体 / 腹部 / 头 / 4 鳍 / 尾合并为一个 BufferGeometry（约 100 三角/只，明显大于普通鱼）。
+// 海龟：壳体 / 腹部 / 头 / 4 鳍 / 尾合并为一个 BufferGeometry（102 三角/只，明显大于普通鱼）。
+// 壳体压低到 top=0.32、腹部抬到 bottom=-0.21，使整只龟（含起伏与鳍肢）在浅水草床全程位于水面以下。
 // 顶点属性 fin=1 标记鳍肢、finSide=±1 标记左右（+x 为右）；鳍根在 |x|≈0.40。
 export function createTurtleGeometry() {
   const parts = [];
   parts.push(makePart(new THREE.SphereGeometry(1, 6, 4), {
-    color: '#5f7550', kind: 'fin', position: [0, 0.10, 0], scale: [0.62, 0.30, 0.86],
+    color: '#5f7550', kind: 'fin', position: [0, 0.07, 0], scale: [0.62, 0.25, 0.86],
   }));
   parts.push(makePart(new THREE.SphereGeometry(1, 6, 2), {
-    color: '#d8c79a', kind: 'fin', position: [0, -0.14, 0], scale: [0.50, 0.10, 0.72],
+    color: '#d8c79a', kind: 'fin', position: [0, -0.11, 0], scale: [0.50, 0.10, 0.72],
   }));
+  // 头部略抬、略收短（z 0.95→0.80）：浅水草床有坡度，避免头部下缘穿入前方较高的海床。
   parts.push(makePart(new THREE.SphereGeometry(0.19, 4, 3), {
-    color: '#78906a', kind: 'fin', position: [0, 0, 0.95], scale: [0.9, 0.8, 1.15],
+    color: '#78906a', kind: 'fin', position: [0, 0.06, 0.8], scale: [0.9, 0.75, 1.1],
   }));
   parts.push(makePart(new THREE.ConeGeometry(0.08, 0.3, 3), {
     color: '#78906a', kind: 'fin', position: [0, 0.02, -0.9], rotation: [-Math.PI / 2, 0, 0],
@@ -259,11 +264,11 @@ export function createTurtleGeometry() {
   for (const side of [1, -1]) {
     parts.push(makePart(new THREE.SphereGeometry(1, 4, 2), {
       color: '#6b825e', kind: 'fin', fin: 1, finSide: side,
-      position: [side * 0.82, -0.03, 0.42], rotation: [0, side * 0.35, 0], scale: [0.42, 0.045, 0.16],
+      position: [side * 0.82, 0, 0.42], rotation: [0, side * 0.35, 0], scale: [0.42, 0.04, 0.16],
     }));
     parts.push(makePart(new THREE.SphereGeometry(1, 4, 2), {
       color: '#6b825e', kind: 'fin', fin: 1, finSide: side,
-      position: [side * 0.64, -0.03, -0.52], rotation: [0, side * 0.5, 0], scale: [0.30, 0.045, 0.14],
+      position: [side * 0.64, 0, -0.52], rotation: [0, side * 0.5, 0], scale: [0.30, 0.04, 0.14],
     }));
   }
   return mergeParts(parts, 'turtle');
@@ -306,12 +311,22 @@ export function createTurtleMaterial(uTime) {
     const stroke = `${begin}
       float turtleWave = sin(uTime * ${TURTLE_FIN_SPEED.toFixed(2)} + aFinPhase + position.z * 1.2);
       float turtlePivot = max(abs(position.x) - 0.40, 0.0);
-      transformed.y += turtleWave * fin * turtlePivot * 0.55;
-      transformed.z += fin * finSide * turtleWave * turtlePivot * 0.18;`;
+      transformed.y += (0.5 + 0.5 * turtleWave) * fin * turtlePivot * ${TURTLE_FIN_LIFT.toFixed(2)};
+      transformed.z += fin * finSide * turtleWave * turtlePivot * ${TURTLE_FIN_STROKE.toFixed(2)};`;
     shader.vertexShader = `uniform float uTime;\nattribute float fin;\nattribute float finSide;\nattribute float aFinPhase;\n${shader.vertexShader.replace(begin, stroke)}`;
   };
   material.customProgramCacheKey = () => 'ambient-turtle-fin-v1';
   return material;
+}
+
+// 与 createTurtleMaterial 的顶点 Shader 保持同一公式：wave 为 sin(...) 值。
+// 鳍肢只获得向上的抬升（0..LIFT），不会低于静止姿态；stroke 为前后小幅划水。
+export function turtleFinOffset(x, fin, finSide, wave) {
+  const pivot = Math.max(Math.abs(x) - 0.40, 0);
+  return {
+    y: (0.5 + 0.5 * wave) * fin * pivot * TURTLE_FIN_LIFT,
+    z: fin * finSide * wave * pivot * TURTLE_FIN_STROKE,
+  };
 }
 
 export function createGullShadowMaterial() {
@@ -557,7 +572,7 @@ export function createAmbientLife({ world = null, islands = [], reefPlan = null,
       phaseOffset: wrap(angleOffset / (Math.PI * 2), 1),
       bobPhase: random() * Math.PI * 2,
       finPhase: random() * Math.PI * 2,
-      scale: index === 0 ? 1 : 0.92,
+        scale: index === 0 ? 0.95 : 0.9,
       x: 0, y: 0, yBase: 0, z: 0, heading: 0, phase: 0,
     };
   });

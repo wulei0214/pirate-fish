@@ -25,6 +25,8 @@ import {
   TURTLE_CLEARANCE,
   TURTLE_BOB_AMPLITUDE,
   TURTLE_FIN_SPEED,
+  TURTLE_FIN_LIFT,
+  TURTLE_FIN_STROKE,
   TURTLE_SHORE_MIN,
   TURTLE_SHORE_MAX,
   TURTLE_MIN_RADIUS,
@@ -53,6 +55,7 @@ import {
   isAmbientFishSiteValid,
   triangleCountOf,
   mulberry32,
+  turtleFinOffset,
 } from '../src/game/ambient-life.js';
 import { ISLANDS } from '../src/game/scene.js';
 import { PORT_LAYOUT, ISLAND_LAYOUTS } from '../src/game/scene-art.js';
@@ -610,10 +613,20 @@ test('S4 影子高度：水面 0.03、岛面 groundHeightAt+0.03', async () => {
     assert.ok(groundHeightAt(x, z, ISLANDS) < 0, `(${x}, ${z}) is over water`);
     assert.equal(gullShadowYAt(x, z, ISLANDS), SHADOW_WATER_Y);
   }
-  // 岛面阴影高于水面阴影；地面高度变化时逐点查询。
-  const beach = [ISLANDS[1].x + 10, ISLANDS[1].z];
-  const beachGround = groundHeightAt(beach[0], beach[1], ISLANDS);
-  if (beachGround > 0) assert.ok(gullShadowYAt(beach[0], beach[1], ISLANDS) >= SHADOW_WATER_Y);
+  // 路线上的真实陆地样本：影子 y 必须 = groundHeightAt + offset（高于水面值），不允许条件跳过。
+  const { ambient } = await makeAmbient();
+  let landSamples = 0;
+  for (let k = 0; k < 200 && landSamples < 20; k += 1) {
+    ambient.update(10 + k * 0.35, DT);
+    for (const gull of ambient.getState().gulls) {
+      if (!gull.overWater && gull.groundHeight > 0.05) {
+        assert.ok(Math.abs(gullShadowYAt(gull.x, gull.z, ISLANDS) - (gull.groundHeight + SHADOW_GROUND_OFFSET)) < 1e-9);
+        assert.ok(gullShadowYAt(gull.x, gull.z, ISLANDS) > SHADOW_WATER_Y);
+        landSamples += 1;
+      }
+    }
+  }
+  assert.ok(landSamples >= 5, `gull routes must produce real land shadow samples, got ${landSamples}`);
 });
 
 test('S5 影子随高度变大变淡（尺寸与逐实例透明度）', async () => {
@@ -871,6 +884,61 @@ test('T6 海龟不穿岛/海床、不离开浅水', async () => {
   }
 });
 
+test('T10 海龟鳍肢/头部/壳顶相对实际海床与水面：鳍肢不下摆穿沙、整只龟保持水下', async () => {
+  assert.ok(TURTLE_FIN_LIFT > 0 && TURTLE_FIN_STROKE >= 0);
+  for (const x of [0.6, 0.9, 1.2]) {
+    for (const wave of [-1, -0.5, 0, 0.5, 1]) {
+      assert.ok(turtleFinOffset(x, 1, 1, wave).y >= 0, 'fin shader only lifts (never dips below rest pose)');
+      assert.ok(turtleFinOffset(x, 1, -1, wave).y >= 0);
+    }
+  }
+  const { ambient } = await makeAmbient();
+  const geometry = createTurtleGeometry();
+  const pos = geometry.attributes.position;
+  const finAttr = geometry.attributes.fin;
+  const sideAttr = geometry.attributes.finSide;
+  const verts = [];
+  for (let i = 0; i < pos.count; i += 1) {
+    verts.push({ x: pos.getX(i), y: pos.getY(i), z: pos.getZ(i), fin: finAttr.getX(i), side: sideAttr.getX(i) });
+  }
+  for (const turtle of ambient.getState().turtles) {
+    let minFin = Infinity;
+    let minBody = Infinity;
+    let maxY = -Infinity;
+    const period = (Math.PI * 2 * turtle.radius) / TURTLE_SPEED;
+    const N = 240;
+    for (let k = 0; k < N; k += 1) {
+      const time = (k / N) * period;
+      const uTime = 10 + time;
+      ambient.update(uTime, DT);
+      const st = ambient.getState().turtles[turtle.index];
+      const cos = Math.cos(st.heading);
+      const sin = Math.sin(st.heading);
+      for (const v of verts) {
+        let oy = 0;
+        let oz = 0;
+        if (v.fin === 1) {
+          const wave = Math.sin(uTime * TURTLE_FIN_SPEED + turtle.finPhase + v.z * 1.2);
+          const off = turtleFinOffset(v.x, 1, v.side, wave);
+          oy = off.y;
+          oz = off.z;
+        }
+        const lz = v.z + oz;
+        const wx = st.x + (cos * v.x + sin * lz) * turtle.scale;
+        const wz = st.z + (-sin * v.x + cos * lz) * turtle.scale;
+        const wy = st.y + (v.y + oy) * turtle.scale;
+        const clearance = wy - groundHeightAt(wx, wz, ISLANDS);
+        if (v.fin === 1) minFin = Math.min(minFin, clearance);
+        else minBody = Math.min(minBody, clearance);
+        maxY = Math.max(maxY, wy);
+      }
+    }
+    assert.ok(minFin >= 0.02, `turtle ${turtle.bedId} fin clearance ${minFin}`);
+    assert.ok(minBody >= 0.02, `turtle ${turtle.bedId} body clearance ${minBody}`);
+    assert.ok(maxY <= -0.05, `turtle ${turtle.bedId} stays below water surface, max y ${maxY}`);
+  }
+});
+
 test('T7 海龟相位不同、两岛分离、不同时重叠', async () => {
   const { ambient } = await makeAmbient();
   const state = ambient.getState();
@@ -924,8 +992,8 @@ test('T9 海龟鳍肢动画 Shader 与材质/aboveWater 分类', async () => {
   assert.match(shader.vertexShader, /attribute float finSide;/);
   assert.match(shader.vertexShader, /attribute float aFinPhase;/);
   assert.match(shader.vertexShader, /float turtleWave = sin\(uTime \* 2\.10 \+ aFinPhase \+ position\.z \* 1\.2\);/);
-  assert.match(shader.vertexShader, /transformed\.y \+= turtleWave \* fin \* turtlePivot \* 0\.55;/);
-  assert.match(shader.vertexShader, /transformed\.z \+= fin \* finSide \* turtleWave \* turtlePivot \* 0\.18;/);
+  assert.match(shader.vertexShader, new RegExp(`transformed\\.y \\+= \\(0\\.5 \\+ 0\\.5 \\* turtleWave\\) \\* fin \\* turtlePivot \\* ${TURTLE_FIN_LIFT.toFixed(2).replace('.', '\\.')};`));
+  assert.match(shader.vertexShader, new RegExp(`transformed\\.z \\+= fin \\* finSide \\* turtleWave \\* turtlePivot \\* ${TURTLE_FIN_STROKE.toFixed(2).replace('.', '\\.')};`));
   assert.match(material.customProgramCacheKey(), /ambient-turtle-fin/);
   material.dispose();
 
