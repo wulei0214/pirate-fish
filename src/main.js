@@ -85,7 +85,7 @@ const BOOST_CAMERA_FOLLOW_RATE = 6;
 let currentIsland = '主港岛';
 let boatObject = null;
 const boatWakeTrail = createWakeTrail();
-// R4A A/B 对照：默认 A（保留尾带并压到 0.30）；B 隐藏尾带但保留 updateBoatWakeTrail 调用。
+// R4A A/B 对照：默认 B（仅点状泡沫，隐藏尾带）；A 可切回对照（保留尾带并压到 0.30）；更新接口保留。
 let wakeVariant = WAKE_VARIANT_DEFAULT;
 function applyWakeVariant() {
   applyWakeTrailVariant(boatObject?.userData.wakeTrail ?? null, wakeVariant);

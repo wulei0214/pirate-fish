@@ -34,8 +34,9 @@ export const WAKE_SPLASH_SIDE_MAX = 1.45;
 export const WAKE_FOAM_MAX_STEP = 0.25;
 // 浅白、淡青白：通过实例色 + alpha 叠加，不用高不透明纯白。
 export const WAKE_FOAM_COLORS = Object.freeze([0xf2fbff, 0xe6f6fb, 0xdff3f8, 0xeef9ff]);
-// TASK-03 A/B 对照：A = 保留连续尾带并压到 0.30；B = 隐藏尾带（尾浪臂共用材质随之隐藏）。
-export const WAKE_VARIANT_DEFAULT = 'a';
+// TASK-03 A/B 对照：默认 B（仅点状泡沫，隐藏连续尾带；尾浪臂随父级隐藏）；
+// A = 保留连续尾带并压到 0.30（可用 setWakeVariant('a') 切回对照）。
+export const WAKE_VARIANT_DEFAULT = 'b';
 export const WAKE_TRAIL_OPACITY_A = 0.30;
 export const WAKE_TRAIL_BASE_OPACITY = 0.78;
 

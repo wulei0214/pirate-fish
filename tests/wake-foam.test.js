@@ -20,6 +20,7 @@ import {
   WAKE_SPLASH_MIN_LIFETIME,
   WAKE_SPLASH_MAX_LIFETIME,
   WAKE_TRAIL_OPACITY_A,
+  WAKE_TRAIL_BASE_OPACITY,
   WAKE_VARIANT_DEFAULT,
   createWakeFoamSystem,
   applyWakeVariant,
@@ -616,11 +617,11 @@ test('16. aboveWater === true；首帧前创建、紧随尾迹更新、不进入
   assert.match(main, /trailVisible:/);
   assert.match(main, /trailOpacity:/);
   assert.match(main, /getWakeFoamParticles: \(\) => wakeFoam\.getParticles\(\)/);
-  assert.equal(WAKE_VARIANT_DEFAULT, 'a');
+  assert.equal(WAKE_VARIANT_DEFAULT, 'b');
   assert.match(main, /let wakeVariant = WAKE_VARIANT_DEFAULT;/);
 });
 
-test('17. 无活跃粒子时网格隐藏；A/B 方案（A 尾带 0.30、B 隐藏尾带）', () => {
+test('17. 无活跃粒子时网格隐藏；A/B 方案（默认 B 隐藏尾带、A 尾带 0.30）', () => {
   const system = createWakeFoamSystem({ seed: 61 });
   // 速度 ≤ 2.5：本用例只验证可见性，不让水花参与。
   const boat = boatAt(0, 0, 2);
@@ -635,20 +636,26 @@ test('17. 无活跃粒子时网格隐藏；A/B 方案（A 尾带 0.30、B 隐藏
   system.update([], 3, boat);
   assert.equal(system.mesh.visible, false);
   assert.equal(system.getStats().active, 0);
-  // A/B 方案：A 保留尾带并压到 0.30（0.25–0.35）；B 隐藏尾带（尾浪臂共用材质）
-  const trail = { visible: true, material: { opacity: 0.78 } };
+  // A/B 方案：默认 B = 隐藏尾带（尾浪臂随父级隐藏），材质 opacity 保持基准 0.78；
+  // A = 保留尾带并压到 0.30（0.25–0.35），可随时切回对照。
+  const trail = { visible: true, material: { opacity: WAKE_TRAIL_BASE_OPACITY } };
+  assert.equal(WAKE_VARIANT_DEFAULT, 'b');
   assert.equal(normalizeWakeVariant('a'), 'a');
   assert.equal(normalizeWakeVariant('b'), 'b');
   assert.equal(normalizeWakeVariant('nonsense'), 'a');
+  // 默认值（B）应用后：尾带隐藏、opacity 保持 0.78（更新接口仍在 main 中每帧调用）
+  assert.equal(applyWakeVariant(trail, WAKE_VARIANT_DEFAULT), true);
+  assert.equal(trail.visible, false);
+  assert.equal(trail.material.opacity, WAKE_TRAIL_BASE_OPACITY);
+  // 切回 A 对照：尾带可见、opacity 0.30
   assert.equal(applyWakeVariant(trail, 'a'), true);
   assert.equal(trail.visible, true);
   assert.ok(trail.material.opacity >= 0.25 && trail.material.opacity <= 0.35);
   assert.equal(trail.material.opacity, WAKE_TRAIL_OPACITY_A);
+  // 再切回 B：隐藏并恢复基准 opacity
   applyWakeVariant(trail, 'b');
   assert.equal(trail.visible, false);
-  applyWakeVariant(trail, 'a');
-  assert.equal(trail.visible, true);
-  assert.equal(trail.material.opacity, WAKE_TRAIL_OPACITY_A);
+  assert.equal(trail.material.opacity, WAKE_TRAIL_BASE_OPACITY);
   assert.equal(applyWakeVariant(null, 'a'), false);
   // main.js debug 接线
   const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
