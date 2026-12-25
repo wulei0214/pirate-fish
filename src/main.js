@@ -17,6 +17,7 @@ import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat
 import { loadPalmVisual } from './game/palm-model.js';
 import { createFishSystem } from './game/fish-school.js';
 import { createSplashSystem } from './game/splash-particles.js';
+import { createWakeFoamSystem, applyWakeVariant as applyWakeTrailVariant, normalizeWakeVariant, WAKE_VARIANT_DEFAULT } from './game/wake-foam.js';
 import { bindControls } from './game/controls.js';
 import { advanceFrameMark, shouldRenderFrame } from './game/render-budget.js';
 import {
@@ -65,6 +66,8 @@ ocean.position.y = 0;
 world.add(ocean);
 // R1c-01：鱼群惊散水花（在首帧 renderUnderwater() 扫描之前创建；aboveWater=true，不进水下 Pass）。
 const splashSystem = createSplashSystem({ world, quality, seed: 0x51a5b1 });
+// R4A：点状 V 形泡沫尾迹（同样在首帧 renderUnderwater() 扫描之前创建；aboveWater=true，不进水下 Pass）。
+const wakeFoam = createWakeFoamSystem({ world, seed: 0x7a4e0f });
 
 const boat = createBoatState(START_POSITION);
 const keys = new Set();
@@ -82,6 +85,11 @@ const BOOST_CAMERA_FOLLOW_RATE = 6;
 let currentIsland = '主港岛';
 let boatObject = null;
 const boatWakeTrail = createWakeTrail();
+// R4A A/B 对照：默认 A（保留尾带并压到 0.30）；B 隐藏尾带但保留 updateBoatWakeTrail 调用。
+let wakeVariant = WAKE_VARIANT_DEFAULT;
+function applyWakeVariant() {
+  applyWakeTrailVariant(boatObject?.userData.wakeTrail ?? null, wakeVariant);
+}
 let fishSystem = null;
 const codex = loadCodexState();
 const herd = createHerdState();
@@ -217,6 +225,7 @@ function updateBoat(dt) {
     boatObject.rotation.set(pose.pitch, boat.heading, pose.roll);
     updateBoatWake(boatObject, boat.speed);
     updateBoatWakeTrail(boatObject.userData.wakeTrail, updateWakeTrail(boatWakeTrail, boat, time), time);
+    wakeFoam.update(boatWakeTrail.points, time, boat);
   }
   updateIslandStatus();
 }
@@ -379,6 +388,20 @@ window.__pirateGame = {
   }),
   getSchoolStatus: () => fishSystem?.getSchoolStatus() ?? [],
   getSplashState: () => splashSystem.getStats(),
+  // R4A 证据/调试：点状泡沫状态（含 A/B 方案与连续尾带当前可见性/不透明度）。
+  getWakeFoamState: () => ({
+    ...wakeFoam.getStats(),
+    variant: wakeVariant,
+    trailVisible: boatObject?.userData.wakeTrail?.visible ?? null,
+    trailOpacity: boatObject?.userData.wakeTrail?.material?.opacity ?? null,
+  }),
+  getWakeFoamParticles: () => wakeFoam.getParticles(),
+  setWakeVariant: variant => {
+    wakeVariant = normalizeWakeVariant(variant);
+    applyWakeVariant();
+    return wakeVariant;
+  },
+  getWakeVariant: () => wakeVariant,
   clearCodex: () => {
     clearCodexState(codex);
     persistCodexState(codex);
@@ -451,6 +474,7 @@ async function start() {
   boatObject = visual;
   fishSystem = fish;
   world.add(boatObject);
+  applyWakeVariant();
   boatObject.position.set(boat.x, .06, boat.z);
   document.querySelector('#loading').style.display = 'none';
 
