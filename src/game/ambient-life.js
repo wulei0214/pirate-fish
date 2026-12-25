@@ -50,7 +50,7 @@ export const SHADOW_ALPHA_MAX = 1;
 export const SHADOW_BASE_SCALE = 1.55;
 export const SHADOW_ASPECT = 0.62;
 
-// 海龟：围绕草床区域中心的闭合圆，速度 0.55 u/s，y = groundHeightAt + 0.35（±0.025 起伏）。
+// 海龟：围绕草床区域中心的闭合圆，速度 0.55 u/s，y = groundHeightAt + 0.35（±0.02 起伏）。
 export const TURTLE_SPEED = 0.55;
 export const TURTLE_CLEARANCE = 0.35;
 export const TURTLE_BOB_AMPLITUDE = 0.02;
