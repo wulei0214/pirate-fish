@@ -1,0 +1,300 @@
+{
+  "tag": "R5-P",
+  "script": "lead-perf.mjs",
+  "capturedAt": "2026-12-25T10:28:36.723Z",
+  "baseUrl": "http://127.0.0.1:5194/",
+  "seed": "0x2f6e2b1",
+  "environment": {
+    "url": "http://127.0.0.1:5194/?r5p-perf-1798194517423",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "focused": true,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "targetFps": 60,
+    "meshes": 205,
+    "scriptSrc": [
+      "http://127.0.0.1:5194/assets/index-DzV4oBUR.js"
+    ],
+    "programs": 48
+  },
+  "windows": {
+    "idle-10s": {
+      "label": "idle-10s",
+      "seconds": 10,
+      "fps": 60.1,
+      "renderedFrames": 606,
+      "actualSeconds": 10.083,
+      "frameIntervals": {
+        "count": 605,
+        "meanMs": 16.666,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 17,
+        "over25ms": 0
+      },
+      "rafIntervals": {
+        "count": 1210,
+        "meanMs": 8.333,
+        "medianMs": 8.3,
+        "p95Ms": 8.5,
+        "maxMs": 9,
+        "over25ms": 0
+      },
+      "main": {
+        "calls": 326,
+        "triangles": 230389
+      },
+      "underwater": {
+        "calls": 53,
+        "triangles": 94768
+      },
+      "programs": [
+        48
+      ],
+      "visibilityOk": false,
+      "samples": {
+        "count": 47,
+        "first": {
+          "t": 6429.8,
+          "boat": {
+            "x": -8,
+            "z": 0,
+            "speed": 0
+          },
+          "depth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "mainCalls": 326,
+          "mainTris": 230389,
+          "uwCalls": 53,
+          "uwTris": 94768,
+          "programs": 48,
+          "visible": "visible",
+          "focused": true,
+          "keys": 0,
+          "autoTarget": false,
+          "fishStates": {
+            "total": 90,
+            "animated": 0,
+            "instanced": 90,
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0,
+            "clipCount": 0
+          }
+        },
+        "last": {
+          "t": 16297.8,
+          "boat": {
+            "x": -8,
+            "z": 0,
+            "speed": 0
+          },
+          "depth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "mainCalls": 326,
+          "mainTris": 230389,
+          "uwCalls": 53,
+          "uwTris": 94768,
+          "programs": 48,
+          "visible": "visible",
+          "focused": false,
+          "keys": 0,
+          "autoTarget": false,
+          "fishStates": {
+            "total": 90,
+            "animated": 0,
+            "instanced": 90,
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0,
+            "clipCount": 0
+          }
+        }
+      },
+      "startPhysics": {
+        "boat": {
+          "x": -8,
+          "z": 0,
+          "heading": 3.141592653589793,
+          "speed": 0,
+          "centerDepth": 2.4146458472579,
+          "minHullDepth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "stateCounts": {
+            "school": 90
+          }
+        }
+      },
+      "endPhysics": {
+        "boat": {
+          "x": -8,
+          "z": 0,
+          "heading": 3.141592653589793,
+          "speed": 0,
+          "centerDepth": 2.4146458472579,
+          "minHullDepth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "stateCounts": {
+            "school": 90
+          }
+        }
+      }
+    },
+    "moving-keyD-10s": {
+      "label": "moving-keyD-10s",
+      "seconds": 10,
+      "fps": 60.15,
+      "renderedFrames": 604,
+      "actualSeconds": 10.041,
+      "frameIntervals": {
+        "count": 603,
+        "meanMs": 16.652,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 25,
+        "over25ms": 0
+      },
+      "rafIntervals": {
+        "count": 1205,
+        "meanMs": 8.34,
+        "medianMs": 8.3,
+        "p95Ms": 8.5,
+        "maxMs": 16.7,
+        "over25ms": 0
+      },
+      "main": {
+        "calls": 327,
+        "triangles": 231413
+      },
+      "underwater": {
+        "calls": 53,
+        "triangles": 94768
+      },
+      "programs": [
+        48,
+        49
+      ],
+      "visibilityOk": true,
+      "samples": {
+        "count": 47,
+        "first": {
+          "t": 16528.8,
+          "boat": {
+            "x": -7.99828807140812,
+            "z": -0.08088837111890268,
+            "speed": 0.6934037855785875
+          },
+          "depth": 2.013197359156802,
+          "shallowFactor": 1,
+          "mainCalls": 326,
+          "mainTris": 230389,
+          "uwCalls": 53,
+          "uwTris": 94768,
+          "programs": 48,
+          "visible": "visible",
+          "focused": true,
+          "keys": 1,
+          "autoTarget": false,
+          "fishStates": {
+            "total": 90,
+            "animated": 0,
+            "instanced": 90,
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0,
+            "clipCount": 0
+          }
+        },
+        "last": {
+          "t": 26379.1,
+          "boat": {
+            "x": 12.963773642367599,
+            "z": -5.849061442042049,
+            "speed": 0.561554504393888
+          },
+          "depth": 0.6071481994001842,
+          "shallowFactor": 0.12467318399450425,
+          "mainCalls": 327,
+          "mainTris": 231413,
+          "uwCalls": 53,
+          "uwTris": 94768,
+          "programs": 49,
+          "visible": "visible",
+          "focused": true,
+          "keys": 1,
+          "autoTarget": false,
+          "fishStates": {
+            "total": 90,
+            "animated": 0,
+            "instanced": 90,
+            "fleeing": 9,
+            "recovering": 6,
+            "pending": 0,
+            "clipCount": 0
+          }
+        }
+      },
+      "startPhysics": {
+        "boat": {
+          "x": -8,
+          "z": 0,
+          "heading": 3.141592653589793,
+          "speed": 0,
+          "centerDepth": 2.4146458472579,
+          "minHullDepth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "stateCounts": {
+            "school": 90
+          }
+        }
+      },
+      "endPhysics": {
+        "boat": {
+          "x": 12.963773642367599,
+          "z": -5.849061442042049,
+          "heading": 1.5711046297017626,
+          "speed": 0.561554504393888,
+          "centerDepth": 0.6567240136514053,
+          "minHullDepth": 0.6071481994001842,
+          "shallowFactor": 0.12467318399450425,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "stateCounts": {
+            "school": 75,
+            "flee": 9,
+            "recover": 4,
+            "regroup": 2
+          }
+        }
+      }
+    }
+  },
+  "consoleErrors": [],
+  "ok": true,
+  "raised": "raised:10856"
+}

@@ -1,0 +1,4276 @@
+{
+  "tag": "R5-P",
+  "script": "lead-capture.mjs",
+  "capturedAt": "2026-12-25T10:27:07.053Z",
+  "baseUrl": "http://127.0.0.1:5194/",
+  "seed": "0x2f6e2b1",
+  "environment": {
+    "url": "http://127.0.0.1:5194/?r5p-nav-1798194427658",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "focused": true,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "targetFps": 60,
+    "meshes": 205,
+    "scriptSrc": [
+      "http://127.0.0.1:5194/assets/index-DzV4oBUR.js"
+    ],
+    "programs": 48
+  },
+  "navigation": [
+    {
+      "type": "valid",
+      "label": "open sea (0,30)",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 752.1,
+          "y": 710.5,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea (0,30)",
+        "boat": {
+          "x": -7.998733172437991,
+          "z": -0.06938679751518785,
+          "speed": 0.6402936968212214,
+          "heading": 3.1084795473923896,
+          "headingVelocity": -0.3084635663326005,
+          "velocity": {
+            "x": 0.021198238785041672,
+            "z": -0.639942694982448
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.429730726992865,
+          "minHullDepth": 2.012277424104026,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.0000024328872994880543,
+            "z": 30.000001191251823
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.0000024328872994880543,
+          "z": 30.000001191251823
+        },
+        "t": 7695.1
+      },
+      "pass": true
+    },
+    {
+      "type": "island",
+      "label": "main port interior",
+      "point": [
+        -22,
+        0.45,
+        17
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 574.8,
+          "y": 622.4,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "main port interior",
+        "boat": {
+          "x": -7.838892615410712,
+          "z": -0.9533928898791151,
+          "speed": 0.7795999336053877,
+          "heading": 2.833613225971248,
+          "headingVelocity": -0.24251409930981405,
+          "velocity": {
+            "x": 0.2363230561372085,
+            "z": -0.7429182119288062
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.5845640607448357,
+          "minHullDepth": 2.1975350757409804,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 8752.9
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 750.6,
+          "y": 718,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -7.774158810432926,
+          "z": -1.1314520982400635,
+          "speed": 0.6399737059192302,
+          "heading": 2.745694624005008,
+          "headingVelocity": -0.30830497886173336,
+          "velocity": {
+            "x": 0.24679748355358724,
+            "z": -0.5904721385295078
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.59738780684517,
+          "minHullDepth": 2.24031126494781,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.0005663412003089744,
+            "z": 29.99953717899773
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.0005663412003089744,
+          "z": 29.99953717899773
+        },
+        "t": 9710.1
+      },
+      "pass": true
+    },
+    {
+      "type": "shore",
+      "label": "main port shallow shore",
+      "point": [
+        -11,
+        0.05,
+        17
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 662,
+          "y": 626.7,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "main port shallow shore",
+        "boat": {
+          "x": -7.735217319583385,
+          "z": -1.2177500531031031,
+          "speed": 0.25342045759203297,
+          "heading": 2.688507978388314,
+          "headingVelocity": -0.23877159738047293,
+          "velocity": {
+            "x": 0.11093253647765651,
+            "z": -0.22785061043760402
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.599841096582204,
+          "minHullDepth": 2.2615739992250545,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 9914.4
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 750.2,
+          "y": 719,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -7.687327861054199,
+          "z": -1.3071328223543477,
+          "speed": 0.8003799348487256,
+          "heading": 2.6261783516130164,
+          "headingVelocity": -0.3411978693580971,
+          "velocity": {
+            "x": 0.39450356472825726,
+            "z": -0.6964014485375143
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6003569974200436,
+          "minHullDepth": 2.2866621064531163,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.0028157068693869577,
+            "z": 29.995957486400474
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.0028157068693869577,
+          "z": 29.995957486400474
+        },
+        "t": 10110.9
+      },
+      "pass": true
+    },
+    {
+      "type": "dock",
+      "label": "dock plank",
+      "point": [
+        -9.12,
+        0.55,
+        17.1
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 676.6,
+          "y": 626.7,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "dock plank",
+        "boat": {
+          "x": -7.621586041997906,
+          "z": -1.4155006206743697,
+          "speed": 0.41380011128583827,
+          "heading": 2.5677060584365683,
+          "headingVelocity": -0.2429782026918596,
+          "velocity": {
+            "x": 0.22465211890541717,
+            "z": -0.34750821223602535
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6027582707261896,
+          "minHullDepth": 2.3227711888746483,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 10310.7
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 749.5,
+          "y": 720.3,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -7.54481187756924,
+          "z": -1.5249268914590477,
+          "speed": 0.9613685560863141,
+          "heading": 2.504061337983524,
+          "headingVelocity": -0.3483388487883547,
+          "velocity": {
+            "x": 0.5722195452885421,
+            "z": -0.7725246226634195
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6077190093691214,
+          "minHullDepth": 2.3618960651033047,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.004967916515124984,
+            "z": 29.99390457047325
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.004967916515124984,
+          "z": 29.99390457047325
+        },
+        "t": 10511.5
+      },
+      "pass": true
+    },
+    {
+      "type": "buoy",
+      "label": "harbor-green buoy",
+      "point": [
+        -4,
+        0.48,
+        10.5
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 716.6,
+          "y": 582,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "harbor-green buoy",
+        "boat": {
+          "x": -7.440253412441852,
+          "z": -1.6567775476205748,
+          "speed": 0.5361162502069547,
+          "heading": 2.44059404662208,
+          "headingVelocity": -0.23678743303985206,
+          "velocity": {
+            "x": 0.345784871644288,
+            "z": -0.40969922660155134
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6173784947722423,
+          "minHullDepth": 2.4119984650380317,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 10728.3
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 748.2,
+          "y": 722,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -7.3343955737926025,
+          "z": -1.7732088307306355,
+          "speed": 1.0811826825057584,
+          "heading": 2.3769243077249076,
+          "headingVelocity": -0.35370667540021666,
+          "velocity": {
+            "x": 0.7485002963130145,
+            "z": -0.7801943984480257
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6296668684671736,
+          "minHullDepth": 2.456836620646756,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.007487195954306539,
+            "z": 29.992718647298457
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.007487195954306539,
+          "z": 29.992718647298457
+        },
+        "t": 10927.6
+      },
+      "pass": true
+    },
+    {
+      "type": "island",
+      "label": "coral atoll interior",
+      "point": [
+        18,
+        0.4,
+        17
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 891.9,
+          "y": 629.4,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "coral atoll interior",
+        "boat": {
+          "x": -7.203557593458311,
+          "z": -1.9011255378582246,
+          "speed": 0.6932734713613803,
+          "heading": 2.316673320322242,
+          "headingVelocity": -0.24746573392976082,
+          "velocity": {
+            "x": 0.5092045415306583,
+            "z": -0.4704666204716448
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6475940942300316,
+          "minHullDepth": 2.5043777954385087,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 11127.8
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 746.5,
+          "y": 723.7,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -7.043733592378011,
+          "z": -2.03716452431119,
+          "speed": 1.26,
+          "heading": 2.245183183597726,
+          "headingVelocity": -0.3630642000967796,
+          "velocity": {
+            "x": 0.984173344428774,
+            "z": -0.7867673278141901
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.67245280437714,
+          "minHullDepth": 2.549916632294685,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.010272737910366501,
+            "z": 29.991750053330886
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.010272737910366501,
+          "z": 29.991750053330886
+        },
+        "t": 11343.4
+      },
+      "pass": true
+    },
+    {
+      "type": "island",
+      "label": "rock ridge interior",
+      "point": [
+        21,
+        0.5,
+        -19
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 912.9,
+          "y": 377.4,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "rock ridge interior",
+        "boat": {
+          "x": -6.877137638422591,
+          "z": -2.161566000368116,
+          "speed": 0.8196866267084106,
+          "heading": 2.1837628560321174,
+          "headingVelocity": -0.25209764001747414,
+          "velocity": {
+            "x": 0.6704585661605015,
+            "z": -0.4715628028869726
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.700990018993896,
+          "minHullDepth": 2.581986375608679,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 11546.1
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 744.2,
+          "y": 725.5,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -6.699284341845445,
+          "z": -2.2770196524567456,
+          "speed": 1.2600000000000002,
+          "heading": 2.1171411994391787,
+          "headingVelocity": -0.36400000000000005,
+          "velocity": {
+            "x": 1.0765809323082387,
+            "z": -0.6546552498760888
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.7333831336297174,
+          "minHullDepth": 2.598637692722487,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.013513144619103634,
+            "z": 29.991616512795172
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.013513144619103634,
+          "z": 29.991616512795172
+        },
+        "t": 11743.3
+      },
+      "pass": true
+    },
+    {
+      "type": "island",
+      "label": "palm sandbar interior",
+      "point": [
+        -56,
+        0.4,
+        14
+      ],
+      "expect": "blocked",
+      "clicked": {
+        "screen": {
+          "x": 292.5,
+          "y": 613.7,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "palm sandbar interior",
+        "boat": {
+          "x": -6.518321071405532,
+          "z": -2.379049623700127,
+          "speed": 0.8194465841970917,
+          "heading": 2.055769285381805,
+          "headingVelocity": -0.2520397222418299,
+          "velocity": {
+            "x": 0.7249541956147134,
+            "z": -0.3820132440281424
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.767661767492433,
+          "minHullDepth": 2.601508222727006,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 11944.4
+      },
+      "pass": true
+    },
+    {
+      "type": "valid",
+      "label": "open sea again",
+      "point": [
+        0,
+        0,
+        30
+      ],
+      "expect": "water",
+      "clicked": {
+        "screen": {
+          "x": 741.4,
+          "y": 727,
+          "inView": true,
+          "element": {
+            "tag": "CANVAS",
+            "id": "game-canvas",
+            "cls": ""
+          }
+        }
+      },
+      "after": {
+        "label": "open sea again",
+        "boat": {
+          "x": -6.327346441001055,
+          "z": -2.47078515838339,
+          "speed": 1.2600000000000002,
+          "heading": 1.9891899578086096,
+          "headingVelocity": -0.36400000000000005,
+          "velocity": {
+            "x": 1.1513158973812498,
+            "z": -0.5119293939960936
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.8044539900834082,
+          "minHullDepth": 2.610367756645553,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.01505343488558715,
+            "z": 29.993064319760038
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.01505343488558715,
+          "z": 29.993064319760038
+        },
+        "t": 12143.7
+      },
+      "pass": true
+    }
+  ],
+  "autoObstacle": {
+    "click": {
+      "screen": {
+        "x": 687.9,
+        "y": 400.7,
+        "inView": true,
+        "element": {
+          "tag": "CANVAS",
+          "id": "game-canvas",
+          "cls": ""
+        }
+      }
+    },
+    "start": {
+      "label": "auto target set",
+      "boat": {
+        "x": -9.000000075495644,
+        "z": 23.930597056000046,
+        "speed": 0.6403199999999738,
+        "heading": 3.141594194857588,
+        "headingVelocity": 0.000007188258208840381,
+        "velocity": {
+          "x": -9.869045942392288e-7,
+          "z": -0.6403199999992133
+        },
+        "boostProgress": 0,
+        "effectiveMaxSpeed": 4.5,
+        "boosting": false,
+        "centerDepth": 0.9618443573241956,
+        "minHullDepth": 0.7929797436540327,
+        "shallowFactor": 0.37923626170506386,
+        "navigable": true
+      },
+      "fish": {
+        "total": 90,
+        "violations": 0,
+        "minClearance": 0.35,
+        "minShore": 1,
+        "maxGround": -0.8,
+        "stateCounts": {
+          "school": 90
+        },
+        "violationSamples": []
+      },
+      "buoys": [
+        {
+          "x": -4,
+          "z": 10.5,
+          "radius": 0.48
+        },
+        {
+          "x": -1.5,
+          "z": 10.2,
+          "radius": 0.48
+        },
+        {
+          "x": 1,
+          "z": 10.2,
+          "radius": 0.48
+        },
+        {
+          "x": 3.5,
+          "z": 10.5,
+          "radius": 0.48
+        }
+      ],
+      "navigation": {
+        "blockerCount": 8,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "markerVisible": true
+      },
+      "autoTarget": {
+        "x": -9.000131121281374,
+        "z": 10.000089013925134
+      },
+      "t": 3394.3
+    },
+    "samples": [
+      {
+        "t": 3611,
+        "x": -9.000000604438071,
+        "z": 23.71120246400071,
+        "speed": 1.3331199999998995,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7772984049463757,
+        "fishViolations": 0
+      },
+      {
+        "t": 3829,
+        "x": -9.000001790018299,
+        "z": 23.38632009312759,
+        "speed": 1.477578747831668,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.758608838795378,
+        "fishViolations": 0
+      },
+      {
+        "t": 4045.2,
+        "x": -9.000003257330555,
+        "z": 23.077365808496683,
+        "speed": 1.3871002687553011,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7456163809063427,
+        "fishViolations": 0
+      },
+      {
+        "t": 4250.1,
+        "x": -9.000004787434825,
+        "z": 22.806223604355836,
+        "speed": 1.3328697534097766,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7377820188392196,
+        "fishViolations": 0
+      },
+      {
+        "t": 4461.5,
+        "x": -9.000006606841724,
+        "z": 22.521528788227947,
+        "speed": 1.298678627587088,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.732868036590337,
+        "fishViolations": 0
+      },
+      {
+        "t": 4679.7,
+        "x": -9.00000857640883,
+        "z": 22.241866338282456,
+        "speed": 1.2854745734050528,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.731088585527425,
+        "fishViolations": 0
+      },
+      {
+        "t": 4894.7,
+        "x": -9.000010689933593,
+        "z": 21.963271649063497,
+        "speed": 1.2906444436032412,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7320811608133047,
+        "fishViolations": 0
+      },
+      {
+        "t": 5111.8,
+        "x": -9.000012957328448,
+        "z": 21.68128613846902,
+        "speed": 1.3129733691697478,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7356606953913227,
+        "fishViolations": 0
+      },
+      {
+        "t": 5327.9,
+        "x": -9.000015388091754,
+        "z": 21.39264215328086,
+        "speed": 1.3520908239633798,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7417419976925356,
+        "fishViolations": 0
+      },
+      {
+        "t": 5544.7,
+        "x": -9.000017922048718,
+        "z": 21.102662739649883,
+        "speed": 1.3178739017351904,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7356151897105347,
+        "fishViolations": 0
+      },
+      {
+        "t": 5761,
+        "x": -9.000020464124637,
+        "z": 20.82039272470574,
+        "speed": 1.2916746056856152,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7318882143322252,
+        "fishViolations": 0
+      },
+      {
+        "t": 5978.8,
+        "x": -9.0000230352259,
+        "z": 20.541821199665346,
+        "speed": 1.2853080155595644,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7311388893186614,
+        "fishViolations": 0
+      },
+      {
+        "t": 6195.2,
+        "x": -9.00002391249076,
+        "z": 20.474999999928027,
+        "speed": 5.129571308727008e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313657352128801,
+        "fishViolations": 0
+      },
+      {
+        "t": 6410.4,
+        "x": -9.000024022566809,
+        "z": 20.47499999992604,
+        "speed": 5.107534277673677e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.731365702752851,
+        "fishViolations": 0
+      },
+      {
+        "t": 6615.7,
+        "x": -9.000024125727903,
+        "z": 20.47499999992452,
+        "speed": 5.128629094659392e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313656723319533,
+        "fishViolations": 0
+      },
+      {
+        "t": 6827.9,
+        "x": -9.000024238895914,
+        "z": 20.474999999923167,
+        "speed": 5.299901288344687e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313656389601427,
+        "fishViolations": 0
+      },
+      {
+        "t": 7044.1,
+        "x": -9.000024352427605,
+        "z": 20.474999999922073,
+        "speed": 5.274359073157605e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313656054810899,
+        "fishViolations": 0
+      },
+      {
+        "t": 7261.8,
+        "x": -9.000024466895102,
+        "z": 20.47499999992119,
+        "speed": 5.335814473473304e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313655717260801,
+        "fishViolations": 0
+      },
+      {
+        "t": 7470.7,
+        "x": -9.000024572802383,
+        "z": 20.47499999992054,
+        "speed": 5.230226432709481e-7,
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "minHullDepth": 0.7313655404953685,
+        "fishViolations": 0
+      },
+      {
+        "t": 8127.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 8344.4,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 8560.7,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 8777.4,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 8993.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 9210.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 9427.7,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 9644,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 9861.6,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 10078.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 10295.4,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 10511.6,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 10727.6,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 10944.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 11161.2,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 11377.2,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 11581.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 11798.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 12005.1,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 12210.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 12427.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 12644.4,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 12862.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 13081,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 13294.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 13497.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 13711.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 13927.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 14144.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 14360.3,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 14576.9,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 14781.2,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 14993.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 15194.8,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 15411.1,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 15627.7,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 15843.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 16048,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 16260.7,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 16477.3,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      },
+      {
+        "t": 16694.5,
+        "x": -9.000024617206757,
+        "z": 20.47499999992031,
+        "speed": 0,
+        "autoTarget": null,
+        "minHullDepth": 0.7313655274010846,
+        "fishViolations": 0
+      }
+    ],
+    "final": {
+      "t": 16694.5,
+      "x": -9.000024617206757,
+      "z": 20.47499999992031,
+      "speed": 0,
+      "autoTarget": null,
+      "minHullDepth": 0.7313655274010846,
+      "fishViolations": 0
+    }
+  },
+  "buoy": {
+    "samples": [
+      {
+        "t": 3336.6,
+        "x": -1.5,
+        "z": 16.919160767999998,
+        "heading": 3.141592653589793,
+        "speed": 0.6931199999999998,
+        "gap": 3.6391607679999987,
+        "minHullDepth": 2.324218398435086
+      },
+      {
+        "t": 3550,
+        "x": -1.5,
+        "z": 16.687903008,
+        "heading": 3.141592653589793,
+        "speed": 1.386879999999999,
+        "gap": 3.4079030080000003,
+        "minHullDepth": 2.3301128003866456
+      },
+      {
+        "t": 3755.9,
+        "x": -1.5,
+        "z": 16.341401119999997,
+        "heading": 3.141592653589793,
+        "speed": 2.0265599999999995,
+        "gap": 3.061401119999998,
+        "minHullDepth": 2.343150011872881
+      },
+      {
+        "t": 3969.3,
+        "x": -1.5,
+        "z": 15.82133024,
+        "heading": 3.141592653589793,
+        "speed": 2.7200000000000006,
+        "gap": 2.541330240000001,
+        "minHullDepth": 2.3716202016678647
+      },
+      {
+        "t": 4177.1,
+        "x": -1.5,
+        "z": 15.150644960000001,
+        "heading": 3.141592653589793,
+        "speed": 3.4137600000000012,
+        "gap": 1.8706449600000021,
+        "minHullDepth": 2.421440528319015
+      },
+      {
+        "t": 4394.6,
+        "x": -1.5,
+        "z": 14.330799424000002,
+        "heading": 3.141592653589793,
+        "speed": 4.106560000000001,
+        "gap": 1.0507994240000031,
+        "minHullDepth": 2.493218658964526
+      },
+      {
+        "t": 4611.3,
+        "x": -1.5,
+        "z": 13.374853664000003,
+        "heading": 3.141592653589793,
+        "speed": 4.5,
+        "gap": 0.09485366400000439,
+        "minHullDepth": 2.5564345055970636
+      },
+      {
+        "t": 4827.4,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.208805732685352e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 5427.8,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2016482109772658e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 5644.2,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249737629e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 5860.8,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.208805732685352e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 6078,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1801761596507375e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 6281.1,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2159633408828844e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 6494.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2016482109772658e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 6711.5,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1801761596507375e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 6928,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1944907752446989e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 7144,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1944907752446989e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 7362.1,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2016482109772009e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 7577.2,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249737629e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 7793.9,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1944907752446337e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 8011.2,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249736977e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 8228,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.194490775244569e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 8443.8,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.201648210977331e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 8663.8,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2016482109772009e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 8877.8,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1944907752446989e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 9094.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1944907752446989e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 9311.3,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.194490775244569e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 9528.7,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.194490775244569e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 9744.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.2016482109772009e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 9960.3,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249737629e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 10177.2,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249737629e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 10393.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 1.1873334249737629e-17,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 10610.7,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 10817.9,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 11034.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 11236.7,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 11452.4,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 11668.4,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 11884.2,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      },
+      {
+        "t": 12088.6,
+        "x": -1.5,
+        "z": 13.28,
+        "heading": 3.141592653589793,
+        "speed": 0,
+        "gap": 4.440892098500626e-16,
+        "minHullDepth": 2.556285400756096
+      }
+    ],
+    "minGap": 4.440892098500626e-16,
+    "collisionObserved": true,
+    "final": {
+      "label": "buoy final",
+      "boat": {
+        "x": -1.5,
+        "z": 13.28,
+        "speed": 0,
+        "heading": 3.141592653589793,
+        "headingVelocity": 0,
+        "velocity": {
+          "x": 0,
+          "z": 0
+        },
+        "boostProgress": 0,
+        "effectiveMaxSpeed": 4.5,
+        "boosting": false,
+        "centerDepth": 2.556285400756096,
+        "minHullDepth": 2.556285400756096,
+        "shallowFactor": 1,
+        "navigable": true
+      },
+      "fish": {
+        "total": 90,
+        "violations": 0,
+        "minClearance": 0.35,
+        "minShore": 1,
+        "maxGround": -0.8,
+        "stateCounts": {
+          "school": 76,
+          "flee": 11,
+          "regroup": 1,
+          "recover": 2
+        },
+        "violationSamples": []
+      },
+      "buoys": [
+        {
+          "x": -4,
+          "z": 10.5,
+          "radius": 0.48
+        },
+        {
+          "x": -1.5,
+          "z": 10.2,
+          "radius": 0.48
+        },
+        {
+          "x": 1,
+          "z": 10.2,
+          "radius": 0.48
+        },
+        {
+          "x": 3.5,
+          "z": 10.5,
+          "radius": 0.48
+        }
+      ],
+      "navigation": {
+        "blockerCount": 8,
+        "autoTarget": null,
+        "markerVisible": false
+      },
+      "autoTarget": null,
+      "t": 12097.9
+    }
+  },
+  "shallow": {
+    "samples": [
+      {
+        "t": 3299.7,
+        "x": -22,
+        "z": 39.930666592,
+        "speed": 0.6400000000000001,
+        "minHullDepth": 2.0320509483513556,
+        "centerDepth": 2.604657090266618,
+        "shallowFactor": 1
+      },
+      {
+        "t": 3520.9,
+        "x": -22,
+        "z": 39.710925855999996,
+        "speed": 1.3337600000000007,
+        "minHullDepth": 1.9514823668132206,
+        "centerDepth": 2.534614180396337,
+        "shallowFactor": 1
+      },
+      {
+        "t": 3734.5,
+        "x": -22,
+        "z": 39.340349408,
+        "speed": 2.0278400000000003,
+        "minHullDepth": 1.8248734759432244,
+        "centerDepth": 2.403040184616607,
+        "shallowFactor": 1
+      },
+      {
+        "t": 3952.4,
+        "x": -22,
+        "z": 38.820360544,
+        "speed": 2.7203199999999987,
+        "minHullDepth": 1.6828957915933322,
+        "centerDepth": 2.2145856900988283,
+        "shallowFactor": 1
+      },
+      {
+        "t": 4169.2,
+        "x": -22,
+        "z": 38.14960614400001,
+        "speed": 3.414079999999999,
+        "minHullDepth": 1.600258444861426,
+        "centerDepth": 1.9654575904629152,
+        "shallowFactor": 1
+      },
+      {
+        "t": 4386.5,
+        "x": -22,
+        "z": 37.328444416,
+        "speed": 4.1078399999999995,
+        "minHullDepth": 1.4985047877772941,
+        "centerDepth": 1.7078882743397152,
+        "shallowFactor": 1
+      },
+      {
+        "t": 4588.4,
+        "x": -22,
+        "z": 36.45175804364401,
+        "speed": 4.438997840823227,
+        "minHullDepth": 1.2520023510168623,
+        "centerDepth": 1.5992752788032645,
+        "shallowFactor": 0.9761307273236389
+      },
+      {
+        "t": 4803.6,
+        "x": -22,
+        "z": 35.56797019641249,
+        "speed": 3.7522682729563734,
+        "minHullDepth": 1.0373121493606514,
+        "centerDepth": 1.4590590003380732,
+        "shallowFactor": 0.7572223809351959
+      },
+      {
+        "t": 5015.8,
+        "x": -22,
+        "z": 34.8370613738287,
+        "speed": 3.0730455001011587,
+        "minHullDepth": 0.9793491084085207,
+        "centerDepth": 1.2476486617213958,
+        "shallowFactor": 0.6728350332732065
+      },
+      {
+        "t": 5633.5,
+        "x": -22,
+        "z": 33.561579392965875,
+        "speed": 1.107703909535661,
+        "minHullDepth": 0.6514734347969016,
+        "centerDepth": 1.0004791340083838,
+        "shallowFactor": 0.17695205320936863
+      },
+      {
+        "t": 5840.6,
+        "x": -22,
+        "z": 33.40176414171633,
+        "speed": 0.6485160617297425,
+        "minHullDepth": 0.6227019444146864,
+        "centerDepth": 0.9964655944439617,
+        "shallowFactor": 0.14223124215799063
+      },
+      {
+        "t": 6055,
+        "x": -22,
+        "z": 33.271848130664814,
+        "speed": 0.5656181468997923,
+        "minHullDepth": 0.6072249106350959,
+        "centerDepth": 0.9840369757840949,
+        "shallowFactor": 0.12475756641197894
+      },
+      {
+        "t": 6258.7,
+        "x": -22,
+        "z": 33.163080219564854,
+        "speed": 0.5311301098501822,
+        "minHullDepth": 0.6007585973127388,
+        "centerDepth": 0.9676614950668895,
+        "shallowFactor": 0.11772386297880372
+      },
+      {
+        "t": 6476.7,
+        "x": -22,
+        "z": 33.06319327179584,
+        "speed": 0.3659154322372923,
+        "minHullDepth": 0.5621611711358662,
+        "centerDepth": 0.948535923791395,
+        "shallowFactor": 0.07926512416428637
+      },
+      {
+        "t": 6691.3,
+        "x": -22,
+        "z": 32.996074995697924,
+        "speed": 0.2685805972880759,
+        "minHullDepth": 0.5378110566351265,
+        "centerDepth": 0.9337956198915321,
+        "shallowFactor": 0.0583667705942532
+      },
+      {
+        "t": 6900.2,
+        "x": -22,
+        "z": 32.945822528201134,
+        "speed": 0.20457619876587413,
+        "minHullDepth": 0.5195797579690759,
+        "centerDepth": 0.9218934809579549,
+        "shallowFactor": 0.04457630094316858
+      },
+      {
+        "t": 7115.9,
+        "x": -22,
+        "z": 32.906909274353424,
+        "speed": 0.16055561231991622,
+        "minHullDepth": 0.5054622591017663,
+        "centerDepth": 0.9122218696639418,
+        "shallowFactor": 0.03505234399666793
+      },
+      {
+        "t": 7334.4,
+        "x": -22,
+        "z": 32.87595987106489,
+        "speed": 0.1290745180210781,
+        "minHullDepth": 0.4942339982223319,
+        "centerDepth": 0.90427196792317,
+        "shallowFactor": 0.02822714825296617
+      },
+      {
+        "t": 7548.7,
+        "x": -22,
+        "z": 32.85085149587655,
+        "speed": 0.10588922530238859,
+        "minHullDepth": 0.48512482786950845,
+        "centerDepth": 0.8976680849098124,
+        "shallowFactor": 0.02319348551322252
+      },
+      {
+        "t": 7751.4,
+        "x": -22,
+        "z": 32.831502787189095,
+        "speed": 0.08952811359564143,
+        "minHullDepth": 0.47810523053519066,
+        "centerDepth": 0.8924912371989467,
+        "shallowFactor": 0.019629664123136895
+      },
+      {
+        "t": 7969.7,
+        "x": -22,
+        "z": 32.81378718081536,
+        "speed": 0.07568157569978762,
+        "minHullDepth": 0.47167811308328905,
+        "centerDepth": 0.8876883616996537,
+        "shallowFactor": 0.016611933794019075
+      },
+      {
+        "t": 8172.7,
+        "x": -22,
+        "z": 32.79978562909933,
+        "speed": 0.06552995171774528,
+        "minHullDepth": 0.4665984327444208,
+        "centerDepth": 0.8838520804256029,
+        "shallowFactor": 0.014395385579117985
+      },
+      {
+        "t": 8383.9,
+        "x": -22,
+        "z": 32.7866497029322,
+        "speed": 0.05664783632048438,
+        "minHullDepth": 0.4618327962466022,
+        "centerDepth": 0.8802222031263982,
+        "shallowFactor": 0.012452992098780829
+      },
+      {
+        "t": 8594.9,
+        "x": -22,
+        "z": 32.776077439472,
+        "speed": 0.04994539476162918,
+        "minHullDepth": 0.45799724145058196,
+        "centerDepth": 0.8772800588653711,
+        "shallowFactor": 0.010987189894881398
+      },
+      {
+        "t": 8807.1,
+        "x": -22,
+        "z": 32.76597678447705,
+        "speed": 0.04392581642246772,
+        "minHullDepth": 0.4543327834227759,
+        "centerDepth": 0.8744526283825964,
+        "shallowFactor": 0.009668819830303037
+      },
+      {
+        "t": 9016.7,
+        "x": -22,
+        "z": 32.75704215412423,
+        "speed": 0.038915219891719977,
+        "minHullDepth": 0.4510913522543779,
+        "centerDepth": 0.8719386382244518,
+        "shallowFactor": 0.00857005008483458
+      },
+      {
+        "t": 9232.5,
+        "x": -22,
+        "z": 32.74912290451437,
+        "speed": 0.03471820732184374,
+        "minHullDepth": 0.4482182952277254,
+        "centerDepth": 0.8697005410750456,
+        "shallowFactor": 0.007649466066640337
+      },
+      {
+        "t": 9448.5,
+        "x": -22,
+        "z": 32.742031894975455,
+        "speed": 0.031157722373061643,
+        "minHullDepth": 0.44564571881133175,
+        "centerDepth": 0.8676889479751342,
+        "shallowFactor": 0.006867973783132336
+      },
+      {
+        "t": 9660.2,
+        "x": -22,
+        "z": 32.73611246161875,
+        "speed": 0.02832782196481205,
+        "minHullDepth": 0.44349818332032903,
+        "centerDepth": 0.8660043948216627,
+        "shallowFactor": 0.006246762926057026
+      },
+      {
+        "t": 9866,
+        "x": -22,
+        "z": 32.73029026368056,
+        "speed": 0.025670509258182914,
+        "minHullDepth": 0.441385924265371,
+        "centerDepth": 0.8643429234964435,
+        "shallowFactor": 0.005663567372303291
+      },
+      {
+        "t": 10070.1,
+        "x": -22,
+        "z": 32.725393471600455,
+        "speed": 0.02354053803751922,
+        "minHullDepth": 0.4396093969948719,
+        "centerDepth": 0.8629420973068271,
+        "shallowFactor": 0.00519452181136974
+      },
+      {
+        "t": 10287.1,
+        "x": -22,
+        "z": 32.72052430893027,
+        "speed": 0.02151238861093527,
+        "minHullDepth": 0.43784289351124994,
+        "centerDepth": 0.8615461359405963,
+        "shallowFactor": 0.004747644938206541
+      },
+      {
+        "t": 10504.1,
+        "x": -22,
+        "z": 32.7160826790619,
+        "speed": 0.01973385937633652,
+        "minHullDepth": 0.4362314964052361,
+        "centerDepth": 0.8602701614922202,
+        "shallowFactor": 0.0043570516845256
+      },
+      {
+        "t": 10721.2,
+        "x": -22,
+        "z": 32.7119908865853,
+        "speed": 0.01816627917093271,
+        "minHullDepth": 0.4347470182405535,
+        "centerDepth": 0.8590925517970687,
+        "shallowFactor": 0.004011669199992252
+      },
+      {
+        "t": 10938.8,
+        "x": -22,
+        "z": 32.708222912054815,
+        "speed": 0.016776488974789026,
+        "minHullDepth": 0.43338001931586007,
+        "centerDepth": 0.8580063616908271,
+        "shallowFactor": 0.0037059147474783048
+      },
+      {
+        "t": 11141.5,
+        "x": -22,
+        "z": 32.70499377258504,
+        "speed": 0.01562916801252555,
+        "minHullDepth": 0.43220850657150506,
+        "centerDepth": 0.8570741721807974,
+        "shallowFactor": 0.0034532936382902536
+      },
+      {
+        "t": 11357.2,
+        "x": -22,
+        "z": 32.701739104760215,
+        "speed": 0.014514214499961691,
+        "minHullDepth": 0.43102773229058067,
+        "centerDepth": 0.8561333936876897,
+        "shallowFactor": 0.003207488335866694
+      },
+      {
+        "t": 11565.4,
+        "x": -22,
+        "z": 32.69870845375576,
+        "speed": 0.013513302191374754,
+        "minHullDepth": 0.42992822999015645,
+        "centerDepth": 0.8552562857832933,
+        "shallowFactor": 0.002986577733949142
+      },
+      {
+        "t": 11783.1,
+        "x": -22,
+        "z": 32.69588815641645,
+        "speed": 0.012611783787518727,
+        "minHullDepth": 0.4289050427581394,
+        "centerDepth": 0.8544391340011748,
+        "shallowFactor": 0.0027879271275793437
+      },
+      {
+        "t": 11998.8,
+        "x": -22,
+        "z": 32.693254160101574,
+        "speed": 0.011796781652306089,
+        "minHullDepth": 0.42794944443841765,
+        "centerDepth": 0.8536751697478953,
+        "shallowFactor": 0.002608443642322079
+      },
+      {
+        "t": 12216.3,
+        "x": -22,
+        "z": 32.69078291954312,
+        "speed": 0.011058528100543434,
+        "minHullDepth": 0.4270528929466972,
+        "centerDepth": 0.8529577263186645,
+        "shallowFactor": 0.0024453704307894164
+      },
+      {
+        "t": 12432,
+        "x": -22,
+        "z": 32.68847028428607,
+        "speed": 0.01038740258085501,
+        "minHullDepth": 0.4262138825223915,
+        "centerDepth": 0.8522857363734722,
+        "shallowFactor": 0.002297437910177769
+      },
+      {
+        "t": 12636.6,
+        "x": -22,
+        "z": 32.686452075963885,
+        "speed": 0.009819991493704171,
+        "minHullDepth": 0.4254816884526297,
+        "centerDepth": 0.8516988369830023,
+        "shallowFactor": 0.002172039017443737
+      },
+      {
+        "t": 12838.6,
+        "x": -22,
+        "z": 32.68454716333733,
+        "speed": 0.009296294319484496,
+        "minHullDepth": 0.42479059739267905,
+        "centerDepth": 0.8511444938449659,
+        "shallowFactor": 0.002056848512344549
+      },
+      {
+        "t": 13042.1,
+        "x": -22,
+        "z": 32.68274051768358,
+        "speed": 0.008815333321694542,
+        "minHullDepth": 0.42413515701058513,
+        "centerDepth": 0.8506184006589608,
+        "shallowFactor": 0.0019504480277279226
+      },
+      {
+        "t": 13261.3,
+        "x": -22,
+        "z": 32.68088708489651,
+        "speed": 0.008334252770206607,
+        "minHullDepth": 0.42346274253261745,
+        "centerDepth": 0.8500783364084494,
+        "shallowFactor": 0.0018441774491034077
+      },
+      {
+        "t": 13477.1,
+        "x": -22,
+        "z": 32.67913420887418,
+        "speed": 0.007890735326759764,
+        "minHullDepth": 0.42282680945550644,
+        "centerDepth": 0.8495672533302722,
+        "shallowFactor": 0.0017463652157923939
+      },
+      {
+        "t": 13699.3,
+        "x": -22,
+        "z": 32.67734875411175,
+        "speed": 0.007451541204424051,
+        "minHullDepth": 0.4221790570037341,
+        "centerDepth": 0.849046355272051,
+        "shallowFactor": 0.0016494300446323565
+      },
+      {
+        "t": 13916.1,
+        "x": -22,
+        "z": 32.67577889982039,
+        "speed": 0.007076138699298841,
+        "minHullDepth": 0.42160952313060274,
+        "centerDepth": 0.848588096817505,
+        "shallowFactor": 0.0015664502664573567
+      },
+      {
+        "t": 14132.9,
+        "x": -22,
+        "z": 32.67428377575927,
+        "speed": 0.006728441732669429,
+        "minHullDepth": 0.4210671009440133,
+        "centerDepth": 0.8481514282833186,
+        "shallowFactor": 0.0014893807266086055
+      },
+      {
+        "t": 14350.3,
+        "x": -22,
+        "z": 32.67286589183935,
+        "speed": 0.006405218379574274,
+        "minHullDepth": 0.42055270102485487,
+        "centerDepth": 0.847737117973639,
+        "shallowFactor": 0.0014180615409240442
+      },
+      {
+        "t": 14566.5,
+        "x": -22,
+        "z": 32.67151395993036,
+        "speed": 0.006104778861665007,
+        "minHullDepth": 0.4200622281060758,
+        "centerDepth": 0.8473418987273413,
+        "shallowFactor": 0.0013516652254774756
+      },
+      {
+        "t": 14782.2,
+        "x": -22,
+        "z": 32.670224668316514,
+        "speed": 0.005824909303577566,
+        "minHullDepth": 0.4195944807167336,
+        "centerDepth": 0.84696482892738,
+        "shallowFactor": 0.0012898069370912435
+      },
+      {
+        "t": 14984.3,
+        "x": -22,
+        "z": 32.66908613651881,
+        "speed": 0.005583049883162385,
+        "minHullDepth": 0.4191814280990463,
+        "centerDepth": 0.8466317198141421,
+        "shallowFactor": 0.0012363695174633304
+      },
+      {
+        "t": 15201.8,
+        "x": -22,
+        "z": 32.66790520060127,
+        "speed": 0.0053376685359680705,
+        "minHullDepth": 0.4187529915169125,
+        "centerDepth": 0.8462860754236619,
+        "shallowFactor": 0.0011821198782128513
+      }
+    ],
+    "minDepth": 0.4187529915169125,
+    "minFactor": 0.0011821198782128513,
+    "maxSpeedDeep": 4.438997840823227,
+    "maxSpeedShallow": 3.0730455001011587,
+    "slowdownObserved": true
+  },
+  "fish": {
+    "samples": [
+      {
+        "t": 2512.5,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 2722.2,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 2929.5,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 3145.2,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 3356.5,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 3562.6,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 3768.8,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 3972.9,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 14,
+            "recover": 1,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 4177.8,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 5,
+            "flee": 10,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 4380.4,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 6,
+            "flee": 9,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 4597.5,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 12,
+            "flee": 3,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 4801.7,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 5017.3,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 1,
+            "recover": 14,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 5229.7,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 1,
+            "recover": 14,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 5445.1,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 3,
+            "recover": 12,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 5651.2,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 5,
+            "recover": 10,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 5862.2,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 10,
+            "recover": 5,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 6073.1,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 13,
+            "recover": 2,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 6282.9,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 13,
+            "recover": 2,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 6491,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 14,
+            "recover": 1,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 6694.4,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 6899.1,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 7111.7,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "flee": 15,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 7315.1,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 1,
+            "flee": 14,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      },
+      {
+        "t": 7528.8,
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 1,
+            "flee": 14,
+            "school": 75
+          },
+          "violationSamples": []
+        }
+      }
+    ],
+    "final": {
+      "t": 7528.8,
+      "boat": {
+        "x": -39,
+        "z": 32,
+        "speed": 0
+      },
+      "fish": {
+        "total": 90,
+        "violations": 0,
+        "minClearance": 0.35,
+        "minShore": 1,
+        "maxGround": -0.8,
+        "stateCounts": {
+          "recover": 1,
+          "flee": 14,
+          "school": 75
+        },
+        "violationSamples": []
+      }
+    },
+    "violations": 0,
+    "minClearance": 0.35
+  },
+  "shots": {
+    "day-overview": {
+      "key": "day-overview",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-day-overview.png",
+      "bytes": 1099858,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "day-overview",
+        "boat": {
+          "x": -8,
+          "z": 0,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.4146458472579,
+          "minHullDepth": 2.0072227630286967,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 6968.5
+      },
+      "errors": []
+    },
+    "navigation-valid": {
+      "key": "navigation-valid",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-navigation-valid.png",
+      "bytes": 1098015,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "navigation-valid",
+        "boat": {
+          "x": -7.948299678356507,
+          "z": -0.5156212476605442,
+          "speed": 1.2599999999999996,
+          "heading": 2.965695544173503,
+          "headingVelocity": -0.364,
+          "velocity": {
+            "x": 0.22048925832870514,
+            "z": -1.240558135260761
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.5210825473987475,
+          "minHullDepth": 2.091390205552733,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": 0.0000024328872994880543,
+            "z": 30.000001191251823
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": 0.0000024328872994880543,
+          "z": 30.000001191251823
+        },
+        "t": 8099.5
+      },
+      "errors": []
+    },
+    "navigation-blocked": {
+      "key": "navigation-blocked",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-navigation-blocked.png",
+      "bytes": 1097688,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "navigation-blocked",
+        "boat": {
+          "x": -7.800057415633308,
+          "z": -1.0667872589045986,
+          "speed": 0.05980297861011178,
+          "heading": 2.786210793363408,
+          "headingVelocity": -0.08763322452185562,
+          "velocity": {
+            "x": 0.020808350111749568,
+            "z": -0.056066111121321226
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.593818277855318,
+          "minHullDepth": 2.2257346729408387,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 9059.6
+      },
+      "errors": []
+    },
+    "auto-before": {
+      "key": "auto-before",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-autosail-before.png",
+      "bytes": 1094150,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "auto-before",
+        "boat": {
+          "x": -9,
+          "z": 24,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 0.9682368119315645,
+          "minHullDepth": 0.7984621129260479,
+          "shallowFactor": 0.38778461701074074,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 2747.9
+      },
+      "errors": []
+    },
+    "autosail-obstacle": {
+      "key": "autosail-obstacle",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-autosail-obstacle.png",
+      "bytes": 1096524,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "autosail-obstacle",
+        "boat": {
+          "x": -9.000024581699336,
+          "z": 20.47499999992049,
+          "speed": 5.327516358179576e-7,
+          "heading": 3.1416026227446543,
+          "headingVelocity": 1.628718399714736e-7,
+          "velocity": {
+            "x": -5.327516358179576e-7,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 0.7313655378717717,
+          "minHullDepth": 0.7313655378717717,
+          "shallowFactor": 0.2860141846412123,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": {
+            "x": -9.000131121281374,
+            "z": 10.000089013925134
+          },
+          "markerVisible": true
+        },
+        "autoTarget": {
+          "x": -9.000131121281374,
+          "z": 10.000089013925134
+        },
+        "t": 7484.8
+      },
+      "errors": []
+    },
+    "buoy-before": {
+      "key": "buoy-before",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-buoy-before.png",
+      "bytes": 1061521,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "buoy-before",
+        "boat": {
+          "x": -1.5,
+          "z": 17,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.4014903979256945,
+          "minHullDepth": 2.3226968934304564,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 88,
+            "flee": 2
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 2749.2
+      },
+      "errors": []
+    },
+    "buoy-collision": {
+      "key": "buoy-collision",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-buoy-collision.png",
+      "bytes": 1086009,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "buoy-collision",
+        "boat": {
+          "x": -1.5,
+          "z": 13.28,
+          "speed": 1.173018978761937e-17,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 1.173018978761937e-17,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.556285400756096,
+          "minHullDepth": 2.556285400756096,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 77,
+            "flee": 13
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 4844.1
+      },
+      "errors": []
+    },
+    "shallow-deep": {
+      "key": "shallow-deep",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-shallow-deep.png",
+      "bytes": 1030453,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "shallow-deep",
+        "boat": {
+          "x": -22,
+          "z": 40,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.6249827342202283,
+          "minHullDepth": 2.0579078552698276,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 2692.8
+      },
+      "errors": []
+    },
+    "shallow-slowdown": {
+      "key": "shallow-slowdown",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-shallow-slowdown.png",
+      "bytes": 1043467,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "shallow-slowdown",
+        "boat": {
+          "x": -22,
+          "z": 34.78649782107822,
+          "speed": 3.027757649729429,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 3.7079337143350585e-16,
+            "z": -3.027757649729429
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 1.232752282676877,
+          "minHullDepth": 0.9716037123411202,
+          "shallowFactor": 0.661089757674591,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 5033.3
+      },
+      "errors": []
+    },
+    "shallow-grounding": {
+      "key": "shallow-grounding",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-shallow-grounding.png",
+      "bytes": 1053848,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "shallow-grounding",
+        "boat": {
+          "x": -22,
+          "z": 32.66790520060127,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 0.8462860754236619,
+          "minHullDepth": 0.4187529915169125,
+          "shallowFactor": 0.0011821198782128513,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "school": 90
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 15717
+      },
+      "errors": []
+    },
+    "fish-scatter": {
+      "key": "fish-scatter",
+      "file": "F:\\DSH\\blender-demo\\海岛惊鱼\\.draft\\R5P\\after\\r5p-fish-scatter.png",
+      "bytes": 1008684,
+      "width": 1440,
+      "height": 900,
+      "pre": {
+        "label": "fish-scatter",
+        "boat": {
+          "x": -39,
+          "z": 32,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false,
+          "centerDepth": 2.5697918098416794,
+          "minHullDepth": 2.356747416703155,
+          "shallowFactor": 1,
+          "navigable": true
+        },
+        "fish": {
+          "total": 90,
+          "violations": 0,
+          "minClearance": 0.35,
+          "minShore": 1,
+          "maxGround": -0.8,
+          "stateCounts": {
+            "recover": 2,
+            "flee": 13,
+            "school": 75
+          },
+          "violationSamples": []
+        },
+        "buoys": [
+          {
+            "x": -4,
+            "z": 10.5,
+            "radius": 0.48
+          },
+          {
+            "x": -1.5,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 1,
+            "z": 10.2,
+            "radius": 0.48
+          },
+          {
+            "x": 3.5,
+            "z": 10.5,
+            "radius": 0.48
+          }
+        ],
+        "navigation": {
+          "blockerCount": 8,
+          "autoTarget": null,
+          "markerVisible": false
+        },
+        "autoTarget": null,
+        "t": 7832.6
+      },
+      "errors": []
+    }
+  },
+  "consoleErrors": [],
+  "ok": true
+}
