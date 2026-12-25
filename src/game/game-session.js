@@ -47,6 +47,7 @@ export function createSession() {
     stars: 0,
     finishedElapsed: null,
     finishedRemaining: null,
+    herdElapsed: null,
   };
 }
 
@@ -70,6 +71,7 @@ function resetRunFields(session) {
   session.stars = 0;
   session.finishedElapsed = null;
   session.finishedRemaining = null;
+  session.herdElapsed = null;
   session.resumedMode = null;
 }
 
@@ -108,6 +110,8 @@ export function recordDiscovery(session, speciesId) {
   if (!KNOWN_SPECIES.has(speciesId) || session.discovered.includes(speciesId)) return false;
   session.discovered.push(speciesId);
   session.score += CHALLENGE_SCORING.discovery;
+  // 先赶鱼成功后才发现鱼种：两条主要目标此时都达成，立即结算（与“先发现后赶鱼”同等待遇与时间奖励）。
+  if (session.herdSuccess && !session.result) finishChallenge(session);
   return true;
 }
 
@@ -115,7 +119,8 @@ export function recordDiscovery(session, speciesId) {
 export function recordHerdSuccess(session, { elapsed = null } = {}) {
   if (!session || session.state !== 'challenge' || session.herdSuccess || session.result) return false;
   session.herdSuccess = true;
-  if (Number.isFinite(elapsed) && elapsed >= 0) session.finishedElapsed = elapsed;
+  // elapsed 是赶鱼阶段自身的用时（仅作记录）；“完成耗时 / bestTime”取整局挑战经过时间。
+  if (Number.isFinite(elapsed) && elapsed >= 0) session.herdElapsed = elapsed;
   session.score += CHALLENGE_SCORING.herd;
   const achieved = session.discovered.length >= 1;
   session.success = achieved;
@@ -147,17 +152,15 @@ export function finishChallenge(session) {
   session.state = 'result';
   session.resumedMode = null;
   session.finishedRemaining = session.remaining;
-  if (Number.isFinite(session.finishedElapsed)) {
-    session.elapsed = Math.max(session.elapsed, session.finishedElapsed);
-  } else {
-    session.finishedElapsed = session.elapsed;
-  }
+  // 成功结算发生在赶鱼成功的那一帧：此时 session.elapsed 就是整局挑战完成耗时。
+  session.finishedElapsed = session.elapsed;
   if (succeeded) {
     session.timeBonus = clampInt(session.finishedRemaining) * CHALLENGE_SCORING.perSecond;
     session.score += session.timeBonus;
   } else {
     session.timeBonus = 0;
-    session.score = clampInt(session.score, CHALLENGE_SCORING.discovery * KNOWN_SPECIES.size);
+    // 任务书 §6.1：失败局只保留已取得的发现分数，不发赶鱼奖励与剩余时间奖励。
+    session.score = session.discovered.length * CHALLENGE_SCORING.discovery;
   }
   session.stars = succeeded ? starsFor(session.score) : 0;
   return session;
@@ -203,6 +206,7 @@ export function starsFor(score) {
 
 export function backToMenu(session) {
   if (!session) return false;
+  resetRunFields(session);
   session.state = 'menu';
   session.mode = null;
   session.resumedMode = null;

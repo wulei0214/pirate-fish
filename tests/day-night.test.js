@@ -1090,12 +1090,15 @@ test('D19 初始化时序与水下 Pass 分类：main.js 在首帧前创建、ab
   const ambientIndex = mainSource.indexOf('ambientLife = createAmbientLife({');
   // R6-A：主循环由 ensureFrameLoop()?.resume() 惰性驱动（可见性恢复也会驱动它）。
   const startLoopIndex = mainSource.indexOf('ensureFrameLoop()?.resume();');
-  const firstRenderIndex = mainSource.indexOf('renderFrame();');
+  // R6-A 后 createFrameLoop() 里也有 renderFrame()，这里取 start() 内的首个渲染，保持“对象先于首帧创建”的原保护。
+  const startIndex = mainSource.indexOf('async function start() {');
+  const firstRenderIndex = mainSource.indexOf('renderFrame();', startIndex);
   assert.ok(createIndex > 0 && fishDoneIndex > 0, 'atmosphere is created in start()');
   assert.ok(fishDoneIndex < createIndex, 'fishSystem is created before atmosphere');
   assert.ok(createIndex < ambientIndex, 'atmosphere is created before ambient life');
   assert.ok(ambientIndex < startLoopIndex, 'all objects are added before the loop starts');
-  assert.ok(createIndex > 0 && firstRenderIndex > 0, 'atmosphere and the first renderFrame both live in start()');
+  assert.ok(startIndex > 0 && createIndex > startIndex, 'atmosphere is created inside start()');
+  assert.ok(createIndex < firstRenderIndex, 'objects exist before the first renderFrame inside start() (first underwater scan)');
   assert.ok(mainSource.indexOf('atmosphere.setTimeOfDay(23);', createIndex) > createIndex, 'the first warm-up frame happens after the atmosphere exists');
   assert.match(mainSource, /water:\s*ocean,\s*\n\s*lights,/);
   assert.match(mainSource, /atmosphere\?\.update\(t, dt\);/);

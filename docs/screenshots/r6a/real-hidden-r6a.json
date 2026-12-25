@@ -2,7 +2,7 @@
   "steps": [
     {
       "name": "running",
-      "frames": 100,
+      "frames": 101,
       "loop": {
         "created": 1,
         "resumed": 1,
@@ -13,14 +13,14 @@
         "running": true,
         "hidden": false,
         "visibility": "visible",
-        "renderedFrames": 100
+        "renderedFrames": 101
       },
       "s": {
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
         "remaining": 178.4999,
-        "elapsed": 1.5001000000000004,
+        "elapsed": 1.500099999999999,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -30,7 +30,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 1.5001000000000004,
+        "simulationTime": 1.500099999999999,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -38,7 +38,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5001000000000004,
+          "0": 1.500099999999999,
           "target": 0
         },
         "challengeHerd": {
@@ -57,11 +57,11 @@
         "pauseVisible": false,
         "resultVisible": false
       },
-      "tod": 9.575005000000031
+      "tod": 9.57500500000003
     },
     {
       "name": "real-hidden",
-      "frames": 101,
+      "frames": 102,
       "loop": {
         "created": 1,
         "resumed": 1,
@@ -69,7 +69,7 @@
         "resumeRequests": 1,
         "visibilityEvents": [
           {
-            "at": 6238,
+            "at": 5530,
             "hidden": true,
             "phase": "hidden"
           }
@@ -78,14 +78,14 @@
         "running": false,
         "hidden": true,
         "visibility": "hidden",
-        "renderedFrames": 101
+        "renderedFrames": 102
       },
       "s": {
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
         "remaining": 178.4833,
-        "elapsed": 1.5167,
+        "elapsed": 1.5166999999999995,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -95,7 +95,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5167,
+        "simulationTime": 1.5166999999999995,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -103,7 +103,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5167,
+          "0": 1.5166999999999995,
           "target": 0
         },
         "challengeHerd": {
@@ -122,11 +122,11 @@
         "pauseVisible": true,
         "resultVisible": false
       },
-      "tod": 9.575835000000032
+      "tod": 9.57583500000003
     },
     {
       "name": "real-visible-a",
-      "frames": 175,
+      "frames": 176,
       "loop": {
         "created": 1,
         "resumed": 2,
@@ -134,19 +134,19 @@
         "resumeRequests": 2,
         "visibilityEvents": [
           {
-            "at": 6238,
+            "at": 5530,
             "hidden": true,
             "phase": "hidden"
           },
           {
-            "at": 8777,
+            "at": 8066,
             "hidden": false,
             "phase": "visible"
           }
         ],
         "visibilityResume": [
           {
-            "at": 8777,
+            "at": 8066,
             "loop": true,
             "fish": true,
             "boat": true
@@ -155,14 +155,14 @@
         "running": true,
         "hidden": false,
         "visibility": "visible",
-        "renderedFrames": 175
+        "renderedFrames": 176
       },
       "s": {
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
         "remaining": 178.4833,
-        "elapsed": 1.5167,
+        "elapsed": 1.5166999999999995,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -172,7 +172,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5167,
+        "simulationTime": 1.5166999999999995,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -180,7 +180,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5167,
+          "0": 1.5166999999999995,
           "target": 0
         },
         "challengeHerd": {
@@ -199,11 +199,11 @@
         "pauseVisible": true,
         "resultVisible": false
       },
-      "tod": 9.575835000000032
+      "tod": 9.57583500000003
     },
     {
       "name": "real-visible-b",
-      "frames": 308,
+      "frames": 309,
       "loop": {
         "created": 1,
         "resumed": 2,
@@ -211,19 +211,19 @@
         "resumeRequests": 2,
         "visibilityEvents": [
           {
-            "at": 6238,
+            "at": 5530,
             "hidden": true,
             "phase": "hidden"
           },
           {
-            "at": 8777,
+            "at": 8066,
             "hidden": false,
             "phase": "visible"
           }
         ],
         "visibilityResume": [
           {
-            "at": 8777,
+            "at": 8066,
             "loop": true,
             "fish": true,
             "boat": true
@@ -232,14 +232,14 @@
         "running": true,
         "hidden": false,
         "visibility": "visible",
-        "renderedFrames": 308
+        "renderedFrames": 309
       },
       "s": {
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
         "remaining": 178.4833,
-        "elapsed": 1.5167,
+        "elapsed": 1.5166999999999995,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -249,7 +249,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5167,
+        "simulationTime": 1.5166999999999995,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -257,7 +257,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5167,
+          "0": 1.5166999999999995,
           "target": 0
         },
         "challengeHerd": {
@@ -276,7 +276,7 @@
         "pauseVisible": true,
         "resultVisible": false
       },
-      "tod": 9.575835000000032
+      "tod": 9.57583500000003
     },
     {
       "name": "assessment",
@@ -288,7 +288,7 @@
     {
       "name": "player-resume",
       "afterClick": {
-        "frames": 351,
+        "frames": 352,
         "loop": {
           "created": 1,
           "resumed": 2,
@@ -296,19 +296,19 @@
           "resumeRequests": 2,
           "visibilityEvents": [
             {
-              "at": 6238,
+              "at": 5530,
               "hidden": true,
               "phase": "hidden"
             },
             {
-              "at": 8777,
+              "at": 8066,
               "hidden": false,
               "phase": "visible"
             }
           ],
           "visibilityResume": [
             {
-              "at": 8777,
+              "at": 8066,
               "loop": true,
               "fish": true,
               "boat": true
@@ -317,7 +317,7 @@
           "running": true,
           "hidden": false,
           "visibility": "visible",
-          "renderedFrames": 351
+          "renderedFrames": 352
         },
         "s": {
           "state": "challenge",
@@ -364,7 +364,7 @@
         "tod": 9.611660000000047
       },
       "afterWait": {
-        "frames": 479,
+        "frames": 480,
         "loop": {
           "created": 1,
           "resumed": 2,
@@ -372,19 +372,19 @@
           "resumeRequests": 2,
           "visibilityEvents": [
             {
-              "at": 6238,
+              "at": 5530,
               "hidden": true,
               "phase": "hidden"
             },
             {
-              "at": 8777,
+              "at": 8066,
               "hidden": false,
               "phase": "visible"
             }
           ],
           "visibilityResume": [
             {
-              "at": 8777,
+              "at": 8066,
               "loop": true,
               "fish": true,
               "boat": true
@@ -393,14 +393,14 @@
           "running": true,
           "hidden": false,
           "visibility": "visible",
-          "renderedFrames": 479
+          "renderedFrames": 480
         },
         "s": {
           "state": "challenge",
           "mode": "challenge",
           "resumedMode": null,
           "remaining": 175.5585,
-          "elapsed": 4.441500000000003,
+          "elapsed": 4.441500000000004,
           "pausedFrom": null,
           "score": 100,
           "stars": 0,
@@ -412,7 +412,7 @@
           "result": null,
           "inputEnabled": true,
           "simulationRunning": true,
-          "simulationTime": 4.383200000000003,
+          "simulationTime": 4.383200000000004,
           "best": {
             "version": 1,
             "bestScore": 0,

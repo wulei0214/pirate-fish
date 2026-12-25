@@ -120,10 +120,13 @@ function setButtonText(button, text) {
   if (button && button.textContent !== text) button.textContent = text;
 }
 
-// R6-A：codex / herd 可以是固定对象（旧行为），也可以是返回当前对象的函数；
-// 挑战里切换到“本局图鉴 + 本局赶鱼状态”时无需重建 UI。
-export function createGameplayUI({ world, codex, herd, actions = {} }) {
+// R6-A：codex（图鉴面板展示的永久收藏）可以是固定对象；herd / observationCodex 可以是返回当前对象的函数。
+// 任务书 §5.2：图鉴 UI 展示永久收藏；观察进度环使用当前模式实际运行的观察状态。
+export function createGameplayUI({ world, codex, herd, observationCodex = null, actions = {} }) {
   const resolveCodex = typeof codex === 'function' ? codex : () => codex;
+  const resolveObservation = typeof observationCodex === 'function'
+    ? observationCodex
+    : resolveCodex;
   const resolveHerd = typeof herd === 'function' ? herd : () => herd;
   const panel = document.querySelector('#codex-panel');
   const toggle = document.querySelector('#codex-toggle');
@@ -235,9 +238,10 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
   return {
     update(dt, { schools = [], time = 0 } = {}) {
       const view = resolveCodex();
+      const observation = resolveObservation();
       const currentHerd = resolveHerd();
-      const targetId = view.targetSchoolId;
-      const progress = observationProgress(view);
+      const targetId = observation.targetSchoolId;
+      const progress = observationProgress(observation);
       const target = targetId == null ? null : schools.find(school => school.id === targetId);
       if (target && progress > 0) {
         observationRing.visible = true;

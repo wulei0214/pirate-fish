@@ -1,11 +1,11 @@
 {
   "tag": "R6-A",
   "script": "lead-flow.mjs",
-  "capturedAt": "2026-12-25T14:15:40.016Z",
+  "capturedAt": "2026-12-25T15:27:20.578Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-flow-1798208141294",
+    "url": "http://127.0.0.1:5195/?r6a-flow-1798212441153",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -16,7 +16,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-DF740-cz.js"
+      "http://127.0.0.1:5195/assets/index-wUXoP5xk.js"
     ],
     "programs": 47,
     "storedKeys": []
@@ -151,7 +151,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -181,7 +182,7 @@
         },
         "meshes": 205,
         "programs": 47,
-        "renderedFrames": 123,
+        "renderedFrames": 112,
         "resetCount": 0
       },
       "result": null
@@ -205,7 +206,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 0.30310000000000037,
+        "simulationTime": 0.28339999999999965,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -253,7 +254,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.515155000000007,
+          "timeOfDay": 9.514170000000007,
           "phase": "day"
         },
         "codex": {
@@ -263,7 +264,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.12124000000000015,
+          "progress": 0.11335999999999986,
           "rows": [
             {
               "id": "silver",
@@ -315,7 +316,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -345,7 +347,7 @@
         },
         "meshes": 205,
         "programs": 48,
-        "renderedFrames": 143,
+        "renderedFrames": 130,
         "resetCount": 1
       },
       "result": {
@@ -373,7 +375,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 3.8343999999999996,
+        "simulationTime": 3.666500000000002,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -400,7 +402,7 @@
         "resultVisible": false,
         "boat": {
           "x": -30,
-          "z": 30.797474021853976,
+          "z": 30.798558587761605,
           "speed": 0,
           "heading": 3.141592653589793,
           "boostProgress": 0
@@ -421,7 +423,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.691720000000076,
+          "timeOfDay": 9.683325000000067,
           "phase": "day"
         },
         "codex": {
@@ -431,7 +433,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.7257199999999999,
+          "progress": 0.6599600000000009,
           "rows": [
             {
               "id": "silver",
@@ -483,7 +485,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -513,7 +516,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 353,
+        "renderedFrames": 332,
         "resetCount": 1
       },
       "result": {
@@ -531,7 +534,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 0.30310000000000037,
+        "simulationTime": 0.30000000000000004,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -579,7 +582,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.515155000000007,
+          "timeOfDay": 9.515000000000008,
           "phase": "day"
         },
         "codex": {
@@ -589,7 +592,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.12124000000000015,
+          "progress": 0.12000000000000002,
           "rows": [
             {
               "id": "silver",
@@ -641,7 +644,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -671,7 +675,7 @@
         },
         "meshes": 205,
         "programs": 48,
-        "renderedFrames": 143,
+        "renderedFrames": 131,
         "resetCount": 1
       }
     },
@@ -694,7 +698,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.851,
+        "simulationTime": 3.666500000000002,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -721,7 +725,7 @@
         "resultVisible": false,
         "boat": {
           "x": -30,
-          "z": 30.797474021853976,
+          "z": 30.798558587761605,
           "speed": 0,
           "heading": 3.141592653589793,
           "boostProgress": 0
@@ -742,7 +746,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.692550000000077,
+          "timeOfDay": 9.683325000000067,
           "phase": "day"
         },
         "codex": {
@@ -752,7 +756,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.7323600000000001,
+          "progress": 0.6599600000000009,
           "rows": [
             {
               "id": "silver",
@@ -804,7 +808,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -834,7 +839,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 384,
+        "renderedFrames": 363,
         "resetCount": 1
       },
       "result": null
@@ -858,7 +863,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.851,
+        "simulationTime": 3.666500000000002,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -885,7 +890,7 @@
         "resultVisible": false,
         "boat": {
           "x": -30,
-          "z": 30.797474021853976,
+          "z": 30.798558587761605,
           "speed": 0,
           "heading": 3.141592653589793,
           "boostProgress": 0
@@ -906,7 +911,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.692550000000077,
+          "timeOfDay": 9.683325000000067,
           "phase": "day"
         },
         "codex": {
@@ -916,7 +921,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.7323600000000001,
+          "progress": 0.6599600000000009,
           "rows": [
             {
               "id": "silver",
@@ -968,7 +973,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -998,7 +1004,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 403,
+        "renderedFrames": 381,
         "resetCount": 1
       },
       "result": {
@@ -1015,8 +1021,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 179.6932,
-        "elapsed": 0.3067999999999993,
+        "remaining": 179.7001,
+        "elapsed": 0.2998999999999997,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -1026,7 +1032,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 0.3067999999999993,
+        "simulationTime": 0.2998999999999997,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1034,7 +1040,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.3067999999999993,
+          "0": 0.2998999999999997,
           "target": 0
         },
         "challengeHerd": {
@@ -1075,7 +1081,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.515340000000007,
+          "timeOfDay": 9.514995000000008,
           "phase": "day"
         },
         "codex": {
@@ -1085,7 +1091,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.12271999999999972,
+          "progress": 0.11995999999999989,
           "rows": [
             {
               "id": "silver",
@@ -1137,7 +1143,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1167,7 +1174,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 422,
+        "renderedFrames": 400,
         "resetCount": 2
       },
       "result": {
@@ -1184,8 +1191,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 176.6959,
-        "elapsed": 3.304099999999998,
+        "remaining": 176.6834,
+        "elapsed": 3.3166000000000024,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -1195,7 +1202,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 3.304099999999998,
+        "simulationTime": 3.3166000000000024,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1203,7 +1210,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.0500000000000021,
+          "0": 0.01629999999999951,
           "target": null
         },
         "challengeHerd": {
@@ -1244,7 +1251,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.665205000000077,
+          "timeOfDay": 9.665830000000067,
           "phase": "day"
         },
         "codex": {
@@ -1306,7 +1313,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1336,7 +1344,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 602,
+        "renderedFrames": 581,
         "resetCount": 2
       },
       "result": null
@@ -1349,8 +1357,8 @@
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
-        "remaining": 176.6792,
-        "elapsed": 3.3207999999999984,
+        "remaining": 176.6834,
+        "elapsed": 3.3166000000000024,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -1360,7 +1368,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.3207999999999984,
+        "simulationTime": 3.3166000000000024,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1368,7 +1376,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.016600000000000642,
+          "0": 0.01629999999999951,
           "target": null
         },
         "challengeHerd": {
@@ -1409,7 +1417,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.666040000000077,
+          "timeOfDay": 9.665830000000067,
           "phase": "day"
         },
         "codex": {
@@ -1471,7 +1479,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1501,7 +1510,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 683,
+        "renderedFrames": 655,
         "resetCount": 2
       },
       "result": null
@@ -1513,8 +1522,8 @@
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
-        "remaining": 176.6792,
-        "elapsed": 3.3207999999999984,
+        "remaining": 176.6834,
+        "elapsed": 3.3166000000000024,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -1524,7 +1533,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.3207999999999984,
+        "simulationTime": 3.3166000000000024,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1532,7 +1541,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.016600000000000642,
+          "0": 0.01629999999999951,
           "target": null
         },
         "challengeHerd": {
@@ -1573,7 +1582,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.666040000000077,
+          "timeOfDay": 9.665830000000067,
           "phase": "day"
         },
         "codex": {
@@ -1635,7 +1644,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1665,15 +1675,15 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 683,
+        "renderedFrames": 656,
         "resetCount": 2
       },
       "after": {
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
-        "remaining": 176.6792,
-        "elapsed": 3.3207999999999984,
+        "remaining": 176.6834,
+        "elapsed": 3.3166000000000024,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -1683,7 +1693,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.3207999999999984,
+        "simulationTime": 3.3166000000000024,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1691,7 +1701,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.016600000000000642,
+          "0": 0.01629999999999951,
           "target": null
         },
         "challengeHerd": {
@@ -1732,7 +1742,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.666040000000077,
+          "timeOfDay": 9.665830000000067,
           "phase": "day"
         },
         "codex": {
@@ -1794,7 +1804,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1824,7 +1835,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 833,
+        "renderedFrames": 809,
         "resetCount": 2
       }
     },
@@ -1836,8 +1847,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 176.1578,
-        "elapsed": 3.842199999999999,
+        "remaining": 176.1499,
+        "elapsed": 3.850100000000003,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -1847,7 +1858,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 3.842199999999999,
+        "simulationTime": 3.850100000000003,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1895,7 +1906,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.69211000000009,
+          "timeOfDay": 9.69250500000008,
           "phase": "day"
         },
         "codex": {
@@ -1957,7 +1968,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -1987,7 +1999,7 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 864,
+        "renderedFrames": 841,
         "resetCount": 2
       },
       "result": null
@@ -2000,8 +2012,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 164.39220000000006,
-        "elapsed": 15.607799999999955,
+        "remaining": 164.37540000000004,
+        "elapsed": 15.624599999999957,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -2013,7 +2025,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 15.555799999999952,
+        "simulationTime": 15.583099999999957,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -2039,15 +2051,15 @@
         "pauseVisible": false,
         "resultVisible": false,
         "boat": {
-          "x": -25.580499558740822,
-          "z": 48.530657717266514,
-          "speed": 0.6406135578356871,
-          "heading": -0.40820785069041715,
+          "x": -25.58138316329154,
+          "z": 48.54529064715545,
+          "speed": 0.5865414678539717,
+          "heading": -0.40153412530911536,
           "boostProgress": 0
         },
         "autoTarget": {
-          "x": -33.799849763621395,
-          "z": 36.39954585590435
+          "x": -33.79987648780209,
+          "z": 36.399634947208774
         },
         "keys": [],
         "fishTotal": 90,
@@ -2064,7 +2076,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 10.277790000000325,
+          "timeOfDay": 10.279155000000358,
           "phase": "day"
         },
         "codex": {
@@ -2127,8 +2139,13 @@
           ],
           "ringVisible": false,
           "ringY": 0.24,
-          "permanent": [],
-          "permanentCount": 0
+          "permanent": [
+            "silver"
+          ],
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
@@ -2158,15 +2175,15 @@
         },
         "meshes": 205,
         "programs": 50,
-        "renderedFrames": 1566,
+        "renderedFrames": 1544,
         "resetCount": 2
       },
       "result": {
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 164.40890000000005,
-        "elapsed": 15.591099999999951,
+        "remaining": 164.37540000000004,
+        "elapsed": 15.624599999999957,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -2178,7 +2195,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 15.539099999999948,
+        "simulationTime": 15.583099999999957,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -2204,15 +2221,15 @@
         "pauseVisible": false,
         "resultVisible": false,
         "boat": {
-          "x": -25.57625272858969,
-          "z": 48.52083850599259,
-          "speed": 0.5871813566501812,
-          "heading": -0.4030538598194748,
+          "x": -25.58138316329154,
+          "z": 48.54529064715545,
+          "speed": 0.5865414678539717,
+          "heading": -0.40153412530911536,
           "boostProgress": 0
         },
         "autoTarget": {
-          "x": -33.799849763621395,
-          "z": 36.39954585590435
+          "x": -33.79987648780209,
+          "z": 36.399634947208774
         },
         "keys": [],
         "fishTotal": 90,
@@ -2229,7 +2246,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 10.276955000000324,
+          "timeOfDay": 10.279155000000358,
           "phase": "day"
         },
         "codex": {
@@ -2292,8 +2309,13 @@
           ],
           "ringVisible": false,
           "ringY": 0.24,
-          "permanent": [],
-          "permanentCount": 0
+          "permanent": [
+            "silver"
+          ],
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
@@ -2323,7 +2345,7 @@
         },
         "meshes": 205,
         "programs": 50,
-        "renderedFrames": 1565,
+        "renderedFrames": 1544,
         "resetCount": 2
       }
     },
@@ -2335,10 +2357,10 @@
         "state": "result",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 69.14029999999055,
-        "elapsed": 110.85970000000945,
+        "remaining": 63.73539999999308,
+        "elapsed": 116.26460000000692,
         "pausedFrom": null,
-        "score": 488,
+        "score": 476,
         "stars": 1,
         "discovered": [
           "silver"
@@ -2348,12 +2370,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 110.60610000000945,
+        "simulationTime": 116.0397000000069,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -2361,12 +2383,12 @@
         "challengeHerd": {
           "phase": "success",
           "targetSchoolId": 0,
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
           "insideTime": 0,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "returnTime": 0
         },
@@ -2374,31 +2396,31 @@
         "pauseVisible": false,
         "resultVisible": true,
         "boat": {
-          "x": -55.79126924521731,
-          "z": 36.517586539296786,
-          "speed": 1.510396197044634,
-          "heading": 2.7539607417354954,
+          "x": -44.68513217360741,
+          "z": 32.75527686916588,
+          "speed": 4.327996706617831,
+          "heading": -1.95282835363989,
           "boostProgress": 0
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 4,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 1,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 83,
-            "recover": 3,
-            "flee": 4
+            "flee": 11,
+            "school": 78,
+            "recover": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 15.030305000001697,
+          "timeOfDay": 15.301985000001839,
           "phase": "noon"
         },
         "codex": {
@@ -2464,15 +2486,18 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "success",
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -2483,8 +2508,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -54.19470207903319,
-            "z": 31.388745011848386,
+            "x": -46.09114720860872,
+            "z": 29.75706976910135,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -2494,7 +2519,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7290,
+        "renderedFrames": 7571,
         "resetCount": 2
       },
       "result": {
@@ -2502,10 +2527,10 @@
           "state": "result",
           "mode": "challenge",
           "resumedMode": null,
-          "remaining": 69.14029999999055,
-          "elapsed": 110.85970000000945,
+          "remaining": 63.73539999999308,
+          "elapsed": 116.26460000000692,
           "pausedFrom": null,
-          "score": 488,
+          "score": 476,
           "stars": 1,
           "discovered": [
             "silver"
@@ -2515,12 +2540,12 @@
           "result": "success",
           "inputEnabled": false,
           "simulationRunning": false,
-          "simulationTime": 110.60610000000945,
+          "simulationTime": 116.0397000000069,
           "best": {
             "version": 1,
-            "bestScore": 488,
+            "bestScore": 476,
             "bestStars": 1,
-            "bestTime": 94
+            "bestTime": 116
           },
           "runProgress": {
             "target": null
@@ -2528,12 +2553,12 @@
           "challengeHerd": {
             "phase": "success",
             "targetSchoolId": 0,
-            "elapsed": 94.11610000000702,
+            "elapsed": 99.60670000000508,
             "inside": 12,
             "total": 15,
             "insideRatio": 0.8,
             "insideTime": 0,
-            "successAt": 94.11610000000702,
+            "successAt": 99.60670000000508,
             "stay": 20,
             "returnTime": 0
           },
@@ -2541,31 +2566,31 @@
           "pauseVisible": false,
           "resultVisible": true,
           "boat": {
-            "x": -55.79126924521731,
-            "z": 36.517586539296786,
-            "speed": 1.510396197044634,
-            "heading": 2.7539607417354954,
+            "x": -44.68513217360741,
+            "z": 32.75527686916588,
+            "speed": 4.327996706617831,
+            "heading": -1.95282835363989,
             "boostProgress": 0
           },
           "autoTarget": null,
           "keys": [],
           "fishTotal": 90,
           "fishStates": {
-            "fleeing": 4,
-            "recovering": 3,
+            "fleeing": 11,
+            "recovering": 1,
             "pending": 0
           },
           "fishAudit": {
             "violations": 0,
             "minClearance": 0.35,
             "stateCounts": {
-              "school": 83,
-              "recover": 3,
-              "flee": 4
+              "flee": 11,
+              "school": 78,
+              "recover": 1
             }
           },
           "dayNight": {
-            "timeOfDay": 15.030305000001697,
+            "timeOfDay": 15.301985000001839,
             "phase": "noon"
           },
           "codex": {
@@ -2631,15 +2656,18 @@
             "permanent": [
               "silver"
             ],
-            "permanentCount": 1
+            "permanentCount": 1,
+            "runDiscovered": [
+              "silver"
+            ]
           },
           "herdView": {
             "phase": "success",
-            "elapsed": 94.11610000000702,
+            "elapsed": 99.60670000000508,
             "inside": 12,
             "total": 15,
             "insideRatio": 0.8,
-            "successAt": 94.11610000000702,
+            "successAt": 99.60670000000508,
             "stay": 20,
             "targetSchoolId": 0,
             "bay": {
@@ -2650,8 +2678,8 @@
               "rotation": 2.705260340591211
             },
             "anchor": {
-              "x": -54.19470207903319,
-              "z": 31.388745011848386,
+              "x": -46.09114720860872,
+              "z": 29.75706976910135,
               "baseX": -39,
               "baseZ": 32,
               "hold": 20
@@ -2661,20 +2689,20 @@
           },
           "meshes": 205,
           "programs": 52,
-          "renderedFrames": 7290,
+          "renderedFrames": 7570,
           "resetCount": 2
         },
         "rounds": [
           {
             "result": "success",
-            "remaining": 69.14029999999055,
+            "remaining": 63.73539999999308,
             "inside": 12
           }
         ],
         "pauseLog": [
           {
             "src": "window-blur",
-            "at": 1116.6999999955297,
+            "at": 60396.30000000447,
             "focus": false
           }
         ]
@@ -2688,10 +2716,10 @@
         "state": "result",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 69.14029999999055,
-        "elapsed": 110.85970000000945,
+        "remaining": 63.73539999999308,
+        "elapsed": 116.26460000000692,
         "pausedFrom": null,
-        "score": 488,
+        "score": 476,
         "stars": 1,
         "discovered": [
           "silver"
@@ -2701,12 +2729,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 110.60610000000945,
+        "simulationTime": 116.0397000000069,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -2714,12 +2742,12 @@
         "challengeHerd": {
           "phase": "success",
           "targetSchoolId": 0,
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
           "insideTime": 0,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "returnTime": 0
         },
@@ -2727,31 +2755,31 @@
         "pauseVisible": false,
         "resultVisible": true,
         "boat": {
-          "x": -55.79126924521731,
-          "z": 36.517586539296786,
-          "speed": 1.510396197044634,
-          "heading": 2.7539607417354954,
+          "x": -44.68513217360741,
+          "z": 32.75527686916588,
+          "speed": 4.327996706617831,
+          "heading": -1.95282835363989,
           "boostProgress": 0
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 4,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 1,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 83,
-            "recover": 3,
-            "flee": 4
+            "flee": 11,
+            "school": 78,
+            "recover": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 15.030305000001697,
+          "timeOfDay": 15.301985000001839,
           "phase": "noon"
         },
         "codex": {
@@ -2817,15 +2845,18 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "success",
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -2836,8 +2867,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -54.19470207903319,
-            "z": 31.388745011848386,
+            "x": -46.09114720860872,
+            "z": 29.75706976910135,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -2847,7 +2878,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7424,
+        "renderedFrames": 7691,
         "resetCount": 2
       },
       "result": null
@@ -2860,8 +2891,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 179.71509999999998,
-        "elapsed": 0.28490000000000876,
+        "remaining": 179.7,
+        "elapsed": 0.30000000000000004,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -2871,15 +2902,15 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 0.28490000000000876,
+        "simulationTime": 0.30000000000000004,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
-          "0": 0.28490000000000876,
+          "0": 0.30000000000000004,
           "target": 0
         },
         "challengeHerd": {
@@ -2920,7 +2951,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.514245000000003,
+          "timeOfDay": 9.515000000000002,
           "phase": "day"
         },
         "codex": {
@@ -2930,7 +2961,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.1139600000000035,
+          "progress": 0.12000000000000002,
           "rows": [
             {
               "id": "silver",
@@ -2939,8 +2970,8 @@
                 0,
                 4
               ],
-              "discovered": false,
-              "label": "？？？"
+              "discovered": true,
+              "label": "银光鱼"
             },
             {
               "id": "yellow",
@@ -2984,7 +3015,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -3014,7 +3046,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7442,
+        "renderedFrames": 7709,
         "resetCount": 3
       },
       "result": {
@@ -3031,8 +3063,8 @@
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 178.6128,
-        "elapsed": 1.387199999999997,
+        "remaining": 178.70839999999998,
+        "elapsed": 1.2916000000000054,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -3042,15 +3074,15 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 1.1865999999999912,
+        "simulationTime": 1.1164999999999996,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
-          "0": 1.1865999999999912,
+          "0": 1.1164999999999996,
           "target": 0
         },
         "challengeHerd": {
@@ -3091,7 +3123,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.559329999999997,
+          "timeOfDay": 9.555825,
           "phase": "day"
         },
         "codex": {
@@ -3101,7 +3133,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.4746399999999965,
+          "progress": 0.44659999999999983,
           "rows": [
             {
               "id": "silver",
@@ -3110,8 +3142,8 @@
                 0,
                 4
               ],
-              "discovered": false,
-              "label": "？？？"
+              "discovered": true,
+              "label": "银光鱼"
             },
             {
               "id": "yellow",
@@ -3155,7 +3187,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -3185,7 +3218,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7495,
+        "renderedFrames": 7757,
         "resetCount": 3
       },
       "result": null
@@ -3199,7 +3232,7 @@
         "mode": "challenge",
         "resumedMode": null,
         "remaining": 0,
-        "elapsed": 180.00390000002076,
+        "elapsed": 180.01330000002275,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -3211,12 +3244,12 @@
         "result": "failure",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 179.78660000002068,
+        "simulationTime": 179.82160000002273,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -3225,9 +3258,9 @@
           "phase": "idle",
           "targetSchoolId": 0,
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "insideTime": 0,
           "successAt": null,
           "stay": 0,
@@ -3248,19 +3281,18 @@
         "fishTotal": 90,
         "fishStates": {
           "fleeing": 0,
-          "recovering": 1,
+          "recovering": 0,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 89,
-            "regroup": 1
+            "school": 90
           }
         },
         "dayNight": {
-          "timeOfDay": 18.489330000001903,
+          "timeOfDay": 18.49108000000227,
           "phase": "sunset"
         },
         "codex": {
@@ -3326,14 +3358,17 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "successAt": null,
           "stay": 0,
           "targetSchoolId": 0,
@@ -3356,7 +3391,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 18315,
+        "renderedFrames": 18533,
         "resetCount": 3
       },
       "result": {
@@ -3364,7 +3399,7 @@
         "mode": "challenge",
         "resumedMode": null,
         "remaining": 0,
-        "elapsed": 180.00390000002076,
+        "elapsed": 180.01330000002275,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -3376,12 +3411,12 @@
         "result": "failure",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 179.78660000002068,
+        "simulationTime": 179.82160000002273,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -3390,9 +3425,9 @@
           "phase": "idle",
           "targetSchoolId": 0,
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "insideTime": 0,
           "successAt": null,
           "stay": 0,
@@ -3413,19 +3448,18 @@
         "fishTotal": 90,
         "fishStates": {
           "fleeing": 0,
-          "recovering": 1,
+          "recovering": 0,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 89,
-            "regroup": 1
+            "school": 90
           }
         },
         "dayNight": {
-          "timeOfDay": 18.489330000001903,
+          "timeOfDay": 18.49108000000227,
           "phase": "sunset"
         },
         "codex": {
@@ -3491,14 +3525,17 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "successAt": null,
           "stay": 0,
           "targetSchoolId": 0,
@@ -3521,7 +3558,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 18262,
+        "renderedFrames": 18480,
         "resetCount": 3
       }
     },
@@ -3544,12 +3581,12 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 0.283399999999965,
+        "simulationTime": 0.30010000000003506,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -3592,7 +3629,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.514169999999995,
+          "timeOfDay": 9.515005,
           "phase": "day"
         },
         "codex": {
@@ -3658,7 +3695,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -3688,7 +3726,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 18333,
+        "renderedFrames": 18551,
         "resetCount": 4
       },
       "result": {
@@ -3719,9 +3757,9 @@
         "simulationTime": 0,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -3783,8 +3821,8 @@
                 0,
                 4
               ],
-              "discovered": false,
-              "label": "？？？"
+              "discovered": true,
+              "label": "银光鱼"
             },
             {
               "id": "yellow",
@@ -3828,7 +3866,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -3858,7 +3897,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 18543,
+        "renderedFrames": 18760,
         "resetCount": 24
       },
       "result": {
@@ -4024,9 +4063,9 @@
         "simulationTime": 0,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -4135,7 +4174,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -4165,7 +4205,7 @@
         },
         "meshes": 205,
         "programs": 47,
-        "renderedFrames": 62,
+        "renderedFrames": 76,
         "resetCount": 0
       },
       "result": {
@@ -4175,9 +4215,9 @@
           ],
           "best": {
             "version": 1,
-            "bestScore": 488,
+            "bestScore": 476,
             "bestStars": 1,
-            "bestTime": 94
+            "bestTime": 116
           }
         },
         "after": {
@@ -4186,9 +4226,9 @@
           ],
           "best": {
             "version": 1,
-            "bestScore": 488,
+            "bestScore": 476,
             "bestStars": 1,
-            "bestTime": 94
+            "bestTime": 116
           },
           "state": "menu"
         }
@@ -4198,7 +4238,7 @@
   "shots": {
     "menu": {
       "file": "r6a-01-menu.png",
-      "bytes": 557680,
+      "bytes": 557686,
       "width": 1440,
       "height": 900,
       "state": {
@@ -4326,7 +4366,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -4356,13 +4397,13 @@
         },
         "meshes": 205,
         "programs": 47,
-        "renderedFrames": 111,
+        "renderedFrames": 100,
         "resetCount": 0
       }
     },
     "freeRide": {
       "file": "r6a-03-free-roam.png",
-      "bytes": 1033030,
+      "bytes": 1032039,
       "width": 1440,
       "height": 900,
       "state": {
@@ -4380,7 +4421,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 3.5996000000000006,
+        "simulationTime": 3.5000000000000004,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -4407,7 +4448,7 @@
         "resultVisible": false,
         "boat": {
           "x": -30,
-          "z": 30.797474021853976,
+          "z": 30.798558587761605,
           "speed": 0,
           "heading": 3.141592653589793,
           "boostProgress": 0
@@ -4428,7 +4469,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.679980000000077,
+          "timeOfDay": 9.675000000000065,
           "phase": "day"
         },
         "codex": {
@@ -4438,7 +4479,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6318,
+          "progress": 0.5933599999999999,
           "rows": [
             {
               "id": "silver",
@@ -4490,7 +4531,8 @@
           "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -4520,21 +4562,21 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 341,
+        "renderedFrames": 323,
         "resetCount": 1
       }
     },
     "paused": {
       "file": "r6a-08-paused.png",
-      "bytes": 646634,
+      "bytes": 646622,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "paused",
         "mode": "challenge",
         "resumedMode": "challenge",
-        "remaining": 176.6792,
-        "elapsed": 3.3207999999999984,
+        "remaining": 176.6834,
+        "elapsed": 3.3166000000000024,
         "pausedFrom": "challenge",
         "score": 0,
         "stars": 0,
@@ -4544,7 +4586,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 3.3207999999999984,
+        "simulationTime": 3.3166000000000024,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -4552,7 +4594,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.016600000000000642,
+          "0": 0.01629999999999951,
           "target": null
         },
         "challengeHerd": {
@@ -4593,7 +4635,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.666040000000077,
+          "timeOfDay": 9.665830000000067,
           "phase": "day"
         },
         "codex": {
@@ -4655,7 +4697,8 @@
           "ringVisible": false,
           "ringY": 0.24,
           "permanent": [],
-          "permanentCount": 0
+          "permanentCount": 0,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -4685,21 +4728,21 @@
         },
         "meshes": 205,
         "programs": 49,
-        "renderedFrames": 675,
+        "renderedFrames": 646,
         "resetCount": 2
       }
     },
     "discovered": {
       "file": "r6a-11-discovered.png",
-      "bytes": 952214,
+      "bytes": 954636,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 163.67220000000006,
-        "elapsed": 16.327799999999947,
+        "remaining": 163.74210000000005,
+        "elapsed": 16.257899999999946,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -4711,7 +4754,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 16.275799999999943,
+        "simulationTime": 16.216399999999947,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -4737,15 +4780,15 @@
         "pauseVisible": false,
         "resultVisible": false,
         "boat": {
-          "x": -26.022303853099825,
-          "z": 49.25690256470317,
-          "speed": 1.26,
-          "heading": -0.6673624994170274,
+          "x": -25.947392784863702,
+          "z": 49.178220634924834,
+          "speed": 1.2599999999999998,
+          "heading": -0.6281928880749592,
           "boostProgress": 0
         },
         "autoTarget": {
-          "x": -33.799849763621395,
-          "z": 36.39954585590435
+          "x": -33.79987648780209,
+          "z": 36.399634947208774
         },
         "keys": [],
         "fishTotal": 90,
@@ -4762,7 +4805,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 10.313790000000342,
+          "timeOfDay": 10.310820000000374,
           "phase": "day"
         },
         "codex": {
@@ -4825,8 +4868,13 @@
           ],
           "ringVisible": false,
           "ringY": 0.24,
-          "permanent": [],
-          "permanentCount": 0
+          "permanent": [
+            "silver"
+          ],
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
@@ -4856,23 +4904,23 @@
         },
         "meshes": 205,
         "programs": 50,
-        "renderedFrames": 1609,
+        "renderedFrames": 1582,
         "resetCount": 2
       }
     },
     "herd": {
       "file": "r6a-12-herd.png",
-      "bytes": 529273,
+      "bytes": 542921,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "result",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 69.14029999999055,
-        "elapsed": 110.85970000000945,
+        "remaining": 63.73539999999308,
+        "elapsed": 116.26460000000692,
         "pausedFrom": null,
-        "score": 488,
+        "score": 476,
         "stars": 1,
         "discovered": [
           "silver"
@@ -4882,12 +4930,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 110.60610000000945,
+        "simulationTime": 116.0397000000069,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -4895,12 +4943,12 @@
         "challengeHerd": {
           "phase": "success",
           "targetSchoolId": 0,
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
           "insideTime": 0,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "returnTime": 0
         },
@@ -4908,31 +4956,31 @@
         "pauseVisible": false,
         "resultVisible": true,
         "boat": {
-          "x": -55.79126924521731,
-          "z": 36.517586539296786,
-          "speed": 1.510396197044634,
-          "heading": 2.7539607417354954,
+          "x": -44.68513217360741,
+          "z": 32.75527686916588,
+          "speed": 4.327996706617831,
+          "heading": -1.95282835363989,
           "boostProgress": 0
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 4,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 1,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 83,
-            "recover": 3,
-            "flee": 4
+            "flee": 11,
+            "school": 78,
+            "recover": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 15.030305000001697,
+          "timeOfDay": 15.301985000001839,
           "phase": "noon"
         },
         "codex": {
@@ -4998,15 +5046,18 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "success",
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -5017,8 +5068,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -54.19470207903319,
-            "z": 31.388745011848386,
+            "x": -46.09114720860872,
+            "z": 29.75706976910135,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -5028,23 +5079,23 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7334,
+        "renderedFrames": 7609,
         "resetCount": 2
       }
     },
     "success": {
       "file": "r6a-13-success.png",
-      "bytes": 529273,
+      "bytes": 542921,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "result",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 69.14029999999055,
-        "elapsed": 110.85970000000945,
+        "remaining": 63.73539999999308,
+        "elapsed": 116.26460000000692,
         "pausedFrom": null,
-        "score": 488,
+        "score": 476,
         "stars": 1,
         "discovered": [
           "silver"
@@ -5054,12 +5105,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 110.60610000000945,
+        "simulationTime": 116.0397000000069,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -5067,12 +5118,12 @@
         "challengeHerd": {
           "phase": "success",
           "targetSchoolId": 0,
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
           "insideTime": 0,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "returnTime": 0
         },
@@ -5080,31 +5131,31 @@
         "pauseVisible": false,
         "resultVisible": true,
         "boat": {
-          "x": -55.79126924521731,
-          "z": 36.517586539296786,
-          "speed": 1.510396197044634,
-          "heading": 2.7539607417354954,
+          "x": -44.68513217360741,
+          "z": 32.75527686916588,
+          "speed": 4.327996706617831,
+          "heading": -1.95282835363989,
           "boostProgress": 0
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 4,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 1,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 83,
-            "recover": 3,
-            "flee": 4
+            "flee": 11,
+            "school": 78,
+            "recover": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 15.030305000001697,
+          "timeOfDay": 15.301985000001839,
           "phase": "noon"
         },
         "codex": {
@@ -5170,15 +5221,18 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "success",
-          "elapsed": 94.11610000000702,
+          "elapsed": 99.60670000000508,
           "inside": 12,
           "total": 15,
           "insideRatio": 0.8,
-          "successAt": 94.11610000000702,
+          "successAt": 99.60670000000508,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -5189,8 +5243,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -54.19470207903319,
-            "z": 31.388745011848386,
+            "x": -46.09114720860872,
+            "z": 29.75706976910135,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -5200,21 +5254,21 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7414,
+        "renderedFrames": 7682,
         "resetCount": 2
       }
     },
     "again": {
       "file": "r6a-15-again.png",
-      "bytes": 1023669,
+      "bytes": 1022435,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "challenge",
         "mode": "challenge",
         "resumedMode": null,
-        "remaining": 178.99859999999998,
-        "elapsed": 1.0014000000000085,
+        "remaining": 179.06669999999997,
+        "elapsed": 0.9333000000000172,
         "pausedFrom": null,
         "score": 0,
         "stars": 0,
@@ -5224,15 +5278,15 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 1.0014000000000085,
+        "simulationTime": 0.9333000000000172,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
-          "0": 1.0014000000000085,
+          "0": 0.9333000000000172,
           "target": 0
         },
         "challengeHerd": {
@@ -5273,7 +5327,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.550069999999998,
+          "timeOfDay": 9.546665,
           "phase": "day"
         },
         "codex": {
@@ -5283,7 +5337,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.4005600000000034,
+          "progress": 0.37332000000000687,
           "rows": [
             {
               "id": "silver",
@@ -5292,8 +5346,8 @@
                 0,
                 4
               ],
-              "discovered": false,
-              "label": "？？？"
+              "discovered": true,
+              "label": "银光鱼"
             },
             {
               "id": "yellow",
@@ -5337,7 +5391,8 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": []
         },
         "herdView": {
           "phase": "idle",
@@ -5367,13 +5422,13 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 7485,
+        "renderedFrames": 7747,
         "resetCount": 3
       }
     },
     "failure": {
       "file": "r6a-16-failure.png",
-      "bytes": 527892,
+      "bytes": 526921,
       "width": 1440,
       "height": 900,
       "state": {
@@ -5381,7 +5436,7 @@
         "mode": "challenge",
         "resumedMode": null,
         "remaining": 0,
-        "elapsed": 180.00390000002076,
+        "elapsed": 180.01330000002275,
         "pausedFrom": null,
         "score": 100,
         "stars": 0,
@@ -5393,12 +5448,12 @@
         "result": "failure",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 179.78660000002068,
+        "simulationTime": 179.82160000002273,
         "best": {
           "version": 1,
-          "bestScore": 488,
+          "bestScore": 476,
           "bestStars": 1,
-          "bestTime": 94
+          "bestTime": 116
         },
         "runProgress": {
           "target": null
@@ -5407,9 +5462,9 @@
           "phase": "idle",
           "targetSchoolId": 0,
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "insideTime": 0,
           "successAt": null,
           "stay": 0,
@@ -5430,19 +5485,18 @@
         "fishTotal": 90,
         "fishStates": {
           "fleeing": 0,
-          "recovering": 1,
+          "recovering": 0,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "minClearance": 0.35,
           "stateCounts": {
-            "school": 89,
-            "regroup": 1
+            "school": 90
           }
         },
         "dayNight": {
-          "timeOfDay": 18.489330000001903,
+          "timeOfDay": 18.49108000000227,
           "phase": "sunset"
         },
         "codex": {
@@ -5508,14 +5562,17 @@
           "permanent": [
             "silver"
           ],
-          "permanentCount": 1
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
         },
         "herdView": {
           "phase": "idle",
           "elapsed": 0,
-          "inside": 2,
+          "inside": 0,
           "total": 15,
-          "insideRatio": 0.13333333333333333,
+          "insideRatio": 0,
           "successAt": null,
           "stay": 0,
           "targetSchoolId": 0,
@@ -5538,7 +5595,7 @@
         },
         "meshes": 205,
         "programs": 52,
-        "renderedFrames": 18307,
+        "renderedFrames": 18524,
         "resetCount": 3
       }
     }
@@ -5547,7 +5604,7 @@
   "ok": true,
   "herdStarted": {
     "phase": "herding",
-    "elapsed": 0.5447000000000045,
+    "elapsed": 0.5667000000000006,
     "inside": 0,
     "total": 15,
     "insideRatio": 0,
@@ -5575,25 +5632,25 @@
     "session": {
       "state": "result",
       "result": "success",
-      "score": 488,
+      "score": 476,
       "stars": 1,
-      "finishedRemaining": 69.14029999999055,
-      "finishedElapsed": 94.11610000000702
+      "finishedRemaining": 63.73539999999308,
+      "finishedElapsed": 116.26460000000692
     },
     "result": {
       "state": "result",
       "result": "success",
       "success": true,
-      "score": 488,
+      "score": 476,
       "stars": 1,
       "discovered": [
         "silver"
       ],
       "discoveredCount": 1,
       "herdSuccess": true,
-      "elapsed": 94.11610000000702,
-      "remaining": 69.14029999999055,
-      "timeBonus": 138,
+      "elapsed": 116.26460000000692,
+      "remaining": 63.73539999999308,
+      "timeBonus": 126,
       "failedGoals": [],
       "failedGoalLabels": [],
       "goals": [
@@ -5611,17 +5668,17 @@
     },
     "probe": {
       "version": 1,
-      "bestScore": 488,
+      "bestScore": 476,
       "bestStars": 1,
-      "bestTime": 94
+      "bestTime": 116
     },
     "currentBest": {
       "version": 1,
-      "bestScore": 488,
+      "bestScore": 476,
       "bestStars": 1,
-      "bestTime": 94
+      "bestTime": 116
     },
-    "stored": "{\"version\":1,\"bestScore\":488,\"bestStars\":1,\"bestTime\":94}"
+    "stored": "{\"version\":1,\"bestScore\":476,\"bestStars\":1,\"bestTime\":116}"
   },
   "restarts": [
     {

@@ -124,6 +124,8 @@ test('time bonus is only granted on a successful run and counts whole remaining 
   // 两个目标都达成后 recordHerdSuccess 立即结算：剩余 150 秒整。
   assert.ok(Math.abs(session.remaining - 150) < 1e-9);
   assert.ok(Math.abs(session.finishedRemaining - 150) < 1e-9, 'the time bonus must use the remaining seconds at settlement');
+  assert.ok(Math.abs(session.finishedElapsed - 30) < 1e-9, 'completion time is the whole challenge elapsed time, not the herd-phase elapsed time');
+  assert.equal(session.herdElapsed, 30, 'the herd-phase elapsed time is kept separately');
   const finished = finishChallenge(session);
   assert.equal(finished.success, true);
   assert.equal(session.timeBonus, 150 * CHALLENGE_SCORING.perSecond);
@@ -154,8 +156,44 @@ test('a herd success without any discovery still ends as a failure at 180 second
   assert.equal(session.success, false);
   tickChallenge(session, 180);
   assert.equal(session.result, 'failure');
-  assert.equal(session.score, CHALLENGE_SCORING.herd, 'herd points earned but not paid as a success bonus');
+  // 任务书 §6.1：失败局只保留发现分；本局没有发现，所以最终 0 分。
+  assert.equal(session.score, 0, 'a failed run never pays the herd reward');
   assert.deepEqual(challengeResult(session).failedGoals, ['discovery']);
+});
+
+test('a discovery made after a herd success settles immediately with the time bonus', () => {
+  const session = createSession();
+  startChallenge(session);
+  tickChallenge(session, 40);
+  recordHerdSuccess(session, { elapsed: 5 });
+  assert.equal(session.state, 'challenge', 'no discovery yet: the run keeps going');
+  assert.equal(session.herdSuccess, true);
+  tickChallenge(session, 10);
+  assert.equal(recordDiscovery(session, 'silver'), true);
+  assert.equal(session.state, 'result');
+  assert.equal(session.result, 'success');
+  assert.ok(Math.abs(session.remaining - 130) < 1e-9);
+  assert.equal(session.timeBonus, 130 * CHALLENGE_SCORING.perSecond);
+  assert.equal(session.score, CHALLENGE_SCORING.discovery + CHALLENGE_SCORING.herd + 260);
+  assert.ok(Math.abs(session.finishedElapsed - 50) < 1e-9, 'completion time is the whole challenge elapsed time');
+  assert.equal(session.herdElapsed, 5);
+});
+
+test('backToMenu clears the previous run from the session so the menu is a clean slate', () => {
+  const session = createSession();
+  startChallenge(session);
+  recordDiscovery(session, 'pink');
+  tickChallenge(session, 20);
+  pauseSession(session);
+  assert.equal(backToMenu(session), true);
+  assert.equal(session.state, 'menu');
+  assert.equal(session.mode, null);
+  assert.equal(session.score, 0);
+  assert.equal(session.elapsed, 0);
+  assert.equal(session.remaining, 180);
+  assert.deepEqual(session.discovered, []);
+  assert.equal(session.herdSuccess, false);
+  assert.equal(session.result, null);
 });
 
 test('stars follow the three published thresholds and clamp at three', () => {

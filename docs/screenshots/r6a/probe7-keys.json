@@ -5,12 +5,12 @@
       "openPanel": {
         "state": "challenge",
         "panel": true,
-        "remaining": 178.5926
+        "remaining": 178.7833
       },
       "afterEscapeOpen": {
         "state": "challenge",
         "panel": false,
-        "remaining": 178.1354
+        "remaining": 178.4833
       },
       "ok": true
     },
@@ -19,7 +19,7 @@
       "state": {
         "state": "paused",
         "panel": false,
-        "remaining": 178.0831
+        "remaining": 178.4666
       },
       "ok": true
     },
@@ -28,7 +28,7 @@
       "state": {
         "state": "paused",
         "panel": false,
-        "remaining": 178.0831
+        "remaining": 178.4666
       },
       "ok": true
     },
@@ -37,7 +37,7 @@
       "state": {
         "state": "challenge",
         "panel": false,
-        "remaining": 177.7772
+        "remaining": 178.1668
       },
       "ok": true
     }

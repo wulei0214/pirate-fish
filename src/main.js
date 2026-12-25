@@ -508,6 +508,10 @@ function advanceSimulation(dt) {
     for (const event of discoveries) {
       if (event.type !== 'discovered') continue;
       recordDiscovery(session, event.speciesId);
+      // 防御性同步：本局图鉴行、计分与会话三方始终一致。
+      if (!runCodex.discovered.includes(event.speciesId)) runCodex.discovered.push(event.speciesId);
+      // 任务书 §5.2：本局发现成功后即合并进永久图鉴（只增不减），并持久化。
+      mergeRunDiscoveries();
       const species = FISH_SPECIES.find(item => item.id === event.speciesId);
       gameplayUI?.showToast(`本局发现：${species?.name ?? event.speciesId}`);
     }
@@ -534,8 +538,10 @@ updateCameraProjection();
 snapCamera();
 gameplayUI = createGameplayUI({
   world,
-  codex: activeCodex,
+  // 图鉴 UI 展示永久收藏；观察环用当前模式的观察状态（挑战里是本局 runCodex）。
+  codex,
   herd: activeHerd,
+  observationCodex: activeCodex,
   actions: {
     clearCodex: () => {
       clearCodexState(codex);
@@ -718,19 +724,23 @@ window.__pirateGame = {
   // 挑战里返回本局独立图鉴（含本局观察进度），自由巡航返回永久图鉴；两者不会互相覆盖。
   getCodexState: () => {
     const view = activeCodex();
+    const permanentRows = codexRows(codex);
     return {
       mode: session.mode ?? 'freeRoam',
+      // discovered/count/progress/target 为当前模式的观察与计分状态（挑战里是 runCodex）。
       discovered: [...view.discovered],
       count: view.discovered.length,
       total: FISH_SPECIES.length,
       targetSchoolId: view.targetSchoolId,
       targetSpeciesId: view.targetSpeciesId,
       progress: observationProgress(view),
-      rows: codexRows(view),
+      // 图鉴行与按钮始终展示永久收藏（任务书 §5.2）。
+      rows: permanentRows,
       ringVisible: Boolean(gameplayUI?.observationRing.visible),
       ringY: gameplayUI?.observationRing.position.y ?? null,
       permanent: [...codex.discovered],
       permanentCount: codex.discovered.length,
+      runDiscovered: [...runCodex.discovered],
     };
   },
   getSchoolStatus: () => fishSystem?.getSchoolStatus() ?? [],

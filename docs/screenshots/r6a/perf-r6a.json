@@ -1,22 +1,22 @@
 {
   "tag": "R6-A",
   "script": "lead-perf.mjs",
-  "capturedAt": "2026-12-25T14:21:49.292Z",
+  "capturedAt": "2026-12-25T15:33:40.941Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "windows": {
     "menu": {
-      "fps": 60.05,
-      "renderedFrames": 611,
+      "fps": 60.1,
+      "renderedFrames": 613,
       "frameIntervals": {
-        "count": 610,
-        "meanMs": 16.679,
+        "count": 612,
+        "meanMs": 16.667,
         "medianMs": 16.7,
-        "p95Ms": 20.1,
-        "maxMs": 29,
-        "over25ms": 7
+        "p95Ms": 16.8,
+        "maxMs": 17.2,
+        "over25ms": 0
       },
       "samples": {
-        "count": 43,
+        "count": 48,
         "states": [
           "menu"
         ],
@@ -29,7 +29,7 @@
         ]
       },
       "lastFrame": {
-        "ts": 17436.4,
+        "ts": 15164.9,
         "mainCalls": 303,
         "mainTris": 215749,
         "uwCalls": 51,
@@ -38,18 +38,18 @@
       }
     },
     "challenge": {
-      "fps": 60.18,
-      "renderedFrames": 606,
+      "fps": 60.15,
+      "renderedFrames": 607,
       "frameIntervals": {
-        "count": 605,
-        "meanMs": 16.644,
-        "medianMs": 17.5,
-        "p95Ms": 20.8,
-        "maxMs": 36,
-        "over25ms": 3
+        "count": 606,
+        "meanMs": 16.653,
+        "medianMs": 16.7,
+        "p95Ms": 16.8,
+        "maxMs": 25,
+        "over25ms": 0
       },
       "samples": {
-        "count": 47,
+        "count": 48,
         "states": [
           "challenge"
         ],
@@ -63,7 +63,7 @@
         ]
       },
       "lastFrame": {
-        "ts": 28968.1,
+        "ts": 26531.4,
         "mainCalls": 303,
         "mainTris": 215749,
         "uwCalls": 51,
@@ -72,18 +72,18 @@
       }
     },
     "paused": {
-      "fps": 60.17,
-      "renderedFrames": 602,
+      "fps": 60.1,
+      "renderedFrames": 605,
       "frameIntervals": {
-        "count": 601,
-        "meanMs": 16.647,
+        "count": 604,
+        "meanMs": 16.667,
         "medianMs": 16.7,
-        "p95Ms": 17.6,
-        "maxMs": 28.8,
-        "over25ms": 2
+        "p95Ms": 16.8,
+        "maxMs": 17.3,
+        "over25ms": 0
       },
       "samples": {
-        "count": 47,
+        "count": 48,
         "states": [
           "paused"
         ],
@@ -96,7 +96,7 @@
         ]
       },
       "lastFrame": {
-        "ts": 40136.8,
+        "ts": 37597.8,
         "mainCalls": 303,
         "mainTris": 215749,
         "uwCalls": 51,
@@ -108,18 +108,18 @@
   "consoleErrors": [],
   "ok": true,
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-perf-1798208510522",
+    "url": "http://127.0.0.1:5195/?r6a-perf-1798212821532",
     "width": 1440,
     "height": 900,
     "dpr": 1,
     "visibility": "visible",
-    "focused": false,
+    "focused": true,
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "quality": "high",
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-DF740-cz.js"
+      "http://127.0.0.1:5195/assets/index-wUXoP5xk.js"
     ],
     "programs": 47
   }
