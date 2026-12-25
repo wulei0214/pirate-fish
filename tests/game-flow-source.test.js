@@ -41,7 +41,9 @@ test('input binding can be disabled and clears keys/targets when it happens', ()
 test('P and Escape both pause, and Escape closes the codex before pausing', () => {
   const main = read('src/main.js');
   assert.match(main, /event\.code === 'KeyP'[\s\S]{0,160}if \(session\.state === 'paused'\) resumeRun\(\);/, 'P toggles pause/resume');
-  assert.match(main, /event\.code === 'Escape'[\s\S]{0,160}!gameplayUI\?\.isPanelOpen\(\)/, 'Escape pauses only when the codex is closed');
+  assert.match(main, /event\.code === 'Escape' && gameplayUI\?\.isPanelOpen\(\)[\s\S]{0,120}setPanel\(false\)[\s\S]{0,80}stopPropagation\(\)/, 'with the codex open, Escape closes it and stops the pause handler');
+  assert.match(main, /event\.code === 'Escape' && session\.state === 'challenge'\)[\s\S]{0,80}pauseRun\(\)/, 'with the codex closed, Escape pauses the challenge');
+  assert.match(main, /addEventListener\('keydown'[\s\S]{0,2400}\}, true\);/, 'the keyboard handler runs in the capture phase so it can claim Escape');
   const ui = read('src/game/gameplay-ui.js');
   assert.match(ui, /isOverlayOpen/, 'the codex shortcut is ignored while menu/pause/result overlays are open');
 });
