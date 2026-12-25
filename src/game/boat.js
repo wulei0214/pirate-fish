@@ -1,4 +1,8 @@
 const MAX_SPEED = 4.5;
+// Shift 渐进加速：上限 6.5，1.2s 渐入、1.0s 渐出（按实际 dt 累计；stepBoat 的 dt 仍钳到 ≤0.05）。
+export const BOOST_MAX_SPEED = 6.5;
+export const BOOST_RAMP_UP = 1.2;
+export const BOOST_RAMP_DOWN = 1.0;
 const ACCELERATION = 3.2;
 const DRAG = 2.4;
 const LATERAL_GRIP = 5.5;
@@ -7,6 +11,23 @@ const TURN_DAMPING = 5.2;
 const MAX_TURN_RATE = 1.5;
 export const BOAT_COLLISION_MARGIN = 2;
 export const START_POSITION = { x: -30, z: 35, heading: Math.PI };
+
+function clamp01(value) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(1, value));
+}
+
+// 加速进度 p∈[0,1] 的 smoothstep 曲线：0→0、0.5→0.5、1→1。
+// 船只速度上限与摄像机拉远共用同一条曲线，保证“船更快”与“镜头更远”同步。
+export function getBoostFactor(progress) {
+  const p = clamp01(progress);
+  return p * p * (3 - 2 * p);
+}
+
+// 当前加速进度下的最高前进速度：4.5（p=0）→ 6.5（p=1）。
+export function getEffectiveMaxSpeed(progress) {
+  return MAX_SPEED + (BOOST_MAX_SPEED - MAX_SPEED) * getBoostFactor(progress);
+}
 
 export function getSailingInput(moveX, moveZ, heading) {
   const magnitude = Math.min(Math.hypot(moveX, moveZ), 1);
@@ -22,7 +43,17 @@ export function getSailingInput(moveX, moveZ, heading) {
 }
 
 export function createBoatState({ x = 0, z = 0, heading = 0 } = {}) {
-  return { x, z, heading, headingVelocity: 0, vx: 0, vz: 0, speed: 0, roll: 0, pitch: 0, autoTarget: null };
+  return { x, z, heading, headingVelocity: 0, vx: 0, vz: 0, speed: 0, roll: 0, pitch: 0, autoTarget: null, boostProgress: 0 };
+}
+
+// 转向时横向速度分量会让速度模长瞬时略超目标；这里只在超过绝对上限 6.5 时截断。
+// 无 Shift 时速度远低于 6.5，不会触发，保持旧轨迹逐值一致。
+function capBoostSpeed(state) {
+  if (state.speed <= BOOST_MAX_SPEED) return;
+  const scale = BOOST_MAX_SPEED / state.speed;
+  state.vx *= scale;
+  state.vz *= scale;
+  state.speed = BOOST_MAX_SPEED;
 }
 
 function moveToward(current, target, maxDelta) {
@@ -45,6 +76,16 @@ function getObstacleRadius(obstacle, dx, dz) {
 
 export function stepBoat(state, input, { obstacles = [] } = {}) {
   const dt = Math.min(input.dt ?? 1 / 60, 0.05);
+  // 加速进度按 dt 推进（不按帧数）；dt 已被钳到 ≤0.05，所以真实时间可能慢于 1.2s/1.0s，见报告。
+  const boostHeld = Boolean(input.boost);
+  const rampDt = Math.max(0, dt);
+  const currentBoost = clamp01(state.boostProgress);
+  state.boostProgress = moveToward(currentBoost, boostHeld ? 1 : 0, rampDt / (boostHeld ? BOOST_RAMP_UP : BOOST_RAMP_DOWN));
+  state.boostProgress = clamp01(state.boostProgress);
+  // 浮点累加可能留下 1e-16 量级的残差；进度吸附到 0/1，便于调试口径与摄像机判定。
+  if (state.boostProgress > 1 - 1e-12) state.boostProgress = 1;
+  else if (state.boostProgress < 1e-12) state.boostProgress = 0;
+  const effectiveMaxSpeed = getEffectiveMaxSpeed(state.boostProgress);
   let moveX = Number.isFinite(input.moveX) ? input.moveX : 0;
   let moveZ = Number.isFinite(input.moveZ) ? input.moveZ : 0;
   let steering = 0;
@@ -60,13 +101,15 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
     const forwardX = Math.sin(state.heading);
     const forwardZ = Math.cos(state.heading);
     let forwardSpeed = state.vx * forwardX + state.vz * forwardZ;
-    const reverseTarget = throttle < 0 ? throttle * MAX_SPEED * 0.35 : throttle * MAX_SPEED;
+    // 加速只作用于前进；倒车仍用未加速的 4.5*0.35。
+    const reverseTarget = throttle < 0 ? throttle * MAX_SPEED * 0.35 : throttle * effectiveMaxSpeed;
     forwardSpeed = moveToward(forwardSpeed, reverseTarget, (Math.abs(throttle) > 0.02 ? ACCELERATION : DRAG) * dt);
     const targetVX = forwardX * forwardSpeed;
     const targetVZ = forwardZ * forwardSpeed;
     state.vx = moveToward(state.vx, targetVX, LATERAL_GRIP * dt);
     state.vz = moveToward(state.vz, targetVZ, LATERAL_GRIP * dt);
     state.speed = Math.hypot(state.vx, state.vz);
+    capBoostSpeed(state);
     const nx = state.x + state.vx * dt;
     const nz = state.z + state.vz * dt;
     let blockedObstacle = null;
@@ -87,7 +130,7 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
       else { state.x = blockedObstacle.x + nxNormal * minimum; state.z = blockedObstacle.z + nzNormal * minimum; }
       state.vx *= 0.72; state.vz *= 0.72; state.speed = Math.hypot(state.vx, state.vz); state.headingVelocity *= 0.75;
     } else { state.x = nx; state.z = nz; }
-    state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / MAX_SPEED, 1) * 0.08, dt * 1.8);
+    state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / effectiveMaxSpeed, 1) * 0.08, dt * 1.8);
     state.pitch = moveToward(state.pitch, Math.sin(state.speed * 0.35) * 0.025, dt * 1.4);
     return state;
   }
@@ -106,12 +149,13 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
   const rightZ = -forwardX;
   let forwardSpeed = state.vx * forwardX + state.vz * forwardZ;
   let lateralSpeed = state.vx * rightX + state.vz * rightZ;
-  const targetSpeed = moveLength * MAX_SPEED;
+  const targetSpeed = moveLength * effectiveMaxSpeed;
   forwardSpeed = moveToward(forwardSpeed, targetSpeed, (moveLength > 0.001 ? ACCELERATION : DRAG) * dt);
   lateralSpeed = moveToward(lateralSpeed, 0, LATERAL_GRIP * dt);
   state.vx = forwardX * forwardSpeed + rightX * lateralSpeed;
   state.vz = forwardZ * forwardSpeed + rightZ * lateralSpeed;
   state.speed = Math.hypot(state.vx, state.vz);
+  capBoostSpeed(state);
 
   const nx = state.x + state.vx * dt;
   const nz = state.z + state.vz * dt;
@@ -158,7 +202,7 @@ export function stepBoat(state, input, { obstacles = [] } = {}) {
     state.speed = Math.hypot(state.vx, state.vz);
     state.headingVelocity *= 0.75;
   }
-  state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / MAX_SPEED, 1) * 0.08, dt * 1.8);
+  state.roll = moveToward(state.roll, -state.headingVelocity * Math.min(state.speed / effectiveMaxSpeed, 1) * 0.08, dt * 1.8);
   state.pitch = moveToward(state.pitch, Math.sin(state.speed * 0.35) * 0.025, dt * 1.4);
   return state;
 }

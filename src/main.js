@@ -1,7 +1,14 @@
 import * as THREE from 'three';
-import { createBoatState, getSailingInput, stepBoat, START_POSITION } from './game/boat.js';
+import { createBoatState, getEffectiveMaxSpeed, getSailingInput, stepBoat, START_POSITION } from './game/boat.js';
 import { getQualityProfile } from './game/quality.js';
-import { DEFAULT_CAMERA_DISTANCE, clampCameraDistance, getCameraPose, getOrthographicBounds } from './game/view.js';
+import {
+  DEFAULT_CAMERA_DISTANCE,
+  clampCameraDistance,
+  computeBoostCameraOffset,
+  getCameraPose,
+  getEffectiveCameraDistance,
+  getOrthographicBounds,
+} from './game/view.js';
 import { createSceneWorld, ISLANDS } from './game/scene.js';
 import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater, renderUnderwater } from './game/water.js';
 import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
@@ -21,6 +28,7 @@ import {
   codexRows,
   createHerdState,
   finishHerdReturn,
+  isBoostHeld,
   isManualDriving,
   loadCodexState,
   manualMove,
@@ -61,7 +69,12 @@ const boat = createBoatState(START_POSITION);
 const keys = new Set();
 const marker = makePointerMarker();
 let autoTarget = null;
-let cameraDistance = DEFAULT_CAMERA_DISTANCE;
+// 取景距离 = 手动距离（滚轮/重置，20..72）+ 加速拉远量（满加速巡航 ≈8，平滑跟随）。
+let manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
+let boostCameraOffset = 0;
+let projectedCamera = null;
+// 加速镜头一阶指数平滑的时间常数（秒）；1/6s 让拉远/回落都无跳帧，又不至于慢半拍。
+const BOOST_CAMERA_FOLLOW_RATE = 6;
 let currentIsland = '主港岛';
 let boatObject = null;
 const boatWakeTrail = createWakeTrail();
@@ -100,30 +113,44 @@ function makePointerMarker() {
   return ring;
 }
 
+function currentCameraDistance() {
+  return getEffectiveCameraDistance(manualCameraDistance, boostCameraOffset);
+}
+
 function updateCameraProjection() {
-  const bounds = getOrthographicBounds(cameraDistance, innerWidth / innerHeight);
+  const distance = currentCameraDistance();
+  const aspect = innerWidth / innerHeight;
+  if (projectedCamera && projectedCamera.distance === distance && projectedCamera.manualDistance === manualCameraDistance && projectedCamera.aspect === aspect) return;
+  const bounds = getOrthographicBounds(distance, aspect, manualCameraDistance);
   camera.left = bounds.left;
   camera.right = bounds.right;
   camera.top = bounds.top;
   camera.bottom = bounds.bottom;
   camera.updateProjectionMatrix();
+  projectedCamera = { distance, manualDistance: manualCameraDistance, aspect };
 }
 
 function snapCamera() {
-  const pose = getCameraPose(boat, cameraDistance, innerWidth / innerHeight);
+  const pose = getCameraPose(boat, currentCameraDistance(), innerWidth / innerHeight, manualCameraDistance);
   camera.position.set(pose.position.x, pose.position.y, pose.position.z);
   camera.lookAt(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z);
 }
 
 function updateCamera(dt) {
-  const pose = getCameraPose(boat, cameraDistance, innerWidth / innerHeight);
+  const effectiveMaxSpeed = getEffectiveMaxSpeed(boat.boostProgress);
+  const targetOffset = computeBoostCameraOffset({ boostProgress: boat.boostProgress, speed: boat.speed, effectiveMaxSpeed });
+  const follow = 1 - Math.exp(-BOOST_CAMERA_FOLLOW_RATE * Math.max(0, dt));
+  boostCameraOffset += (targetOffset - boostCameraOffset) * follow;
+  if (Math.abs(targetOffset - boostCameraOffset) < 0.0001) boostCameraOffset = targetOffset;
+  updateCameraProjection();
+  const pose = getCameraPose(boat, currentCameraDistance(), innerWidth / innerHeight, manualCameraDistance);
   const desired = new THREE.Vector3(pose.position.x, pose.position.y, pose.position.z);
   camera.position.lerp(desired, 1 - Math.pow(.0008, dt));
   camera.lookAt(pose.lookAt.x, pose.lookAt.y, pose.lookAt.z);
 }
 
 function resetCamera() {
-  cameraDistance = DEFAULT_CAMERA_DISTANCE;
+  manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
   updateCameraProjection();
   snapCamera();
 }
@@ -152,6 +179,8 @@ function updateBoat(dt) {
   // 手动驾驶只认 WASD / 方向键；B 等按键不会取消点击自动航行。
   const hasKeyboard = isManualDriving(keys);
   const manual = manualMove(keys);
+  // Shift 只加速，不算移动输入：按住 Shift 不取消 autoTarget（自动航行同样适用加速上限）。
+  const boost = isBoostHeld(keys);
   let moveX = manual.moveX;
   let moveZ = manual.moveZ;
   if (autoTarget && !hasKeyboard) {
@@ -170,7 +199,7 @@ function updateBoat(dt) {
     }
   }
   const sailing = getSailingInput(moveX, moveZ, boat.heading);
-  stepBoat(boat, { ...sailing, dt }, { obstacles });
+  stepBoat(boat, { ...sailing, dt, boost }, { obstacles });
   if (boatObject) {
     const time = performance.now() / 1000;
     const pose = getBoatMotionPose(boat, time);
@@ -235,7 +264,7 @@ bindControls({
   onTarget: setPointerTarget,
   onClearTarget: clearPointerTarget,
   onZoom: delta => {
-    cameraDistance = clampCameraDistance(cameraDistance + delta);
+    manualCameraDistance = clampCameraDistance(manualCameraDistance + delta);
     updateCameraProjection();
   },
   onReset: resetCamera,
@@ -253,18 +282,28 @@ window.__pirateGame = {
       heading: boat.heading,
       headingVelocity: boat.headingVelocity,
       velocity: { x: boat.vx, z: boat.vz },
+      boostProgress: boat.boostProgress,
+      effectiveMaxSpeed: getEffectiveMaxSpeed(boat.boostProgress),
+      boosting: isBoostHeld(keys),
     },
     fish: fishSystem ? fishSystem.getStats() : { total: 0, animated: 0, instanced: 0, fleeing: 0, recovering: 0, pending: 0, clipCount: 0 },
     island: currentIsland,
     autoTarget: autoTarget ? { ...autoTarget } : null,
     quality: quality.name,
   }),
-  getCameraState: () => ({
-    distance: cameraDistance,
-    position: camera.position.toArray(),
-    direction: camera.getWorldDirection(new THREE.Vector3()).toArray(),
-    bounds: [camera.left, camera.right, camera.top, camera.bottom],
-  }),
+  getCameraState: () => {
+    const distance = currentCameraDistance();
+    return {
+      distance,
+      manualDistance: manualCameraDistance,
+      boostOffset: boostCameraOffset,
+      effectiveDistance: distance,
+      position: camera.position.toArray(),
+      direction: camera.getWorldDirection(new THREE.Vector3()).toArray(),
+      bounds: [camera.left, camera.right, camera.top, camera.bottom],
+    };
+  },
+  getPressedKeys: () => [...keys],
   getSceneStats: () => {
     let meshes = 0;
     let groups = 0;
@@ -376,6 +415,7 @@ window.__pirateGame = {
     stepObservation(codex, dt, { boat, schools });
     updateHerd(dt);
     gameplayUI?.update(dt, { schools, time: performance.now() / 1000 });
+    updateCamera(dt);
     return window.__pirateGame.getState();
   },
 };

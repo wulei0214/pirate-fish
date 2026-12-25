@@ -23,6 +23,8 @@ export const DRIVE_KEY_CODES = Object.freeze([
   'KeyA', 'KeyD', 'KeyW', 'KeyS',
   'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
 ]);
+// Shift 渐进加速：左右 Shift 都识别；它不是移动输入，不取消点击自动航行。
+export const BOOST_KEY_CODES = Object.freeze(['ShiftLeft', 'ShiftRight']);
 
 const SPECIES_BY_ID = new Map(FISH_SPECIES.map(species => [species.id, species]));
 const SPECIES_BY_SCHOOL = new Map();
@@ -43,6 +45,10 @@ export function speciesForSchool(schoolId) {
 
 export function isManualDriving(keys) {
   return DRIVE_KEY_CODES.some(code => hasKey(keys, code));
+}
+
+export function isBoostHeld(keys) {
+  return BOOST_KEY_CODES.some(code => hasKey(keys, code));
 }
 
 export function manualMove(keys) {
