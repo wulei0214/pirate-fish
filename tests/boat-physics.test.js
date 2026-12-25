@@ -13,6 +13,7 @@ import {
   BOAT_SAFE_DEPTH,
   BOAT_SHALLOW_DEPTH,
   createBoatState,
+  hullMinWaterDepth,
   stepBoat,
 } from '../src/game/boat.js';
 import { BOAT_VISUAL_SCALE } from '../src/game/boat-model.js';
@@ -109,4 +110,15 @@ test('buoys do not reuse the large island collision margin and can be circled at
     stepBoat(state, { throttle: 1, steer: 0, dt: 1 / 60 }, { obstacles: [], buoys });
   }
   assert.ok(state.x > 9, `boat should pass the nearest buoy at 1.4u clearance, x=${state.x}`);
+});
+
+test('turning near a shallow boundary cannot sweep the hull into unsafe water', () => {
+  const getWaterDepth = (x, z) => 2 - Math.max(0, x - 0.4) * 2;
+  const state = createBoatState({ x: 0, z: 0, heading: 0 });
+  for (let i = 0; i < 120; i += 1) {
+    stepBoat(state, { moveX: 1, moveZ: 0, dt: 1 / 60 }, { obstacles: [], getWaterDepth });
+    const depth = hullMinWaterDepth(state.x, state.z, state.heading, getWaterDepth);
+    assert.ok(depth >= BOAT_SAFE_DEPTH - 1e-6, `turn swept the hull into shallow water at step ${i}: depth ${depth}, heading ${state.heading}`);
+  }
+  assert.ok(state.heading < 1.2, `heading should be constrained by the shallow boundary, got ${state.heading}`);
 });

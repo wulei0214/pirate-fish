@@ -1,11 +1,11 @@
 {
   "tag": "R5-P",
   "script": "lead-perf.mjs",
-  "capturedAt": "2026-12-25T11:02:40.142Z",
+  "capturedAt": "2026-12-25T11:16:08.623Z",
   "baseUrl": "http://127.0.0.1:5194/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5194/?r5p-perf-1798196560751",
+    "url": "http://127.0.0.1:5194/?r5p-perf-1798197369303",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -16,7 +16,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5194/assets/index-BNUu-jDN.js"
+      "http://127.0.0.1:5194/assets/index-BzruCKJP.js"
     ],
     "programs": 48
   },
@@ -25,22 +25,22 @@
       "label": "idle-10s",
       "seconds": 10,
       "fps": 60.15,
-      "renderedFrames": 607,
-      "actualSeconds": 10.091,
+      "renderedFrames": 603,
+      "actualSeconds": 10.025,
       "frameIntervals": {
-        "count": 606,
+        "count": 602,
         "meanMs": 16.652,
         "medianMs": 16.7,
-        "p95Ms": 16.9,
+        "p95Ms": 16.8,
         "maxMs": 17.2,
         "over25ms": 0
       },
       "rafIntervals": {
-        "count": 1211,
+        "count": 1203,
         "meanMs": 8.333,
         "medianMs": 8.3,
-        "p95Ms": 8.6,
-        "maxMs": 9,
+        "p95Ms": 8.5,
+        "maxMs": 8.7,
         "over25ms": 0
       },
       "main": {
@@ -58,7 +58,7 @@
       "samples": {
         "count": 47,
         "first": {
-          "t": 6938.6,
+          "t": 7196.3,
           "boat": {
             "x": -8,
             "z": 0,
@@ -86,7 +86,7 @@
           }
         },
         "last": {
-          "t": 16817.8,
+          "t": 17009.6,
           "boat": {
             "x": -8,
             "z": 0,
@@ -159,22 +159,22 @@
       "label": "moving-keyD-10s",
       "seconds": 10,
       "fps": 60.1,
-      "renderedFrames": 612,
-      "actualSeconds": 10.183,
+      "renderedFrames": 606,
+      "actualSeconds": 10.083,
       "frameIntervals": {
-        "count": 611,
+        "count": 605,
         "meanMs": 16.666,
         "medianMs": 16.7,
-        "p95Ms": 16.9,
-        "maxMs": 17.1,
+        "p95Ms": 16.8,
+        "maxMs": 17.2,
         "over25ms": 0
       },
       "rafIntervals": {
-        "count": 1223,
+        "count": 1210,
         "meanMs": 8.333,
         "medianMs": 8.3,
-        "p95Ms": 8.6,
-        "maxMs": 9.1,
+        "p95Ms": 8.5,
+        "maxMs": 8.9,
         "over25ms": 0
       },
       "main": {
@@ -190,15 +190,15 @@
       ],
       "visibilityOk": true,
       "samples": {
-        "count": 48,
+        "count": 47,
         "first": {
-          "t": 17799.8,
+          "t": 18025.1,
           "boat": {
-            "x": -7.8352873679238035,
-            "z": -0.9656807363384707,
-            "speed": 1.3449642950957454
+            "x": -7.820713466139106,
+            "z": -1.0096539208575215,
+            "speed": 1.400992708809427
           },
-          "depth": 2.2012015950752084,
+          "depth": 2.2131680278926877,
           "shallowFactor": 1,
           "mainCalls": 327,
           "mainTris": 231413,
@@ -220,14 +220,14 @@
           }
         },
         "last": {
-          "t": 27783.3,
+          "t": 27892.5,
           "boat": {
-            "x": 13.447508633673383,
-            "z": -5.845280159556623,
-            "speed": 0.33802116896962375
+            "x": 13.404549810392531,
+            "z": -5.849150573966067,
+            "speed": 0.5428889342736054
           },
-          "depth": 0.6033928698831981,
-          "shallowFactor": 0.12056982796343799,
+          "depth": 0.6034030801428278,
+          "shallowFactor": 0.12058091101105431,
           "mainCalls": 327,
           "mainTris": 231413,
           "uwCalls": 53,
@@ -241,8 +241,8 @@
             "total": 90,
             "animated": 0,
             "instanced": 90,
-            "fleeing": 6,
-            "recovering": 9,
+            "fleeing": 7,
+            "recovering": 8,
             "pending": 0,
             "clipCount": 0
           }
@@ -250,12 +250,12 @@
       },
       "startPhysics": {
         "boat": {
-          "x": -7.909753344443313,
-          "z": -0.6999664732330537,
-          "heading": 2.911281793388512,
-          "speed": 1.26,
-          "centerDepth": 2.5522535010438663,
-          "minHullDepth": 2.1334750103772433,
+          "x": -7.899802578040156,
+          "z": -0.7407288079811492,
+          "heading": 2.899158093506059,
+          "speed": 1.2600000000000002,
+          "centerDepth": 2.5583699609240944,
+          "minHullDepth": 2.1433342657229906,
           "shallowFactor": 1,
           "navigable": true
         },
@@ -270,13 +270,13 @@
       },
       "endPhysics": {
         "boat": {
-          "x": 13.45325478352417,
-          "z": -5.8439994328625335,
-          "heading": 1.5709327218285853,
-          "speed": 0.3546474054075371,
-          "centerDepth": 0.6337787540262245,
-          "minHullDepth": 0.6034416232215292,
-          "shallowFactor": 0.12062275243509574,
+          "x": 13.413665727064783,
+          "z": -5.849151914514817,
+          "heading": 1.5709433826300359,
+          "speed": 0.5426140935012311,
+          "centerDepth": 0.6344264520374325,
+          "minHullDepth": 0.6033472474699263,
+          "shallowFactor": 0.12052031059560125,
           "navigable": true
         },
         "fish": {
@@ -285,9 +285,8 @@
           "minClearance": 0.35,
           "stateCounts": {
             "school": 75,
-            "flee": 6,
-            "recover": 6,
-            "regroup": 3
+            "flee": 7,
+            "recover": 8
           }
         }
       }
@@ -295,5 +294,5 @@
   },
   "consoleErrors": [],
   "ok": true,
-  "raised": "raised:27900"
+  "raised": "raised:21792"
 }

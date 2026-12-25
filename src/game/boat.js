@@ -206,6 +206,7 @@ export function stepBoat(state, input, { obstacles = [], buoys = [], getWaterDep
   const effectiveMaxSpeed = getEffectiveMaxSpeed(state.boostProgress);
   const previousX = state.x;
   const previousZ = state.z;
+  const previousHeading = state.heading;
   const waterFactor = typeof getWaterDepth === 'function'
     ? shallowWaterSpeedFactor(hullMinWaterDepth(state.x, state.z, state.heading, getWaterDepth))
     : 1;
@@ -222,6 +223,12 @@ export function stepBoat(state, input, { obstacles = [], buoys = [], getWaterDep
     state.headingVelocity = moveToward(state.headingVelocity, steering * rudderAuthority, dt * (0.45 + rudderAuthority * 3.4));
     if (throttle < -0.02) state.headingVelocity *= 0.28;
     state.heading += state.headingVelocity * dt;
+    // R5-P：原地/低速转向同样不能把船头扫进不足安全水深的区域；转向后若船体扫到浅水则回退朝向。
+    if (typeof getWaterDepth === 'function'
+      && hullMinWaterDepth(previousX, previousZ, state.heading, getWaterDepth) < BOAT_SAFE_DEPTH) {
+      state.heading = previousHeading;
+      state.headingVelocity *= 0.5;
+    }
     const forwardX = Math.sin(state.heading);
     const forwardZ = Math.cos(state.heading);
     let forwardSpeed = state.vx * forwardX + state.vz * forwardZ;
@@ -276,6 +283,12 @@ export function stepBoat(state, input, { obstacles = [], buoys = [], getWaterDep
   const turnAcceleration = Math.max(-TURN_ACCELERATION, Math.min(TURN_ACCELERATION, headingError * 8 - state.headingVelocity * TURN_DAMPING));
   state.headingVelocity = Math.max(-MAX_TURN_RATE, Math.min(MAX_TURN_RATE, state.headingVelocity + turnAcceleration * dt));
   state.heading += state.headingVelocity * dt;
+  // R5-P：转向扫描校验（见上）。
+  if (typeof getWaterDepth === 'function'
+    && hullMinWaterDepth(previousX, previousZ, state.heading, getWaterDepth) < BOAT_SAFE_DEPTH) {
+    state.heading = previousHeading;
+    state.headingVelocity *= 0.5;
+  }
 
   const forwardX = Math.sin(state.heading);
   const forwardZ = Math.cos(state.heading);
