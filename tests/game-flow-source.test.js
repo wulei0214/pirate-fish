@@ -33,6 +33,17 @@ test('input binding can be disabled and clears keys/targets when it happens', ()
   const controls = read('src/game/controls.js');
   assert.match(controls, /setEnabled/, 'controls expose an input gate');
   assert.match(controls, /isInputEnabled/, 'controls expose the gate state');
+  const controlsBlock = controls.slice(controls.indexOf('setEnabled(enabled)'));
+  assert.match(controlsBlock, /keys\.clear\(\)/, 'disabling input clears held keys');
+  assert.match(controlsBlock, /onClearTarget/, 'disabling input clears the auto-sail target');
+});
+
+test('P and Escape both pause, and Escape closes the codex before pausing', () => {
+  const main = read('src/main.js');
+  assert.match(main, /event\.code === 'KeyP'[\s\S]{0,160}if \(session\.state === 'paused'\) resumeRun\(\);/, 'P toggles pause/resume');
+  assert.match(main, /event\.code === 'Escape'[\s\S]{0,160}!gameplayUI\?\.isPanelOpen\(\)/, 'Escape pauses only when the codex is closed');
+  const ui = read('src/game/gameplay-ui.js');
+  assert.match(ui, /isOverlayOpen/, 'the codex shortcut is ignored while menu/pause/result overlays are open');
 });
 
 test('index.html exposes the menu, challenge HUD, pause and result panels', () => {

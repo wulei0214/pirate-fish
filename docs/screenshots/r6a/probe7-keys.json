@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "name": "escape-closes-codex-first",
+      "openPanel": {
+        "state": "challenge",
+        "panel": true,
+        "remaining": 178.5926
+      },
+      "afterEscapeOpen": {
+        "state": "challenge",
+        "panel": false,
+        "remaining": 178.1354
+      },
+      "ok": true
+    },
+    {
+      "name": "escape-pauses-when-codex-closed",
+      "state": {
+        "state": "paused",
+        "panel": false,
+        "remaining": 178.0831
+      },
+      "ok": true
+    },
+    {
+      "name": "B-ignored-while-paused",
+      "state": {
+        "state": "paused",
+        "panel": false,
+        "remaining": 178.0831
+      },
+      "ok": true
+    },
+    {
+      "name": "P-resumes",
+      "state": {
+        "state": "challenge",
+        "panel": false,
+        "remaining": 177.7772
+      },
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "raise": "raised",
+  "focusedAtStart": {
+    "focused": true,
+    "hidden": false
+  },
+  "consoleErrors": []
+}

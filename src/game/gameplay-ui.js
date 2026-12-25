@@ -203,11 +203,16 @@ export function createGameplayUI({ world, codex, herd, actions = {} }) {
   }
 
   const onKeyDown = event => {
+    // 菜单 / 暂停 / 结算覆层打开时不响应图鉴快捷键，避免在“已暂停”背后偷偷开面板。
+    if (actions.isOverlayOpen?.() && !panelOpen) return;
     if (event.code === 'KeyB' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
       setPanel(!panelOpen);
       event.preventDefault();
     } else if (event.code === 'Escape' && panelOpen) {
+      // 图鉴优先消费 Escape：关闭面板并阻止主循环的 Escape 监听再把它当成“暂停”。
       setPanel(false);
+      event.preventDefault();
+      event.stopPropagation();
     }
   };
   addEventListener('keydown', onKeyDown);

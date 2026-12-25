@@ -544,6 +544,7 @@ gameplayUI = createGameplayUI({
     },
     startHerd: beginHerd,
     abandonHerd: cancelHerd,
+    isOverlayOpen: () => session.state === 'menu' || session.state === 'paused' || session.state === 'result',
   },
 });
 gameUI = createGameUI({
@@ -968,16 +969,23 @@ async function start() {
   document.querySelector('#loading').style.display = 'none';
 
   // P：暂停 / 继续；Escape：图鉴打开时先关图鉴（由 gameplay-ui 处理），否则暂停。
+  // 捕获阶段先于图鉴的冒泡监听执行：图鉴打开时由这里“吃掉” Escape，保证只关图鉴不暂停。
   addEventListener('keydown', event => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'KeyP') {
       if (session.state === 'paused') resumeRun();
       else pauseRun();
       event.preventDefault();
-    } else if (event.code === 'Escape' && session.state === 'challenge' && !gameplayUI?.isPanelOpen()) {
+    } else if (event.code === 'Escape' && gameplayUI?.isPanelOpen()) {
+      // 只关闭图鉴，不暂停；阻止图鉴监听重复处理同一次按键。
+      gameplayUI.setPanel(false);
+      event.preventDefault();
+      event.stopPropagation();
+    } else if (event.code === 'Escape' && session.state === 'challenge') {
       pauseRun();
+      event.preventDefault();
     }
-  });
+  }, true);
   ensureFrameLoop()?.resume();
 }
 
