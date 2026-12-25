@@ -1,4 +1,4 @@
-# PIRATE-FISH-R4B 交付报告：海鸟、海龟与深水背景鱼影
+﻿# PIRATE-FISH-R4B 交付报告：海鸟、海龟与深水背景鱼影
 
 ## 0. 基线与提交
 
@@ -193,5 +193,14 @@
 
 ## 16. 独立复审与合并推送核对
 
-（待 reviewer-r4b 复审完成与合并后回填：最终提交链、合并方式、推送结果、origin/main、最终 main SHA、工作区干净；reviewer 结论/报告路径；若 reviewer 因配额失败，如实记录 R4B-16 状态）
+- **独立复审结论**：eviewer-r4b（独立只读，报告 .draft/P3/R4B/worker-b/审查报告.md）：**R4B-01..16 全部 PASS、无阻塞问题**；R4B-17 待合并/推送（现已满足）。非阻塞项（T10 重名、±0.02 注释、断言标签、getStats() 小对象、影子斜坡遮埋、all-life-detail 海龟不显眼）已修或见 §13。
+- 基线：main = origin/main = 863fdd55885318fa3a78ce761b1bb7960bb3fba9（2026-12-25 核对一致；未回退、未覆盖任何提交）
+- 实施提交：35f79bd（实现）、e198a19（海鸥路线覆盖岛上空）、d13842e（海龟鳍肢不穿海床/整体水下）、aca28b（测试编号/注释；构建 hash 不变）
+- 交付提交（16 张 PNG + motion JSON + 本报告）：e98b086e5dfc94707863bc41ddf05b710983ddf5（docs(r4b): 收录 R4B 截图、动态证据与交付报告）
+- 合并方式：**ff-only 快进**，无独立 merge commit、无冲突、无 force push；合并前分支 HEAD = e98b086，合并后 main = e98b086
+- 推送：git push origin main → 863fdd5..e98b086  main -> main；eature/r4b-ambient-life 同时推送（new branch）
+- **最终 Main SHA（合并推送时）= e98b086e5dfc94707863bc41ddf05b710983ddf5**
+- 随后仅在 main 上追加本段核对记录（只改 docs/reports/R4B交付报告.md，不改代码/测试/截图/证据；提交信息 docs(report): 记录 R4B 合并与推送核对），使 main 前进到该记录提交；当前 origin/main 即该记录提交（git rev-parse origin/main 可核对），其父为 e98b086
+- 合并后核对（git fetch origin; git status --short; git rev-parse HEAD; git rev-parse origin/main; git log -7 --oneline --decorate）：工作区干净；本地 main 与 origin/main 指向同一提交；R4B-17 满足；阶段结束，不启动 R5、不改天气/昼夜/HUD/音频/水面，等待负责人与 GPT 独立审查
+
 
