@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { bindControls, isNavigableWaterAt, pickWaterTarget } from '../src/game/controls.js';
 import { ISLANDS, createSceneWorld } from '../src/game/scene.js';
@@ -163,4 +164,14 @@ test('real scene geometry blocks island, dock and buoy clicks while open water s
   const open = pickAt('open sea', 0, 40).result;
   assert.equal(open.status, 'water');
   assert.ok(Math.abs(open.point.x - 0) < 1e-6 && Math.abs(open.point.z - 40) < 1e-6);
+});
+
+test('main.js passes real navigation blockers, terrain depth and buoy collision into the runtime', () => {
+  const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(source, /getNavigationBlockers: \(\) => navigationBlockers,/);
+  assert.match(source, /isNavigable: \(x, z\) => isNavigableWaterAt\(x, z, islands\),/);
+  assert.match(source, /const buoys = HARBOR_ROUTE\.buoys\.map\(buoy => \(\{ x: buoy\.x, z: buoy\.z, radius: buoy\.radius \}\)\);/);
+  assert.match(source, /const getWaterDepthAt = \(x, z\) => -groundHeightAt\(x, z, islands\);/);
+  assert.match(source, /getPhysicsState: \(\) => \{/);
+  assert.match(source, /projectWorldToScreen: \(x, y, z\) => \{/);
 });

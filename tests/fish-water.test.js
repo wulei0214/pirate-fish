@@ -6,6 +6,7 @@ import {
   FISH_MIN_WATER_GROUND_Y,
   FISH_SCHOOL_CENTERS,
   FISH_SEABED_CLEARANCE,
+  auditFishWater,
   constrainFishToWater,
   createFishSystem,
   fishDisplayY,
@@ -54,7 +55,21 @@ test('all six schools spawn in legal water with logical height above the seabed'
       rng: seeded(seed),
     });
     for (const fish of system.units) assertFishLegal(fish, `spawn seed ${seed} school ${fish.schoolId}`);
+    const audit = auditFishWater(system.units, ISLANDS);
+    assert.equal(audit.total, 90);
+    assert.equal(audit.violations, 0, `spawn audit: ${JSON.stringify(audit.violationSamples)}`);
+    assert.ok(audit.minClearance >= FISH_SEABED_CLEARANCE - 1e-6);
+    assert.equal(audit.stateCounts.school, 90);
   }
+});
+
+test('auditFishWater reports land/seabed/render violations instead of hiding them', () => {
+  const bad = { x: ISLANDS[0].x, z: ISLANDS[0].z, y: -2, state: 'flee', schoolId: 0, seed: 99 };
+  const audit = auditFishWater([bad], ISLANDS);
+  assert.equal(audit.total, 1);
+  assert.ok(audit.violations >= 1);
+  assert.ok(audit.violationSamples[0].reasons.includes('land-or-too-shallow'));
+  assert.equal(audit.stateCounts.flee, 1);
 });
 
 test('constrainFishToWater deterministically repairs land, seabed, surface and world-bound violations', () => {

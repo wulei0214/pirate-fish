@@ -1,5 +1,20 @@
 import * as THREE from 'three';
-import { createBoatState, getEffectiveMaxSpeed, getSailingInput, stepBoat, START_POSITION, isAutoSailStuck, resolveBoatBarriers } from './game/boat.js';
+import {
+  BOAT_BEAM,
+  BOAT_DRAFT,
+  BOAT_KEEL_CLEARANCE,
+  BOAT_SAFE_DEPTH,
+  BOAT_SHALLOW_DEPTH,
+  createBoatState,
+  getEffectiveMaxSpeed,
+  getSailingInput,
+  hullMinWaterDepth,
+  shallowWaterSpeedFactor,
+  stepBoat,
+  START_POSITION,
+  isAutoSailStuck,
+  resolveBoatBarriers,
+} from './game/boat.js';
 import { getQualityProfile } from './game/quality.js';
 import {
   DEFAULT_CAMERA_DISTANCE,
@@ -15,7 +30,7 @@ import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, up
 import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
 import { loadPalmVisual } from './game/palm-model.js';
-import { createFishSystem } from './game/fish-school.js';
+import { auditFishWater, createFishSystem } from './game/fish-school.js';
 import { createAmbientLife, AMBIENT_SEED } from './game/ambient-life.js';
 import { createAtmosphere } from './game/atmosphere.js';
 import { createSplashSystem } from './game/splash-particles.js';
@@ -389,6 +404,45 @@ window.__pirateGame = {
   getReefStats: () => (reef ? reef.getStats() : null),
   getAmbientLifeStats: () => ambientLife?.getStats() ?? null,
   getAmbientLifeState: () => ambientLife?.getState() ?? null,
+  getPhysicsState: () => {
+    const minHullDepth = hullMinWaterDepth(boat.x, boat.z, boat.heading, getWaterDepthAt);
+    return {
+      constants: {
+        beam: BOAT_BEAM,
+        draft: BOAT_DRAFT,
+        keelClearance: BOAT_KEEL_CLEARANCE,
+        safeDepth: BOAT_SAFE_DEPTH,
+        shallowDepth: BOAT_SHALLOW_DEPTH,
+      },
+      boat: {
+        x: boat.x,
+        z: boat.z,
+        heading: boat.heading,
+        speed: boat.speed,
+        centerDepth: getWaterDepthAt(boat.x, boat.z),
+        minHullDepth,
+        shallowFactor: shallowWaterSpeedFactor(minHullDepth),
+        navigable: isNavigableWaterAt(boat.x, boat.z, islands),
+      },
+      buoys: buoys.map(buoy => ({ ...buoy })),
+      fish: fishSystem ? auditFishWater(fishSystem.units, islands) : null,
+      navigation: {
+        blockerCount: navigationBlockers.length,
+        autoTarget: autoTarget ? { ...autoTarget } : null,
+        markerVisible: marker.visible,
+      },
+    };
+  },
+  projectWorldToScreen: (x, y, z) => {
+    const point = new THREE.Vector3(x, y, z).project(camera);
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: rect.left + (point.x * 0.5 + 0.5) * rect.width,
+      y: rect.top + (-point.y * 0.5 + 0.5) * rect.height,
+      ndcZ: point.z,
+      inView: point.x >= -1 && point.x <= 1 && point.y >= -1 && point.y <= 1 && point.z >= -1 && point.z <= 1,
+    };
+  },
   getDayNightState: () => atmosphere?.getDayNightState() ?? null,
   getAtmosphereStats: () => atmosphere?.getStats() ?? null,
   getAtmosphereState: () => atmosphere?.getState() ?? null,

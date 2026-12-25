@@ -182,11 +182,17 @@ export const FISH_SEABED_CLEARANCE = 0.35;
 export const FISH_HARD_BOUNDS = 98;
 export const FISH_MIN_WATER_GROUND_Y = -0.45 - FISH_SEABED_CLEARANCE;
 
-function isLegalFishPoint(x, z, islands) {
+function legalFishGroundAt(x, z, islands) {
   if (!Number.isFinite(x) || !Number.isFinite(z)) return false;
   if (Math.abs(x) > FISH_HARD_BOUNDS || Math.abs(z) > FISH_HARD_BOUNDS) return false;
-  if (shoreDistanceAt(x, z, islands) < 0.5) return false;
-  return groundHeightAt(x, z, islands) <= FISH_MIN_WATER_GROUND_Y + 1e-9;
+  const ground = groundHeightAt(x, z, islands);
+  return ground <= FISH_MIN_WATER_GROUND_Y + 1e-9 ? ground : false;
+}
+
+function isLegalFishPoint(x, z, islands) {
+  if (legalFishGroundAt(x, z, islands) === false) return false;
+  // 只有在正常步进已经非法、进入修复搜索时才额外校验岸线距离。
+  return shoreDistanceAt(x, z, islands) >= 0.5;
 }
 
 function findSafeFishPoint(x, z, islands) {
@@ -213,15 +219,16 @@ export function constrainFishToWater(fish, islands = [], previous = null) {
   let x = Number.isFinite(fish.x) ? fish.x : prevX;
   let z = Number.isFinite(fish.z) ? fish.z : prevZ;
   let repaired = false;
-  if (!isLegalFishPoint(x, z, islands)) {
+  let ground = legalFishGroundAt(x, z, islands);
+  if (ground === false) {
     repaired = true;
     const clampedX = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, x));
     const clampedZ = Math.max(-FISH_HARD_BOUNDS, Math.min(FISH_HARD_BOUNDS, z));
-    if (isLegalFishPoint(clampedX, z, islands)) {
+    if (legalFishGroundAt(clampedX, z, islands) !== false) {
       x = clampedX;
-    } else if (isLegalFishPoint(x, clampedZ, islands)) {
+    } else if (legalFishGroundAt(x, clampedZ, islands) !== false) {
       z = clampedZ;
-    } else if (isLegalFishPoint(prevX, prevZ, islands)) {
+    } else if (legalFishGroundAt(prevX, prevZ, islands) !== false) {
       x = prevX;
       z = prevZ;
     } else {
@@ -236,7 +243,8 @@ export function constrainFishToWater(fish, islands = [], previous = null) {
     if (Number.isFinite(fish.vx)) fish.vx *= 0.25;
     if (Number.isFinite(fish.vz)) fish.vz *= 0.25;
   }
-  const ground = Math.max(groundHeightAt(x, z, islands), seabedHeightAt(x, z, islands));
+  if (ground === false) ground = legalFishGroundAt(x, z, islands);
+  if (ground === false) ground = groundHeightAt(x, z, islands);
   const floor = Math.min(-0.45, ground + FISH_SEABED_CLEARANCE);
   let y = Number.isFinite(fish.y) ? fish.y : floor;
   if (y < floor) {
@@ -248,6 +256,49 @@ export function constrainFishToWater(fish, islands = [], previous = null) {
   }
   fish.y = y;
   return fish;
+}
+
+// 浏览器证据/审查用：逐鱼审计真实逻辑位置与渲染位置，任何陆地、海床穿透、超界或浮出水面都计数。
+export function auditFishWater(units = [], islands = []) {
+  let minClearance = Infinity;
+  let minShore = Infinity;
+  let maxGround = -Infinity;
+  const violations = [];
+  const stateCounts = {};
+  for (const fish of units ?? []) {
+    if (!fish) continue;
+    const ground = Math.max(groundHeightAt(fish.x, fish.z, islands), seabedHeightAt(fish.x, fish.z, islands));
+    const shore = shoreDistanceAt(fish.x, fish.z, islands);
+    const clearance = fish.y - ground;
+    const display = fishDisplayY(fish, islands);
+    const reasons = [];
+    if (!Number.isFinite(fish.x) || !Number.isFinite(fish.z) || !Number.isFinite(fish.y)) reasons.push('non-finite');
+    if (Math.abs(fish.x) > FISH_HARD_BOUNDS || Math.abs(fish.z) > FISH_HARD_BOUNDS) reasons.push('world-bounds');
+    if (ground > FISH_MIN_WATER_GROUND_Y + 1e-6) reasons.push('land-or-too-shallow');
+    if (clearance < FISH_SEABED_CLEARANCE - 1e-6) reasons.push('seabed-penetration');
+    if (fish.y > -0.45 + 1e-6) reasons.push('above-water');
+    if (Math.abs(display - fish.y) > 1e-9) reasons.push('display-mismatch');
+    if (reasons.length) {
+      violations.push({
+        schoolId: fish.schoolId, seed: fish.seed, state: fish.state, x: fish.x, y: fish.y, z: fish.z,
+        ground, shore, reasons,
+      });
+    }
+    if (Number.isFinite(clearance)) minClearance = Math.min(minClearance, clearance);
+    if (Number.isFinite(shore)) minShore = Math.min(minShore, shore);
+    if (Number.isFinite(ground)) maxGround = Math.max(maxGround, ground);
+    if (fish.state) stateCounts[fish.state] = (stateCounts[fish.state] ?? 0) + 1;
+  }
+  const round = value => (Number.isFinite(value) ? Math.round(value * 1e4) / 1e4 : null);
+  return {
+    total: units?.length ?? 0,
+    violations: violations.length,
+    violationSamples: violations.slice(0, 12),
+    minClearance: round(minClearance),
+    minShore: round(minShore),
+    maxGround: round(maxGround),
+    stateCounts,
+  };
 }
 
 // 兼容旧调用：硬约束后的逻辑 y 已高于海床净空，因此这里返回的渲染高度与 fish.y 一致。
