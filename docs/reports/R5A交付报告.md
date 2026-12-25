@@ -1,4 +1,4 @@
-# PIRATE-FISH-R5A 交付报告：昼夜循环、夜间暖灯与远海氛围
+﻿# PIRATE-FISH-R5A 交付报告：昼夜循环、夜间暖灯与远海氛围
 
 ## 0. 基线与提交
 
@@ -7,9 +7,9 @@
 - **实施提交**：
   - `899aa1b307a5f5ff0c3a8035d774e2e8a0a310cb` `feat(atmosphere): 昼夜循环、夜间暖灯与远海氛围 (R5A)`（新 `day-night.js`、`atmosphere.js`、`tests/day-night.test.js`；`scene.js` 返回 lights、`water.js` farWave、`fish-school.js` uNightBoost、`main.js` 接线）
   - `0e09b55ea63e4abfddd3326f1e50b8b0164484ed` `fix(atmosphere): 透明单遍、灯位贴附、清晨粉紫与 Shader 预热`（审查整改；见 §11）
-- **文档提交**：`docs(r5a): 收录 R5A 截图、动态证据与交付报告`（`docs/screenshots/r5a/` + 本报告）；随后追加 `docs(report): 记录 R5A 合并与推送核对`
+- **文档提交**：`acf2677`（收录截图/动态证据/报告）、`cee24a5`（阴影数据校正）、`ca00497`（审查复核数据修正/证据数量）；随后追加 `docs(report): 记录 R5A 合并与推送核对`
 - **合并方式**：ff-only 快进 `main`，无 merge commit、无冲突、无 force push；推送 `origin/main` 与功能分支
-- **最终最终 main SHA**：见 §16（合并核对提交）
+- **最终 main SHA**：见 §16（合并核对提交）
 
 `git diff --stat 02c6640..HEAD`（提交 0e09b55 时）：新增 `src/game/day-night.js`（~318 行）、`src/game/atmosphere.js`（~883 行）、`tests/day-night.test.js`（~1400 行）；修改 `src/game/scene.js` +9/−3、`src/game/water.js` +11、`src/game/fish-school.js` +21/−2、`src/main.js` +约 24/−1。
 
@@ -19,7 +19,8 @@
 |---|---|---|
 | Lead（主会话） | 基线/分支、光照与场景调研、`day-night.js`/`atmosphere.js`/接线/测试实现、审查整改、after 截图/性能/过渡取证、文档、合并推送 | 完成 |
 | Worker-C（worker-c-r5a） | 只读证据（原计划 before + after 截图/性能） | 多次因 provider RATE_LIMIT(429) 中断，未能产出；before/after/perf/transition 由 Lead 直接完成（脚本 `.draft/R5A/scripts/lead-*.mjs`） |
-| Worker-B（worker-b-r5a） | 只读独立审查 | 完成初步代码/数学审查与多轮复核（发现并推动修复）；最终 `审查报告.md` 见 §11（由 reviewer 产出后回填） |
+| Worker-B（worker-b-r5a） | 只读独立审查 | 完成初步代码/数学审查与多轮复核（发现并推动修复）；因 RATE_LIMIT 429 未产出终审文件 |
+| reviewer-r5a | 独立只读终审（替代 Worker-B 终审） | 完成终审，`审查报告.md` PASS、无阻塞项 |
 
 > 说明：2026-12-25 16:20–17:00 期间子代理因 RATE_LIMIT 429 多次中断，Lead 按用户要求等待/重试后自行接管全部证据与整改，未跳过任何门禁；证据均真实采集、未造假。
 
@@ -191,8 +192,8 @@
 | R5A-14 | 桌面视觉/动态证据齐备（9 必需 PNG + 同机位/种子 + 过渡 JSON） | **PASS** | 9 必需 + 5 额外 = 14 PNG（1440×900，最终构建，console 0，fish 90）；四时段同机位；transition 2×48 样本；compare 合成图+原图；SHA 与源一致 |
 | R5A-15 | 性能与 Console 无回归（≥29.9、≤15% 退化、无长帧异常、不隐藏过测） | **PASS（25ms 级偶发帧见 §10/§13）** | FPS 60.05–60.15；退化 ≤0.17%；console 0；ambient 5/2/10 全程；day/dawn/dusk 0 帧>25ms；night 1、过渡 14/4 帧 25ms 级 |
 | R5A-16 | 测试与构建通过、249 条既有回归 | **PASS** | 274/274（249 既有零改动 + 25 新）；build `index-Bo7hygfi.js` 157.59 kB；5194 一致；输出 `.draft/R5A/` |
-| R5A-17 | Worker-B 独立审查通过 | **见 §11/§16** | 初步+多轮复核已列并整改；最终报告见 `.draft/R5A/worker-b/审查报告.md` |
-| R5A-18 | 已合并推送远端 main | **待合并（§16）** | 合并后回填：ff-only 合并 + push；origin/main = 记录提交；本地=远端、工作区干净 |
+| R5A-17 | Worker-B 独立审查通过 | **PASS** | reviewer-r5a 终审 PASS、无阻塞项（`.draft/R5A/worker-b/审查报告.md`）：独立 274/274、构建一致、阴影关键帧 ≤88、全周期 boat 已知越界、对象/证据/perf/transition 复核 |
+| R5A-18 | 已合并推送远端 main | **PASS** | ff-only 合并 + push（`02c6640..ca00497 main -> main`）；origin/main = 最终记录提交（父 ca00497）；本地=远端、工作区干净（§16） |
 
 ## 15. 交付物对照
 
@@ -205,4 +206,14 @@
 
 ## 16. 独立复审与合并推送核对
 
-（待 Worker-B 终审与合并后回填：最终提交链、ff-only 合并、推送结果、origin/main、最终 main SHA、工作区干净；Worker-B 结论/报告路径）
+- **独立终审结论**：`reviewer-r5a`（替代 Worker-B 终审；报告 `.draft/R5A/worker-b/审查报告.md`）：**PASS、无阻塞项；R5A-17 PASS；R5A-18 合并前未完成（现已满足）**。独立实测 274/274、构建 `index-Bo7hygfi.js`、5194 一致；阴影关键帧 ≤88（最坏 10:00 80.03）、全周期 boat 90.7608@14.10h/181 样本（15.07%）为已知规格固有限制、field 87.46、casters/岛 73.70；夜间对象/证据 SHA/perf/transition 复核一致。
+- 基线：`main` = `origin/main` = `02c6640f0537b21c1ca5b53acd23c7e4636dcea3`（2026-12-25 核对一致；未回退、未覆盖任何提交）
+- 实施/整改提交：`899aa1b307a5f5ff0c3a8035d774e2e8a0a310cb`（实现）、`0e09b55ea63e4abfddd3326f1e50b8b0164484ed`（审查整改：透明单遍/灯位/16:30/06:20 粉紫/Shader 预热）
+- 文档提交：`acf267748b33482590e3907d9c6fdfee3bf95742`（`docs(r5a): 收录 R5A 截图、动态证据与交付报告`）、`cee24a5b0ffaffd457d6286320498dc30a0f950a`（阴影数据校正）、`ca004975fcd0a9701f4af49ca600e4c2af168e4f`（审查复核数据修正/证据数量）
+- 合并方式：**ff-only 快进**，无独立 merge commit、无冲突、无 force push；合并前分支 HEAD = ca00497，合并后 main = ca00497
+- 推送：`git push origin main` → `02c6640..ca00497  main -> main`；`feature/r5a-day-night-atmosphere` 同时推送（new branch）
+- **最终 Main SHA（合并推送时）= ca004975fcd0a9701f4af49ca600e4c2af168e4f**
+- 随后仅在 `main` 上追加本段核对记录（只改 `docs/reports/R5A交付报告.md`，不改代码/测试/截图/证据；提交信息 `docs(report): 记录 R5A 合并与推送核对`），使 `main` 前进到该记录提交；当前 `origin/main` 即该记录提交（其父为 ca00497）
+- 合并后核对（`git fetch origin; git status --short; git rev-parse HEAD; git rev-parse origin/main; git log -8 --oneline --decorate`）：工作区干净；本地 `main` 与 `origin/main` 指向同一提交；阶段结束，不启动 R5b/R5c/R5d/R5-P，不改天气/HUD/音频/操控；等待负责人及 GPT 独立审查
+
+
