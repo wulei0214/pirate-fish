@@ -136,3 +136,13 @@ export function getIslandCollisionRadius(radius) {
 export function getIslandCoralPatches(layout) {
   return layout.coralPatches ?? [];
 }
+
+// 栈桥的碰撞线段，尺寸与 scene.js 的 makeDock 一致：8 块板沿局部 z 排布。
+export function getDockBarrier(island, dock) {
+  const x = island.x + dock.x;
+  const z = island.z + dock.z;
+  const dx = Math.sin(dock.angle) * 4.11;
+  const dz = Math.cos(dock.angle) * 4.11;
+  const snap = value => (Math.abs(value) < 1e-9 ? 0 : value);
+  return { ax: x - snap(dx), az: z - snap(dz), bx: x + snap(dx), bz: z + snap(dz), halfWidth: 0.775 };
+}

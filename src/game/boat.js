@@ -74,6 +74,49 @@ function getObstacleRadius(obstacle, dx, dz) {
   return first + (second - first) * blend;
 }
 
+// 船体按船尾、船身、船头三个圆近似，用于栈桥这类细长障碍。
+export const BOAT_HULL_OFFSETS = Object.freeze([-1.6, 0, 1.6]);
+export const BOAT_HULL_RADIUS = 1;
+
+export function resolveBoatBarriers(state, barriers) {
+  for (let pass = 0; pass < 3; pass += 1) {
+    let touched = false;
+    for (const barrier of barriers) {
+      for (const offset of BOAT_HULL_OFFSETS) {
+        const px = state.x + Math.sin(state.heading) * offset;
+        const pz = state.z + Math.cos(state.heading) * offset;
+        const sx = barrier.bx - barrier.ax;
+        const sz = barrier.bz - barrier.az;
+        const t = clamp01(((px - barrier.ax) * sx + (pz - barrier.az) * sz) / (sx * sx + sz * sz || 1));
+        const dx = px - (barrier.ax + sx * t);
+        const dz = pz - (barrier.az + sz * t);
+        const distance = Math.hypot(dx, dz);
+        const minimum = barrier.halfWidth + BOAT_HULL_RADIUS;
+        if (distance >= minimum || distance < 1e-6) continue;
+        const nx = dx / distance;
+        const nz = dz / distance;
+        state.x += nx * (minimum - distance);
+        state.z += nz * (minimum - distance);
+        const inward = state.vx * nx + state.vz * nz;
+        if (inward < 0) {
+          state.vx -= inward * nx;
+          state.vz -= inward * nz;
+          state.headingVelocity *= 0.9;
+        }
+        state.speed = Math.hypot(state.vx, state.vz);
+        touched = true;
+      }
+    }
+    if (!touched) break;
+  }
+}
+
+// 点击自动航行被挡住时放弃目标，避免船一直顶着障碍。
+export function isAutoSailStuck(time, speed, dt) {
+  const next = speed < 0.4 ? time + dt : 0;
+  return { time: next, stuck: next >= 1.5 };
+}
+
 export function stepBoat(state, input, { obstacles = [] } = {}) {
   const dt = Math.min(input.dt ?? 1 / 60, 0.05);
   // 加速进度按 dt 推进（不按帧数）；dt 已被钳到 ≤0.05，所以真实时间可能慢于 1.2s/1.0s，见报告。

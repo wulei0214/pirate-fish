@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createBoatState, getEffectiveMaxSpeed, getSailingInput, stepBoat, START_POSITION } from './game/boat.js';
+import { createBoatState, getEffectiveMaxSpeed, getSailingInput, stepBoat, START_POSITION, isAutoSailStuck, resolveBoatBarriers } from './game/boat.js';
 import { getQualityProfile } from './game/quality.js';
 import {
   DEFAULT_CAMERA_DISTANCE,
@@ -10,6 +10,7 @@ import {
   getOrthographicBounds,
 } from './game/view.js';
 import { createSceneWorld, ISLANDS } from './game/scene.js';
+import { getDockBarrier, PORT_LAYOUT } from './game/scene-art.js';
 import { createWater, getWaterParameters, setWaterParameters, setWaterDetail, updateWater, renderUnderwater } from './game/water.js';
 import { loadBoatVisual, updateBoatWake, updateBoatWakeTrail } from './game/boat-model.js';
 import { createWakeTrail, getBoatMotionPose, updateWakeTrail } from './game/boat-feedback.js';
@@ -69,6 +70,9 @@ const boat = createBoatState(START_POSITION);
 const keys = new Set();
 const marker = makePointerMarker();
 let autoTarget = null;
+let stuckTime = 0;
+const barriers = ISLANDS.filter(island => island.type === 'port')
+  .map(island => getDockBarrier(island, PORT_LAYOUT.dock));
 // 取景距离 = 手动距离（滚轮/重置，20..72）+ 加速拉远量（满加速巡航 ≈8，平滑跟随）。
 let manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
 let boostCameraOffset = 0;
@@ -200,6 +204,12 @@ function updateBoat(dt) {
   }
   const sailing = getSailingInput(moveX, moveZ, boat.heading);
   stepBoat(boat, { ...sailing, dt, boost }, { obstacles });
+  resolveBoatBarriers(boat, barriers);
+  if (autoTarget && !hasKeyboard) {
+    const state = isAutoSailStuck(stuckTime, boat.speed, dt);
+    stuckTime = state.time;
+    if (state.stuck) { clearPointerTarget(); stuckTime = 0; }
+  } else stuckTime = 0;
   if (boatObject) {
     const time = performance.now() / 1000;
     const pose = getBoatMotionPose(boat, time);
