@@ -1,10 +1,10 @@
 {
   "tag": "freeze-env",
-  "capturedAt": "2026-12-26T03:44:24.889Z",
+  "capturedAt": "2026-12-26T05:26:11.875Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-post-freeze-1798256664890",
+    "url": "http://127.0.0.1:5195/?r6a-post-freeze-1798262771877",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-7bSQyzWD.js"
+      "http://127.0.0.1:5195/assets/index-C-R4uNkV.js"
     ],
     "storedKeys": []
   },
@@ -37,7 +37,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.4866999999999986,
+        "simulationTime": 1.5165999999999995,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -80,7 +80,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.574335000000033,
+          "timeOfDay": 9.575830000000021,
           "phase": "day"
         },
         "codex": {
@@ -90,7 +90,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.5946799999999994,
+          "progress": 0.6066399999999998,
           "rows": [
             {
               "id": "silver",
@@ -171,6 +171,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -178,44 +185,44 @@
       },
       "result": {
         "before": {
-          "sha256": "2388edcc97b57024c91097c32f9ca96c8f411dfb8f8d2b809ef99099d6f25c31",
-          "bytes": 27710,
+          "sha256": "81bd9b348ae9953fc752c9b207c4125ffc51f082e1c76be40fcc44974327f609",
+          "bytes": 27713,
           "brief": {
-            "ambientTime": 1.4866999999999986,
+            "ambientTime": 1.5165999999999995,
             "gull0": [
-              -49.20373892324955,
-              8.215294571776775,
-              22.440577083741807,
-              8.364460338064651
+              -49.239483656321404,
+              8.201744710523698,
+              22.554628867894756,
+              8.519940338064655
             ],
             "turtle0": [
-              24.925064799316214,
-              -1.3283038855540492,
-              33.82126653927182
+              24.91048639986778,
+              -1.3293828867697013,
+              33.82887622306267
             ],
-            "timeOfDay": 9.574335000000033,
+            "timeOfDay": 9.575830000000021,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "after": {
-          "sha256": "2388edcc97b57024c91097c32f9ca96c8f411dfb8f8d2b809ef99099d6f25c31",
-          "bytes": 27710,
+          "sha256": "81bd9b348ae9953fc752c9b207c4125ffc51f082e1c76be40fcc44974327f609",
+          "bytes": 27713,
           "brief": {
-            "ambientTime": 1.4866999999999986,
+            "ambientTime": 1.5165999999999995,
             "gull0": [
-              -49.20373892324955,
-              8.215294571776775,
-              22.440577083741807,
-              8.364460338064651
+              -49.239483656321404,
+              8.201744710523698,
+              22.554628867894756,
+              8.519940338064655
             ],
             "turtle0": [
-              24.925064799316214,
-              -1.3283038855540492,
-              33.82126653927182
+              24.91048639986778,
+              -1.3293828867697013,
+              33.82887622306267
             ],
-            "timeOfDay": 9.574335000000033,
+            "timeOfDay": 9.575830000000021,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -241,7 +248,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 2.9230999999999967,
+        "simulationTime": 2.9499999999999984,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -284,7 +291,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.646155000000059,
+          "timeOfDay": 9.647500000000056,
           "phase": "day"
         },
         "codex": {
@@ -375,6 +382,18 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": {
+            "top": 212,
+            "bottom": 253,
+            "left": 1320,
+            "right": 1412
+          },
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -382,22 +401,22 @@
       },
       "result": {
         "resumed": {
-          "sha256": "9a2035603bd292fd799e7716f2e2bbadcb10a65d567dcb25bc63f68acd0de399",
-          "bytes": 27668,
+          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
+          "bytes": 27692,
           "brief": {
-            "ambientTime": 2.9230999999999967,
+            "ambientTime": 2.9499999999999984,
             "gull0": [
-              -51.75003022292468,
-              7.484538771318324,
-              27.555479614376807,
-              15.833740338064642
+              -51.81753269147314,
+              7.471681462359682,
+              27.63920338041839,
+              15.97362033806465
             ],
             "turtle0": [
-              24.17932614882247,
-              -1.3740432643938187,
-              34.07158578155257
+              24.164720776253585,
+              -1.3746076847706201,
+              34.07394681042381
             ],
-            "timeOfDay": 9.646155000000059,
+            "timeOfDay": 9.647500000000056,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -423,7 +442,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 2.9230999999999967,
+        "simulationTime": 2.9499999999999984,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -466,7 +485,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.646155000000059,
+          "timeOfDay": 9.647500000000056,
           "phase": "day"
         },
         "codex": {
@@ -557,6 +576,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -564,44 +590,44 @@
       },
       "result": {
         "againA": {
-          "sha256": "9a2035603bd292fd799e7716f2e2bbadcb10a65d567dcb25bc63f68acd0de399",
-          "bytes": 27668,
+          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
+          "bytes": 27692,
           "brief": {
-            "ambientTime": 2.9230999999999967,
+            "ambientTime": 2.9499999999999984,
             "gull0": [
-              -51.75003022292468,
-              7.484538771318324,
-              27.555479614376807,
-              15.833740338064642
+              -51.81753269147314,
+              7.471681462359682,
+              27.63920338041839,
+              15.97362033806465
             ],
             "turtle0": [
-              24.17932614882247,
-              -1.3740432643938187,
-              34.07158578155257
+              24.164720776253585,
+              -1.3746076847706201,
+              34.07394681042381
             ],
-            "timeOfDay": 9.646155000000059,
+            "timeOfDay": 9.647500000000056,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "againB": {
-          "sha256": "9a2035603bd292fd799e7716f2e2bbadcb10a65d567dcb25bc63f68acd0de399",
-          "bytes": 27668,
+          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
+          "bytes": 27692,
           "brief": {
-            "ambientTime": 2.9230999999999967,
+            "ambientTime": 2.9499999999999984,
             "gull0": [
-              -51.75003022292468,
-              7.484538771318324,
-              27.555479614376807,
-              15.833740338064642
+              -51.81753269147314,
+              7.471681462359682,
+              27.63920338041839,
+              15.97362033806465
             ],
             "turtle0": [
-              24.17932614882247,
-              -1.3740432643938187,
-              34.07158578155257
+              24.164720776253585,
+              -1.3746076847706201,
+              34.07394681042381
             ],
-            "timeOfDay": 9.646155000000059,
+            "timeOfDay": 9.647500000000056,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -617,8 +643,8 @@
         "state": "paused",
         "mode": "challenge",
         "pausedFrom": "challenge",
-        "remaining": 178.4992,
-        "elapsed": 1.5008000000000001,
+        "remaining": 178.48329999999999,
+        "elapsed": 1.5167000000000017,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -627,7 +653,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5008000000000001,
+        "simulationTime": 1.5167000000000017,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -635,7 +661,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5008000000000001,
+          "0": 1.5167000000000017,
           "target": 0
         },
         "menuVisible": false,
@@ -671,7 +697,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.575040000000033,
+          "timeOfDay": 9.575835000000039,
           "phase": "day"
         },
         "codex": {
@@ -681,7 +707,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6003200000000001,
+          "progress": 0.6066800000000007,
           "rows": [
             {
               "id": "silver",
@@ -762,6 +788,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -769,44 +802,44 @@
       },
       "result": {
         "before": {
-          "sha256": "d2b7bc33aa49da074f914080984f2e36794f58d5ccb4e92bebab0002493816ca",
-          "bytes": 27700,
+          "sha256": "ec7c28f4006fe725239f09d24215160ac3c0b2b70a443b96ecd31d0fe580f86f",
+          "bytes": 27672,
           "brief": {
-            "ambientTime": 1.5008000000000001,
+            "ambientTime": 1.5167000000000017,
             "gull0": [
-              -49.22053535717599,
-              8.208926514105123,
-              22.494435627326656,
-              8.437780338064659
+              -49.23960400815241,
+              8.201699103131341,
+              22.55500930061705,
+              8.520460338064668
             ],
             "turtle0": [
-              24.918196374719514,
-              -1.328812486024903,
-              33.824867194594695
+              24.910437557510278,
+              -1.3293864983991615,
+              33.828901509899445
             ],
-            "timeOfDay": 9.575040000000033,
+            "timeOfDay": 9.575835000000039,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "after": {
-          "sha256": "d2b7bc33aa49da074f914080984f2e36794f58d5ccb4e92bebab0002493816ca",
-          "bytes": 27700,
+          "sha256": "ec7c28f4006fe725239f09d24215160ac3c0b2b70a443b96ecd31d0fe580f86f",
+          "bytes": 27672,
           "brief": {
-            "ambientTime": 1.5008000000000001,
+            "ambientTime": 1.5167000000000017,
             "gull0": [
-              -49.22053535717599,
-              8.208926514105123,
-              22.494435627326656,
-              8.437780338064659
+              -49.23960400815241,
+              8.201699103131341,
+              22.55500930061705,
+              8.520460338064668
             ],
             "turtle0": [
-              24.918196374719514,
-              -1.328812486024903,
-              33.824867194594695
+              24.910437557510278,
+              -1.3293864983991615,
+              33.828901509899445
             ],
-            "timeOfDay": 9.575040000000033,
+            "timeOfDay": 9.575835000000039,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -822,8 +855,8 @@
         "state": "challenge",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 177.0691,
-        "elapsed": 2.930900000000005,
+        "remaining": 177.0501,
+        "elapsed": 2.9499000000000044,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -832,7 +865,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 2.930900000000005,
+        "simulationTime": 2.9499000000000044,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -840,7 +873,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.7820000000000076,
+          "0": 0.7499999999999964,
           "target": null
         },
         "menuVisible": false,
@@ -876,7 +909,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.646545000000065,
+          "timeOfDay": 9.647495000000076,
           "phase": "day"
         },
         "codex": {
@@ -967,6 +1000,18 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": {
+            "top": 212,
+            "bottom": 253,
+            "left": 1320,
+            "right": 1412
+          },
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -974,22 +1019,22 @@
       },
       "result": {
         "resumed": {
-          "sha256": "e6094ddf29299b29d644b589b80a2594761c829b14e2b5cb7f4dae3b9d2e0b82",
-          "bytes": 27687,
+          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
+          "bytes": 27695,
           "brief": {
-            "ambientTime": 2.930900000000005,
+            "ambientTime": 2.9499000000000044,
             "gull0": [
-              -51.76952368530752,
-              7.480798525877786,
-              27.57984832769879,
-              15.874300338064685
+              -51.81727918767702,
+              7.471729039328114,
+              27.638892419278072,
+              15.97310033806468
             ],
             "turtle0": [
-              24.175092599291514,
-              -1.3742086998603802,
-              34.0722794339906
+              24.164775097452555,
+              -1.374605618624482,
+              34.073938196055465
             ],
-            "timeOfDay": 9.646545000000065,
+            "timeOfDay": 9.647495000000076,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -1005,8 +1050,8 @@
         "state": "paused",
         "mode": "challenge",
         "pausedFrom": "challenge",
-        "remaining": 177.0524,
-        "elapsed": 2.9476000000000058,
+        "remaining": 177.0501,
+        "elapsed": 2.9499000000000044,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -1015,7 +1060,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 2.9476000000000058,
+        "simulationTime": 2.9499000000000044,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1023,7 +1068,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.7486000000000061,
+          "0": 0.7499999999999964,
           "target": null
         },
         "menuVisible": false,
@@ -1059,7 +1104,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.647380000000066,
+          "timeOfDay": 9.647495000000076,
           "phase": "day"
         },
         "codex": {
@@ -1150,6 +1195,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -1157,44 +1209,44 @@
       },
       "result": {
         "againA": {
-          "sha256": "246b6fd042677e3fbe3d93e9781256eb39df02463ab12db595a37d3c1dfeb0f4",
-          "bytes": 27684,
+          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
+          "bytes": 27695,
           "brief": {
-            "ambientTime": 2.9476000000000058,
+            "ambientTime": 2.9499000000000044,
             "gull0": [
-              -51.81145019632493,
-              7.472823767419281,
-              27.631735112176074,
-              15.961140338064688
+              -51.81727918767702,
+              7.471729039328114,
+              27.638892419278072,
+              15.97310033806468
             ],
             "turtle0": [
-              24.16602443181325,
-              -1.3745580308125724,
-              34.07373973039112
+              24.164775097452555,
+              -1.374605618624482,
+              34.073938196055465
             ],
-            "timeOfDay": 9.647380000000066,
+            "timeOfDay": 9.647495000000076,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "againB": {
-          "sha256": "246b6fd042677e3fbe3d93e9781256eb39df02463ab12db595a37d3c1dfeb0f4",
-          "bytes": 27684,
+          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
+          "bytes": 27695,
           "brief": {
-            "ambientTime": 2.9476000000000058,
+            "ambientTime": 2.9499000000000044,
             "gull0": [
-              -51.81145019632493,
-              7.472823767419281,
-              27.631735112176074,
-              15.961140338064688
+              -51.81727918767702,
+              7.471729039328114,
+              27.638892419278072,
+              15.97310033806468
             ],
             "turtle0": [
-              24.16602443181325,
-              -1.3745580308125724,
-              34.07373973039112
+              24.164775097452555,
+              -1.374605618624482,
+              34.073938196055465
             ],
-            "timeOfDay": 9.647380000000066,
+            "timeOfDay": 9.647495000000076,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4

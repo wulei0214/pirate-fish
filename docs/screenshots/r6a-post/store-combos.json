@@ -1,10 +1,10 @@
 {
   "tag": "store-combos",
-  "capturedAt": "2026-12-26T03:36:13.605Z",
+  "capturedAt": "2026-12-26T05:25:46.855Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-post-store-1798256173607",
+    "url": "http://127.0.0.1:5195/?r6a-post-store-1798262746857",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-7bSQyzWD.js"
+      "http://127.0.0.1:5195/assets/index-C-R4uNkV.js"
     ],
     "storedKeys": []
   },
@@ -171,6 +171,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": "{\"version\":1,\"bestScore\":900,\"bestStars\":3,\"bestTime\":60}"
@@ -323,6 +330,13 @@
           },
           "bayRingVisible": false,
           "buttonDisabled": false
+        },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
         },
         "stored": {
           "codex": null,
@@ -481,6 +495,13 @@
           },
           "bayRingVisible": false,
           "buttonDisabled": false
+        },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
         },
         "stored": {
           "codex": null,
@@ -1110,6 +1131,13 @@
           "bayRingVisible": false,
           "buttonDisabled": false
         },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
         "stored": {
           "codex": null,
           "challenge": null
@@ -1627,6 +1655,13 @@
           },
           "bayRingVisible": false,
           "buttonDisabled": false
+        },
+        "layout": {
+          "pause": null,
+          "herdStatus": null,
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
         },
         "stored": {
           "codex": null,
