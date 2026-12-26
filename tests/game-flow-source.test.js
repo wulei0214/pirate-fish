@@ -117,7 +117,10 @@ test('P and Escape both pause in either mode, and Escape closes the codex before
   const clock = sliceBetween(main, 'function stepChallengeClock(realSeconds) {', '\n}');
   assert.match(clock, /if \(session\.state !== 'challenge'\) return;/, 'the countdown does not advance while paused');
   // 结算同样关门禁：结算面板期间驾驶按键不会进入按键集合。
-  const settle = sliceBetween(main, 'function settleChallenge() {', 'return result;}');
+  // 结束标记必须与源码一致（`return result;` 之后换行再 `}`）：写错时切片会一直切到文件末尾，
+  // 把后面 pauseRun / resumeRun 里的 applyInputGate() 也算进来，断言就成了空转。
+  const settle = sliceBetween(main, 'function settleChallenge() {', 'return result;');
+  assert.ok(settle.length > 0, 'settleChallenge body must be found in main.js');
   assert.match(settle, /applyInputGate\(\);/, 'settling closes the input gate');
   // 暂停 / 继续走同一对会话函数，与模式无关：暂停清输入并关门禁，继续按恢复的模式重新开门禁。
   const pauseRun = sliceBetween(main, 'function pauseRun() {', '\n}');

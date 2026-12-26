@@ -30,8 +30,10 @@ body { background: #4fc7d2; }
 .hud-button:focus-visible, .panel-button:focus-visible { outline: 3px solid #ffe48d; outline-offset: 2px; }
 .hud-button[disabled] { opacity: .55; cursor: default; }
 .herd-status { padding: 6px 10px; border-radius: 8px; background: #0f4b42d9; color: #fff4cf; font: 700 13px var(--font-sans); white-space: nowrap; }
-/* 图鉴面板开在暂停按钮下方（暂停按钮在赶鱼状态条之下），三者同一列互不遮挡。 */
-.codex-panel { position: fixed; z-index: 7; top: calc(clamp(12px, 2vh, 24px) + 244px); right: clamp(12px, 2vw, 28px); width: min(268px, calc(100vw - 24px)); max-height: min(46vh, 340px); overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0f4b42f2; color: #fff; box-shadow: 0 6px 22px #073f3b4d; }
+/* 图鉴面板开在暂停按钮下方（暂停按钮在赶鱼状态条之下），三者同一列互不遮挡。
+   max-height 末项是上界：面板底边不越过视口底上方 12px，矮窗口、手机横屏下面板改为内部滚动。
+   面板下移之后矮视口里没有这一项就会溢出视口。 */
+.codex-panel { position: fixed; z-index: 7; top: calc(clamp(12px, 2vh, 24px) + 244px); right: clamp(12px, 2vw, 28px); width: min(268px, calc(100vw - 24px)); max-height: min(46vh, 340px, calc(100vh - clamp(12px, 2vh, 24px) - 256px)); overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0f4b42f2; color: #fff; box-shadow: 0 6px 22px #073f3b4d; }
 .codex-panel h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .06em; }
 .codex-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .codex-entry { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #0a3a3373; color: #c8e6db; font-size: 14px; }
@@ -97,7 +99,8 @@ body { background: #4fc7d2; }
   .reset-button { padding: 10px 16px; font-size: 14px; }
   .hud-codex { top: calc(clamp(12px, 2vh, 24px) + 50px); right: 12px; gap: 6px; }
   .hud-button { padding: 9px 13px; font-size: 13px; min-width: 84px; }
-  .codex-panel { top: calc(clamp(12px, 2vh, 24px) + 238px); right: 12px; width: min(232px, calc(100vw - 24px)); max-height: min(42vh, 300px); padding: 12px 13px; }
+  /* 250 = 面板 top 238 + 12：面板底边不越过视口底上方 12px。这一档下面板只占右侧 232px，与左下角触控键水平错开，不必再防压键。 */
+  .codex-panel { top: calc(clamp(12px, 2vh, 24px) + 238px); right: 12px; width: min(232px, calc(100vw - 24px)); max-height: min(42vh, 300px, calc(100vh - clamp(12px, 2vh, 24px) - 250px)); padding: 12px 13px; }
   .toast { top: auto; bottom: calc(18px + 96px); font-size: 13px; padding: 8px 14px; }
   .touch-controls { opacity: 1; pointer-events: auto; bottom: 18px; left: 12px; }
 }
@@ -107,7 +110,9 @@ body { background: #4fc7d2; }
   .level-card { min-width: 104px; padding: 9px 11px; }
   .level-card strong { font-size: 14px; }
   .hud-codex { right: 8px; }
-  .codex-panel { right: 8px; width: calc(100vw - 16px); }
+  /* 380 以下面板占满宽度，会与左下角触控键相交，所以再加一项：面板底边停在触控键上沿上方 8px。
+     触控键在这一档更矮（39×2 + 5 = 83）且更靠下（14）：343 = 238 + 83 + 14 + 8；96px 下限防止极矮视口算出负值。 */
+  .codex-panel { right: 8px; width: calc(100vw - 16px); max-height: min(42vh, 300px, calc(100vh - clamp(12px, 2vh, 24px) - 250px), max(96px, calc(100vh - clamp(12px, 2vh, 24px) - 343px))); }
   .touch-controls { grid-template-columns: repeat(3, 39px); grid-template-rows: repeat(2, 39px); left: 8px; bottom: 14px; }
 }
 
