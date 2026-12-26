@@ -470,7 +470,6 @@ function startRun(mode) {
   applyInputGate();
   // R6-B：新一局从当前模式开始（声音偏好不重置）；此调用可能来自菜单点击手势。
   audio?.startRun();
-  audio?.activateFromGesture();
   audio?.setGameActive(true);
   return session.state;
 }
@@ -600,14 +599,15 @@ gameplayUI = createGameplayUI({
 });
 gameUI = createGameUI({
   actions: {
-    startFreeRoam: () => { lastRun = 'freeRoam'; startRun('freeRoam'); },
-    startChallenge: () => { lastRun = 'challenge'; startRun('challenge'); },
+    // 菜单按钮是真实用户手势：开启声音偏好时，在这里允许创建/恢复 AudioContext（随后 startRun 进入游戏态）。
+    startFreeRoam: () => { audio?.activateFromGesture(); lastRun = 'freeRoam'; startRun('freeRoam'); },
+    startChallenge: () => { audio?.activateFromGesture(); lastRun = 'challenge'; startRun('challenge'); },
     pause: () => pauseRun(),
     resume: () => resumeRun(),
-    restart: () => restartRun(),
+    restart: () => { audio?.activateFromGesture(); restartRun(); },
     mainMenu: () => returnToMenu(),
-    again: () => restartRun(),
-    freeRoam: () => returnToFreeRoam(),
+    again: () => { audio?.activateFromGesture(); restartRun(); },
+    freeRoam: () => { audio?.activateFromGesture(); returnToFreeRoam(); },
     // 声音开关：手势入口，开启时创建/恢复 AudioContext；默认静音时只是关闭。
     toggleSound: () => {
       audio?.toggleMuted();

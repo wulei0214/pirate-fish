@@ -1,0 +1,847 @@
+{
+  "tag": "R6-B-part3-herd",
+  "script": "lead-audio-3.mjs",
+  "capturedAt": "2026-12-26T14:03:52.951Z",
+  "baseUrl": "http://127.0.0.1:5197/",
+  "seed": "0x2f6e2b1",
+  "environment": {
+    "url": "http://127.0.0.1:5197/?r6b-audio3-1798293833565",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "scriptSrc": [
+      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+    ]
+  },
+  "steps": [
+    {
+      "name": "01-enable-and-free-roam",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "idle",
+          "inside": 0,
+          "elapsed": 0
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 69,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 7442.8,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7459.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7476.2,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7493,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7509.5,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7526.2,
+              "freq": 42
+            }
+          ]
+        }
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "idle",
+          "inside": 0,
+          "elapsed": 0
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 69,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 7442.8,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7459.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7476.2,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7493,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7509.5,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7526.2,
+              "freq": 42
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "diag-before-herd",
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "idle",
+          "inside": 0,
+          "elapsed": 0
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 69,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 7442.8,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7459.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7476.2,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7493,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7509.5,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 7526.2,
+              "freq": 42
+            }
+          ]
+        }
+      },
+      "input": {
+        "state": "freeRoam",
+        "inputEnabled": true,
+        "sim": true,
+        "btn": false
+      },
+      "herdCall": "herding"
+    },
+    {
+      "name": "diag-after-herd",
+      "herd": {
+        "phase": "success",
+        "inside": 10,
+        "elapsed": 89.96430000000647
+      },
+      "boat": {
+        "x": -63.68874871169326,
+        "z": 30.19237123197977,
+        "speed": 1.26
+      }
+    },
+    {
+      "name": "02-free-roam-herd-success-cue",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 63.28,
+            "gain": 0.0252
+          },
+          "herdPlayed": true,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "success",
+          "inside": 7,
+          "elapsed": 89.96430000000647
+        },
+        "boat": {
+          "x": -63.95276209885138,
+          "z": 30.899572506220156,
+          "speed": 1.26,
+          "heading": 18.59847735564878,
+          "headingVelocity": 0.36400000000000005,
+          "velocity": {
+            "x": -0.31304555230700076,
+            "z": 1.2204927210683418
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 5520,
+          "created": {
+            "osc": 4,
+            "gain": 9,
+            "filter": 5,
+            "buffer": 1,
+            "source": 4
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 98465.4,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98482.7,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98498.8,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98515.5,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98532.1,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98548.9,
+              "freq": 63.28
+            }
+          ]
+        }
+      },
+      "result": {
+        "before": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0,
+            "herdSuccess": false,
+            "success": false,
+            "result": null
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 42,
+              "gain": 0
+            },
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null
+          },
+          "herd": {
+            "phase": "idle",
+            "inside": 0,
+            "elapsed": 0
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "notes": 69,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 7442.8,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 7459.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 7476.2,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 7493,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 7509.5,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 7526.2,
+                "freq": 42
+              }
+            ]
+          }
+        },
+        "after": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0,
+            "herdSuccess": false,
+            "success": false,
+            "result": null
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 63.28,
+              "gain": 0.0252
+            },
+            "herdPlayed": true,
+            "challengeResultPlayed": null,
+            "error": null
+          },
+          "herd": {
+            "phase": "success",
+            "inside": 10,
+            "elapsed": 89.96430000000647
+          },
+          "boat": {
+            "x": -63.68874871169326,
+            "z": 30.19237123197977,
+            "speed": 1.26,
+            "heading": 18.379968155648804,
+            "headingVelocity": 0.36400000000000005,
+            "velocity": {
+              "x": -0.5701735771812244,
+              "z": 1.1236111835881515
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "notes": 5484,
+            "created": {
+              "osc": 4,
+              "gain": 9,
+              "filter": 5,
+              "buffer": 1,
+              "source": 4
+            },
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 97865.3,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 97882.2,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 97898.8,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 97915.2,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 97931.9,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 97948.6,
+                "freq": 63.28
+              }
+            ]
+          }
+        },
+        "final": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0,
+            "herdSuccess": false,
+            "success": false,
+            "result": null
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 63.28,
+              "gain": 0.0252
+            },
+            "herdPlayed": true,
+            "challengeResultPlayed": null,
+            "error": null
+          },
+          "herd": {
+            "phase": "success",
+            "inside": 7,
+            "elapsed": 89.96430000000647
+          },
+          "boat": {
+            "x": -63.95276209885138,
+            "z": 30.899572506220156,
+            "speed": 1.26,
+            "heading": 18.59847735564878,
+            "headingVelocity": 0.36400000000000005,
+            "velocity": {
+              "x": -0.31304555230700076,
+              "z": 1.2204927210683418
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "notes": 5520,
+            "created": {
+              "osc": 4,
+              "gain": 9,
+              "filter": 5,
+              "buffer": 1,
+              "source": 4
+            },
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 98465.4,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 98482.7,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 98498.8,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 98515.5,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 98532.1,
+                "freq": 63.28
+              },
+              {
+                "i": 1,
+                "at": 98548.9,
+                "freq": 63.28
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "03-herd-cue-not-repeated",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 63.28,
+            "gain": 0.0252
+          },
+          "herdPlayed": true,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "success",
+          "inside": 9,
+          "elapsed": 89.96430000000647
+        },
+        "boat": {
+          "x": -63.89968069800055,
+          "z": 32.78654218468894,
+          "speed": 1.26,
+          "heading": 19.150810955648737,
+          "headingVelocity": 0.36400000000000005,
+          "velocity": {
+            "x": 0.37386588139546856,
+            "z": 1.2032557096180303
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 5611,
+          "created": {
+            "osc": 4,
+            "gain": 9,
+            "filter": 5,
+            "buffer": 1,
+            "source": 4
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 99982.8,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 99999.4,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 100016.1,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 100032.8,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 100049.6,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 100066.3,
+              "freq": 63.28
+            }
+          ]
+        }
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0,
+          "herdSuccess": false,
+          "success": false,
+          "result": null
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 63.28,
+            "gain": 0.0252
+          },
+          "herdPlayed": true,
+          "challengeResultPlayed": null,
+          "error": null
+        },
+        "herd": {
+          "phase": "success",
+          "inside": 7,
+          "elapsed": 89.96430000000647
+        },
+        "boat": {
+          "x": -63.95276209885138,
+          "z": 30.899572506220156,
+          "speed": 1.26,
+          "heading": 18.59847735564878,
+          "headingVelocity": 0.36400000000000005,
+          "velocity": {
+            "x": -0.31304555230700076,
+            "z": 1.2204927210683418
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "notes": 5520,
+          "created": {
+            "osc": 4,
+            "gain": 9,
+            "filter": 5,
+            "buffer": 1,
+            "source": 4
+          },
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 98465.4,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98482.7,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98498.8,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98515.5,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98532.1,
+              "freq": 63.28
+            },
+            {
+              "i": 1,
+              "at": 98548.9,
+              "freq": 63.28
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "shots": {},
+  "consoleErrors": [],
+  "ok": true
+}

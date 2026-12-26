@@ -1,0 +1,92 @@
+{
+  "tag": "R6-B-part4-success",
+  "environment": {
+    "url": "http://127.0.0.1:5197/?r6b-success-1798293935087",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "scriptSrc": [
+      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+    ]
+  },
+  "steps": [
+    {
+      "name": "observe-discover-in-challenge",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "challenge",
+          "mode": "challenge",
+          "remaining": 177.5,
+          "discovered": 1,
+          "herdSuccess": false,
+          "result": null,
+          "success": false
+        },
+        "audio": {
+          "enabled": true,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          }
+        },
+        "herd": {
+          "phase": "idle",
+          "inside": 0,
+          "elapsed": 0
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0
+        }
+      }
+    },
+    {
+      "name": "challenge-success-cue",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "result",
+          "mode": "challenge",
+          "remaining": 4.8,
+          "discovered": 1,
+          "herdSuccess": true,
+          "result": "success",
+          "success": true
+        },
+        "audio": {
+          "enabled": true,
+          "herdPlayed": false,
+          "challengeResultPlayed": "success",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          }
+        },
+        "herd": {
+          "phase": "success",
+          "inside": 11,
+          "elapsed": 172.5746000000206
+        },
+        "boat": {
+          "x": -50.41122624247025,
+          "z": 29.235011963131683,
+          "speed": 0
+        }
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "ok": true,
+  "clickDiag": []
+}

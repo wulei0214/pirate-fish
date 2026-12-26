@@ -37,7 +37,7 @@ export const AUDIO_PARAMS = Object.freeze({
   discovery: Object.freeze({
     gain: 0.055,
     frequencies: Object.freeze([659.25, 783.99, 987.77]),
-    stepSeconds: 0.11,
+    staggerSeconds: 0.11,
     noteSeconds: 0.16,
   }),
   herdSuccess: Object.freeze({
@@ -135,7 +135,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     try {
       context = factory();
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'AudioContextCreationFailed');
+      error = 'ctx:' + String(e?.name ?? e?.message ?? ''); console.warn('[audio] create failed', e);
       enabled = false;
       persist();
       return null;
@@ -147,7 +147,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
       master.gain.value = 0;
       master.connect(context.destination);
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'GainCreationFailed');
+      error = 'gain:' + String(e?.name ?? e?.message ?? '');
       enabled = false;
       master = null;
     }
@@ -193,7 +193,8 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
       oscillator.start();
       engine = { oscillator, filter, gain };
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'EngineChainFailed');
+      console.warn('[audio] engine chain failed', e);
+      error = `${e?.name ?? ''}:${e?.message ?? ''}` || 'EngineChainFailed';
       engine = null;
     }
     return engine;
@@ -214,7 +215,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
         data[i] = (seed / 0xffffffff * 2 - 1) * 0.5;
       }
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'NoiseBufferFailed');
+      error = 'noise:' + String(e?.name ?? e?.message ?? '');
       noiseBuffer = null;
     }
     return noiseBuffer;
@@ -222,6 +223,11 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
 
   function canPlayEvent() {
     return !disposed && enabled && active && context && master && context.state !== 'closed';
+  }
+
+  // 进入结算时的一次性结果音：不依赖 active（结算时引擎已被淡出停用），只要求声音开启且上下文就绪。
+  function canPlayResultCue() {
+    return !disposed && enabled && context && master && context.state !== 'closed';
   }
 
   // 短音：创建临时 osc/gain，结束后 stop + disconnect；只在真正播放时创建。
@@ -242,13 +248,13 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
       osc.onended = () => safeCall(() => { try { osc.disconnect(); gain.disconnect(); } catch { /* ignore */ } });
       return true;
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'NoteFailed');
+      error = 'note:' + String(e?.name ?? '') + ':' + String(e?.message ?? ''); console.warn('[audio] note failed', e, freq, startAt, duration);
       return false;
     }
   }
 
-  function playChord(notes) {
-    if (!canPlayEvent()) return false;
+  function playChord(notes, { allowInactive = false } = {}) {
+    if (!(allowInactive ? canPlayResultCue() : canPlayEvent())) return false;
     const t0 = currentTime();
     let any = false;
     notes.frequencies.forEach((freq, index) => {
@@ -313,7 +319,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
           if (enabled) applyMaster();
           ensureEngine();
         }).catch(e => {
-          error = String(e?.name ?? e?.message ?? 'ResumeFailed');
+          error = 'resume:' + String(e?.name ?? e?.message ?? '');
           state.error = error;
           enabled = false;
           persist();
@@ -328,7 +334,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
       // 注意：resume() 可能是异步的；只有成功兑现后才 applyMaster()。
       return true;
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'ResumeFailed');
+      error = 'resume:' + String(e?.name ?? e?.message ?? '');
       state.error = error;
       enabled = false;
       persist();
@@ -341,7 +347,11 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     if (disposed) return;
     const next = Boolean(nextActive);
     active = next;
-    state.engine = { ...state.engine, active: next && enabled && Boolean(engine || context) };
+    state.engine = {
+      ...state.engine,
+      active: next && enabled && Boolean(engine || context),
+      gain: next ? state.engine.gain : 0,
+    };
     applyMaster();
     if (engine) {
       if (!active) setParam(engine.gain.gain, 0, AUDIO_PARAMS.engine.fadeOutConstant);
@@ -409,7 +419,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
       state.activeSplash = activeSplash;
       return true;
     } catch (e) {
-      error = String(e?.name ?? e?.message ?? 'SplashFailed');
+      error = 'splash:' + String(e?.name ?? e?.message ?? ''); console.warn('[audio] splash failed', e);
       return false;
     }
   }
@@ -432,16 +442,16 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
 
   function playChallengeSuccess() {
     if (state.challengeResultPlayed === 'success') return false;
-    if (!canPlayEvent()) return false;
-    const ok = playChord(AUDIO_PARAMS.challengeSuccess);
+    if (!canPlayResultCue()) return false;
+    const ok = playChord(AUDIO_PARAMS.challengeSuccess, { allowInactive: true });
     if (ok) state.challengeResultPlayed = 'success';
     return ok;
   }
 
   function playChallengeFailure() {
     if (state.challengeResultPlayed === 'failure') return false;
-    if (!canPlayEvent()) return false;
-    const ok = playChord(AUDIO_PARAMS.challengeFailure);
+    if (!canPlayResultCue()) return false;
+    const ok = playChord(AUDIO_PARAMS.challengeFailure, { allowInactive: true });
     if (ok) state.challengeResultPlayed = 'failure';
     return ok;
   }

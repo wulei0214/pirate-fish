@@ -1,0 +1,1558 @@
+{
+  "tag": "R6-B-part2",
+  "script": "lead-audio-2.mjs",
+  "capturedAt": "2026-12-26T14:00:37.293Z",
+  "baseUrl": "http://127.0.0.1:5197/",
+  "seed": "0x2f6e2b1",
+  "environment": {
+    "url": "http://127.0.0.1:5197/?r6b-audio2-1798293637907",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "focused": true,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "scriptSrc": [
+      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+    ]
+  },
+  "steps": [
+    {
+      "name": "01-menu-muted",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 0,
+          "started": 0,
+          "lastNotes": []
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": {},
+        "visibility": "visible"
+      },
+      "result": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 0,
+          "started": 0,
+          "lastNotes": []
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": {},
+        "visibility": "visible"
+      }
+    },
+    {
+      "name": "02-enable-and-start-challenge",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "challenge",
+          "mode": "challenge",
+          "remaining": 178.68,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 80,
+          "started": 1,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 8629.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8646,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8662.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8679.5,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8696.1,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8712.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8729.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8746,
+              "freq": 42
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        },
+        "visibility": "visible"
+      },
+      "result": {
+        "hidden": true,
+        "frames": 222,
+        "hasAudio": true
+      }
+    },
+    {
+      "name": "03-hidden-tab-pauses-and-fades-audio",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "paused",
+          "mode": "challenge",
+          "remaining": 178.67,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 81,
+          "started": 1,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 8646,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8662.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8679.5,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8696.1,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8712.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8729.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8746,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 8762.7,
+              "freq": 42
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        },
+        "visibility": "visible"
+      },
+      "result": {
+        "before": {
+          "session": {
+            "state": "challenge",
+            "mode": "challenge",
+            "remaining": 178.68,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "notes": 80,
+            "started": 1,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 8629.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8646,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8662.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8679.5,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8696.1,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8712.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8729.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8746,
+                "freq": 42
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          },
+          "visibility": "visible"
+        },
+        "hidden": {
+          "session": {
+            "state": "paused",
+            "mode": "challenge",
+            "remaining": 178.67,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "notes": 81,
+            "started": 1,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 8646,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8662.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8679.5,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8696.1,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8712.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8729.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8746,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8762.7,
+                "freq": 42
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          },
+          "visibility": "hidden"
+        },
+        "visible": {
+          "session": {
+            "state": "paused",
+            "mode": "challenge",
+            "remaining": 178.67,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "notes": 81,
+            "started": 1,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 8646,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8662.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8679.5,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8696.1,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8712.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8729.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8746,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 8762.7,
+                "freq": 42
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          },
+          "visibility": "visible"
+        }
+      }
+    },
+    {
+      "name": "04-resume-after-hidden",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "challenge",
+          "mode": "challenge",
+          "remaining": 177.75,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 136,
+          "started": 1,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 12758.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12775.3,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12792,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12808.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12825.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12842.1,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12858.7,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12875.4,
+              "freq": 42
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        },
+        "visibility": "visible"
+      },
+      "result": {
+        "session": {
+          "state": "challenge",
+          "mode": "challenge",
+          "remaining": 177.75,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 136,
+          "started": 1,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 12758.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12775.3,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12792,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12808.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12825.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12842.1,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12858.7,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12875.4,
+              "freq": 42
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        },
+        "visibility": "visible"
+      }
+    },
+    {
+      "name": "05-pause-sound-toggle-syncs",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "paused",
+          "mode": "challenge",
+          "remaining": 177.75,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "herdPlayed": false,
+          "challengeResultPlayed": null,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 136,
+          "started": 1,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 12758.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12775.3,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12792,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12808.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12825.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12842.1,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12858.7,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 12875.4,
+              "freq": 42
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        },
+        "visibility": "visible"
+      },
+      "result": {
+        "before": {
+          "session": {
+            "state": "paused",
+            "mode": "challenge",
+            "remaining": 177.75,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "notes": 136,
+            "started": 1,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 12758.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12775.3,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12792,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12808.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12825.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12842.1,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12858.7,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12875.4,
+                "freq": 42
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          },
+          "visibility": "visible"
+        },
+        "after": {
+          "session": {
+            "state": "paused",
+            "mode": "challenge",
+            "remaining": 177.75,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "herdPlayed": false,
+            "challengeResultPlayed": null,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "notes": 136,
+            "started": 1,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 12758.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12775.3,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12792,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12808.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12825.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12842.1,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12858.7,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 12875.4,
+                "freq": 42
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：关",
+            "pressed": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":false}"
+          },
+          "visibility": "visible"
+        }
+      }
+    },
+    {
+      "name": "06-challenge-failure-cue",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "result",
+          "mode": "challenge",
+          "remaining": 0,
+          "score": 100,
+          "discovered": 1
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "herdPlayed": false,
+          "challengeResultPlayed": "failure",
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 6,
+            "gain": 13,
+            "filter": 7,
+            "buffer": 1,
+            "source": 6
+          },
+          "notes": 10805,
+          "started": 6,
+          "lastNotes": [
+            {
+              "i": 1,
+              "at": 192457.7,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 192474.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 192491,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 192507.6,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 192524.4,
+              "freq": 42
+            },
+            {
+              "i": 1,
+              "at": 192541.1,
+              "freq": 42
+            },
+            {
+              "i": 5,
+              "at": 192558.4,
+              "freq": 392
+            },
+            {
+              "i": 6,
+              "at": 192558.4,
+              "freq": 329.63
+            }
+          ]
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"silver\"]}"
+        },
+        "visibility": "visible"
+      },
+      "result": {
+        "waitedMs": 178441,
+        "result": {
+          "session": {
+            "state": "result",
+            "mode": "challenge",
+            "remaining": 0,
+            "score": 100,
+            "discovered": 1
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 1,
+            "herdPlayed": false,
+            "challengeResultPlayed": "failure",
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 6,
+              "gain": 13,
+              "filter": 7,
+              "buffer": 1,
+              "source": 6
+            },
+            "notes": 10805,
+            "started": 6,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 192457.7,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192474.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192491,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192507.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192524.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192541.1,
+                "freq": 42
+              },
+              {
+                "i": 5,
+                "at": 192558.4,
+                "freq": 392
+              },
+              {
+                "i": 6,
+                "at": 192558.4,
+                "freq": 329.63
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"silver\"]}"
+          },
+          "visibility": "visible"
+        },
+        "after": {
+          "session": {
+            "state": "result",
+            "mode": "challenge",
+            "remaining": 0,
+            "score": 100,
+            "discovered": 1
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 1,
+            "herdPlayed": false,
+            "challengeResultPlayed": "failure",
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 6,
+              "gain": 13,
+              "filter": 7,
+              "buffer": 1,
+              "source": 6
+            },
+            "notes": 10805,
+            "started": 6,
+            "lastNotes": [
+              {
+                "i": 1,
+                "at": 192457.7,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192474.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192491,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192507.6,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192524.4,
+                "freq": 42
+              },
+              {
+                "i": 1,
+                "at": 192541.1,
+                "freq": 42
+              },
+              {
+                "i": 5,
+                "at": 192558.4,
+                "freq": 392
+              },
+              {
+                "i": 6,
+                "at": 192558.4,
+                "freq": 329.63
+              }
+            ]
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"silver\"]}"
+          },
+          "visibility": "visible"
+        }
+      }
+    }
+  ],
+  "shots": {
+    "menu": {
+      "file": "r6b-01-menu.png",
+      "bytes": 544447,
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "notes": 0,
+          "started": 0,
+          "lastNotes": []
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": {},
+        "visibility": "visible"
+      }
+    }
+  },
+  "consoleErrors": [],
+  "ok": true
+}

@@ -43,8 +43,12 @@ test('main.js wires audio into boat, fish splash, observation, herd and settleme
   assert.ok(settle.length > 0, 'settleChallenge block is non-empty');
   const startRun = sliceBetween(main, 'function startRun(mode) {', 'function pauseRun()');
   assert.match(startRun, /audio\?\.startRun\(\)/, 'a new run resets per-run audio de-duplication');
-  assert.match(startRun, /audio\?\.activateFromGesture\(\)/, 'menu click gesture may activate audio');
   assert.match(startRun, /audio\?\.setGameActive\(true\)/);
+  assert.doesNotMatch(startRun, /activateFromGesture/, 'startRun itself never creates an AudioContext (debug calls are not user gestures)');
+  const menuActions = sliceBetween(main, 'gameUI = createGameUI({', '});');
+  for (const handler of ['startFreeRoam', 'startChallenge', 'restart', 'again', 'freeRoam']) {
+    assert.match(menuActions, new RegExp(`${handler}: \\(\\) => \\{ audio\\?\\.activateFromGesture\\(\\)`), `${handler} is a real user gesture and may activate audio`);
+  }
   assert.doesNotMatch(startRun, /setMuted\(|toggleMuted\(|localStorage/, 'starting a run never turns sound on by itself');
   const pauseRun = sliceBetween(main, 'function pauseRun() {', 'function resumeRun()');
   assert.match(pauseRun, /audio\?\.setGameActive\(false\)/, 'pause fades the engine');

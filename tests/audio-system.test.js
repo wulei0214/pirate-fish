@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 // ---------- 注入式假 WebAudio：记录所有节点创建与参数写入，不依赖声卡 ----------
@@ -133,7 +133,7 @@ test('a user gesture creates exactly one AudioContext and resume failure degrade
   await new Promise(resolve => setTimeout(resolve, 0));
   const state = bad.system.getState();
   assert.equal(state.enabled, false, 'resume failure falls back to muted');
-  assert.equal(state.error, 'NotAllowedError');
+  assert.equal(state.error, 'resume:NotAllowedError');
   assert.equal(state.contextCreated, true);
   assert.equal(state.contextState, 'suspended');
 });
@@ -252,6 +252,23 @@ test('muting stops all audible output immediately; events are silent while muted
   assert.equal(system.getState().engine.gain, 0, 'engine gain is zero while muted');
 });
 
+test('challenge result cue still plays once after the engine is faded out on settlement', async () => {
+  const { system, fake } = makeSystem();
+  system.toggleMuted();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  system.setGameActive(true);
+  const oscBefore = fake.stats.oscillators;
+  // 结算顺序：先停引擎，再播结果音（settleChallenge 的真实调用顺序）。
+  system.setGameActive(false);
+  assert.equal(system.playChallengeFailure(), true, 'failure cue is not blocked by the engine gate');
+  assert.ok(fake.stats.oscillators > oscBefore, 'failure cue creates its short notes');
+  assert.equal(fake.stats.oscillators - oscBefore, 2, 'failure cue is two soft notes');
+  assert.equal(system.playChallengeFailure(), false, 'only once per settlement');
+  system.startRun();
+  assert.equal(system.playChallengeSuccess(), true, 'a new run can play the success cue');
+  assert.equal(system.getState().challengeResultPlayed, 'success');
+});
+
 test('repeated runs, pauses and restarts never create a second AudioContext; dispose stops everything', async () => {
   const { system, fake } = makeSystem();
   system.toggleMuted();
@@ -275,4 +292,3 @@ test('repeated runs, pauses and restarts never create a second AudioContext; dis
   assert.ok(nodesBeforeDispose > 0);
   assert.ok(MASTER_GAIN <= 0.18, 'master gain stays restrained');
 });
-

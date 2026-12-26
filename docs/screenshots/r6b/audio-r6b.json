@@ -1,0 +1,2288 @@
+{
+  "tag": "R6-B",
+  "script": "lead-audio.mjs",
+  "capturedAt": "2026-12-26T13:59:55.007Z",
+  "baseUrl": "http://127.0.0.1:5197/",
+  "seed": "0x2f6e2b1",
+  "environment": {
+    "url": "http://127.0.0.1:5197/?r6b-audio-1798293595616",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "focused": true,
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "quality": "high",
+    "scriptSrc": [
+      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+    ],
+    "audioSpyUnsupported": false
+  },
+  "steps": [
+    {
+      "name": "01-menu-default-muted",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 0,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": null,
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {}
+      },
+      "result": null
+    },
+    {
+      "name": "02-no-context-before-gesture",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 0,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": null,
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {}
+      },
+      "result": null
+    },
+    {
+      "name": "03-enable-by-gesture",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 0,
+            "gain": 1,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 3,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": {
+            "at": 7952.9,
+            "node": 1,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      },
+      "result": {
+        "x": 720,
+        "y": 674.5,
+        "hidden": false,
+        "text": "声音：关"
+      }
+    },
+    {
+      "name": "04-free-roam-engine",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 44.42653603550839,
+            "gain": 0.0028735295157336182
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 30.78283310855722,
+          "speed": 0.1436764757866809,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 1.75952936184931e-17,
+            "z": -0.1436764757866809
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 1.2501000000000013,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 377,
+          "gainWrites": 384,
+          "started": 1,
+          "lastFreq": {
+            "at": 11480.7,
+            "node": 1,
+            "value": 44.42653603550839
+          },
+          "lastGain": {
+            "at": 11480.7,
+            "node": 2,
+            "value": 0.0028735295157336182
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 80.78197597698299,
+            "gain": 0.045926024183269326
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 32.069647573922246,
+          "speed": 2.2963012091634663,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 2.8121579256802356e-16,
+            "z": -2.2963012091634663
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": true
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 209,
+          "gainWrites": 216,
+          "started": 1,
+          "lastFreq": {
+            "at": 10080.6,
+            "node": 1,
+            "value": 80.78197597698299
+          },
+          "lastGain": {
+            "at": 10080.6,
+            "node": 2,
+            "value": 0.045926024183269326
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      }
+    },
+    {
+      "name": "05-boost-raises-pitch",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 125.60060800000001,
+            "gain": 0.11916899999999998
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -53.6133245906364,
+          "z": 37.08535352781636,
+          "speed": 5.784916270104514,
+          "heading": 1.733604798724037,
+          "headingVelocity": -0.40933445865385104,
+          "velocity": {
+            "x": 5.708416247353772,
+            "z": -0.9376780892542
+          },
+          "boostProgress": 0.8333999999999996,
+          "effectiveMaxSpeed": 6.351962945183999,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": true
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 787,
+          "gainWrites": 794,
+          "started": 1,
+          "lastFreq": {
+            "at": 14897.1,
+            "node": 1,
+            "value": 125.60060800000001
+          },
+          "lastGain": {
+            "at": 14897.1,
+            "node": 2,
+            "value": 0.11916899999999998
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      },
+      "result": {
+        "cruise": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 73.62108042816418,
+              "gain": 0.037446016296510204
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -59.56256817550697,
+            "z": 40.40502045539059,
+            "speed": 1.8723008148255103,
+            "heading": 2.6405951886257695,
+            "headingVelocity": -0.49284854275559165,
+            "velocity": {
+              "x": 0.899267312995075,
+              "z": -1.6422023751580948
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": true
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 585,
+            "gainWrites": 592,
+            "started": 1,
+            "lastFreq": {
+              "at": 13213.7,
+              "node": 1,
+              "value": 73.62108042816418
+            },
+            "lastGain": {
+              "at": 13213.7,
+              "node": 2,
+              "value": 0.037446016296510204
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          }
+        },
+        "boosted": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 127.12,
+              "gain": 0.125
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -54.561987278881,
+            "z": 37.272017975737775,
+            "speed": 5.7761907038312685,
+            "heading": 1.804738135397604,
+            "headingVelocity": -0.4487863814711367,
+            "velocity": {
+              "x": 5.618848362117377,
+              "z": -1.339000422164847
+            },
+            "boostProgress": 1,
+            "effectiveMaxSpeed": 6.5,
+            "boosting": true
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": true
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 767,
+            "gainWrites": 774,
+            "started": 1,
+            "lastFreq": {
+              "at": 14730.3,
+              "node": 1,
+              "value": 127.12
+            },
+            "lastGain": {
+              "at": 14730.3,
+              "node": 2,
+              "value": 0.125
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          }
+        }
+      }
+    },
+    {
+      "name": "06-stop-quiets-engine",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -32.12928037139898,
+          "z": 43.308759305369044,
+          "speed": 0,
+          "heading": 1.1062455313160284,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": true
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 3,
+            "filter": 2,
+            "buffer": 1,
+            "source": 1
+          },
+          "freqWrites": 1577,
+          "gainWrites": 1585,
+          "started": 2,
+          "lastFreq": {
+            "at": 21754.8,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 21754.8,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      },
+      "result": {
+        "before": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 125.60060800000001,
+              "gain": 0.11916899999999998
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -53.6133245906364,
+            "z": 37.08535352781636,
+            "speed": 5.784916270104514,
+            "heading": 1.733604798724037,
+            "headingVelocity": -0.40933445865385104,
+            "velocity": {
+              "x": 5.708416247353772,
+              "z": -0.9376780892542
+            },
+            "boostProgress": 0.8333999999999996,
+            "effectiveMaxSpeed": 6.351962945183999,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": true
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 787,
+            "gainWrites": 794,
+            "started": 1,
+            "lastFreq": {
+              "at": 14897.1,
+              "node": 1,
+              "value": 125.60060800000001
+            },
+            "lastGain": {
+              "at": 14897.1,
+              "node": 2,
+              "value": 0.11916899999999998
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          }
+        },
+        "after": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 50.86604521600026,
+              "gain": 0.01049926407157926
+            },
+            "activeSplash": 1,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -32.17588465883223,
+            "z": 43.28540452241379,
+            "speed": 0.524963203578963,
+            "heading": 1.1062455313160284,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0.46932913036586255,
+              "z": 0.2351946693739272
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": true
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 3,
+              "filter": 2,
+              "buffer": 1,
+              "source": 1
+            },
+            "freqWrites": 1459,
+            "gainWrites": 1467,
+            "started": 2,
+            "lastFreq": {
+              "at": 20650,
+              "node": 1,
+              "value": 50.86604521600026
+            },
+            "lastGain": {
+              "at": 20650,
+              "node": 2,
+              "value": 0.01049926407157926
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+          }
+        }
+      }
+    },
+    {
+      "name": "07-splash-cue",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -37.81909540061448,
+          "z": 36.31338006425234,
+          "speed": 0,
+          "heading": 1.5091002661472739,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": true
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 4,
+            "filter": 3,
+            "buffer": 1,
+            "source": 2
+          },
+          "freqWrites": 1831,
+          "gainWrites": 1840,
+          "started": 3,
+          "lastFreq": {
+            "at": 24029.1,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 24029.1,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "08-discovery-cue",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": 1,
+          "z": 14.5,
+          "speed": 0,
+          "heading": 1.5091002661472739,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2400,
+          "gainWrites": 2410,
+          "started": 7,
+          "lastFreq": {
+            "at": 28766.6,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 28766.7,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "discovered": [
+          "pink"
+        ],
+        "target": null,
+        "ratio": 0,
+        "speed": 0,
+        "x": 1,
+        "z": 14.5,
+        "schools": [
+          {
+            "id": 0,
+            "alert": 0,
+            "flee": 0
+          },
+          {
+            "id": 1,
+            "alert": 0,
+            "flee": 3
+          },
+          {
+            "id": 2,
+            "alert": 0,
+            "flee": 0
+          },
+          {
+            "id": 3,
+            "alert": 0,
+            "flee": 0
+          },
+          {
+            "id": 4,
+            "alert": 0,
+            "flee": 0
+          },
+          {
+            "id": 5,
+            "alert": 0,
+            "flee": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "09-mute-silences-everything",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": 1,
+          "z": 14.5,
+          "speed": 0,
+          "heading": 1.5091002661472739,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2402,
+          "gainWrites": 2500,
+          "started": 7,
+          "lastFreq": {
+            "at": 28784,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 29483.6,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":false}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "10-muted-events-are-silent",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -37.78194516198734,
+          "z": 35.822391488321294,
+          "speed": 0,
+          "heading": 1.9148395931652804,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2402,
+          "gainWrites": 2726,
+          "started": 7,
+          "lastFreq": {
+            "at": 28784,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 31368.3,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":false}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": 1,
+          "z": 14.5,
+          "speed": 0,
+          "heading": 1.5091002661472739,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2402,
+          "gainWrites": 2500,
+          "started": 7,
+          "lastFreq": {
+            "at": 28784,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 29483.6,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":false}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      }
+    },
+    {
+      "name": "11-pause-fades-engine",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "paused",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 79.61776923627126,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -36.60914385705913,
+          "z": 35.02377455537189,
+          "speed": 2.227367915305535,
+          "heading": 2.3394322833869103,
+          "headingVelocity": 0.4504726545155513,
+          "velocity": {
+            "x": 1.601164719827354,
+            "z": -1.5483666781846979
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2592,
+          "gainWrites": 2926,
+          "started": 7,
+          "lastFreq": {
+            "at": 32961.1,
+            "node": 1,
+            "value": 79.61776923627126
+          },
+          "lastGain": {
+            "at": 32972.1,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "12-resume-restores-engine",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 45.12959711758813,
+            "gain": 0.0037061018497754196
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -35.94829603338345,
+          "z": 34.26262388097319,
+          "speed": 0.185305092488771,
+          "heading": 2.478490191752678,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0.11406729554833245,
+            "z": -0.14603639747871536
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2694,
+          "gainWrites": 3034,
+          "started": 7,
+          "lastFreq": {
+            "at": 34583,
+            "node": 1,
+            "value": 45.12959711758813
+          },
+          "lastGain": {
+            "at": 34583.1,
+            "node": 2,
+            "value": 0.0037061018497754196
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": null
+    },
+    {
+      "name": "13-restart-keeps-preference",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.6170000000000001,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 4,
+            "gain": 8,
+            "filter": 4,
+            "buffer": 1,
+            "source": 3
+          },
+          "freqWrites": 2768,
+          "gainWrites": 3112,
+          "started": 7,
+          "lastFreq": {
+            "at": 35199.7,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 35199.7,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "before": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 45.12959711758813,
+              "gain": 0.0037061018497754196
+            },
+            "activeSplash": 1,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -35.94829603338345,
+            "z": 34.26262388097319,
+            "speed": 0.185305092488771,
+            "heading": 2.478490191752678,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0.11406729554833245,
+              "z": -0.14603639747871536
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 4,
+              "gain": 8,
+              "filter": 4,
+              "buffer": 1,
+              "source": 3
+            },
+            "freqWrites": 2694,
+            "gainWrites": 3034,
+            "started": 7,
+            "lastFreq": {
+              "at": 34583,
+              "node": 1,
+              "value": 45.12959711758813
+            },
+            "lastGain": {
+              "at": 34583.1,
+              "node": 2,
+              "value": 0.0037061018497754196
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+          }
+        }
+      }
+    },
+    {
+      "name": "14-refresh-does-not-autoplay",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 0,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": null,
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 0,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": null,
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      }
+    },
+    {
+      "name": "15-toggle-sound-everywhere",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 0,
+            "gain": 1,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 3,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": {
+            "at": 2972.6,
+            "node": 1,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "menuBtn": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "after": {
+          "session": {
+            "state": "menu",
+            "mode": null,
+            "remaining": 180,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": false,
+            "contextState": "none",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "freeRoam",
+            "announced": false
+          },
+          "spy": {
+            "contexts": 0,
+            "created": {
+              "osc": 0,
+              "gain": 0,
+              "filter": 0,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 0,
+            "gainWrites": 0,
+            "started": 0,
+            "lastFreq": null,
+            "lastGain": null,
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：关",
+            "pressed": "false",
+            "muted": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":false}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+          }
+        }
+      }
+    },
+    {
+      "name": "16-challenge-result-cue",
+      "ok": true,
+      "errors": [],
+      "state": {
+        "session": {
+          "state": "challenge",
+          "mode": "challenge",
+          "remaining": 178.4653,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 1.5347000000000002,
+          "mode": "challenge",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 185,
+          "gainWrites": 194,
+          "started": 1,
+          "lastFreq": {
+            "at": 5661.1,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 5661.1,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+          "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+        }
+      },
+      "result": {
+        "trace": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "disposed": false,
+          "error": null,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "masterGain": 0.16,
+          "herdPlayed": false,
+          "challengeResultPlayed": null
+        }
+      }
+    }
+  ],
+  "shots": {
+    "menu": {
+      "file": "r6b-01-menu-muted.png",
+      "bytes": 544447,
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 35,
+          "speed": 0,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 0,
+          "created": {
+            "osc": 0,
+            "gain": 0,
+            "filter": 0,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 0,
+          "gainWrites": 0,
+          "started": 0,
+          "lastFreq": null,
+          "lastGain": null,
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：关",
+          "pressed": "false",
+          "muted": "true"
+        },
+        "storage": {}
+      }
+    },
+    "freeRoam": {
+      "file": "r6b-04-free-roam.png",
+      "bytes": 1023599,
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 53.37633028817476,
+            "gain": 0.013471970078101692
+          },
+          "activeSplash": 0,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -30,
+          "z": 31.09399860477544,
+          "speed": 0.6735985039050846,
+          "heading": 3.141592653589793,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 8.249202517178078e-17,
+            "z": -0.6735985039050846
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.6500000000000002,
+          "mode": "freeRoam",
+          "announced": false
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 2,
+            "filter": 1,
+            "buffer": 0,
+            "source": 0
+          },
+          "freqWrites": 305,
+          "gainWrites": 312,
+          "started": 1,
+          "lastFreq": {
+            "at": 10880.6,
+            "node": 1,
+            "value": 53.37633028817476
+          },
+          "lastGain": {
+            "at": 10880.6,
+            "node": 2,
+            "value": 0.013471970078101692
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      }
+    },
+    "idle": {
+      "file": "r6b-06-engine-idle.png",
+      "bytes": 978086,
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180,
+          "score": 0,
+          "discovered": 0
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "activeSplash": 1,
+          "error": null,
+          "disposed": false
+        },
+        "boat": {
+          "x": -32.12928037139898,
+          "z": 43.308759305369044,
+          "speed": 0,
+          "heading": 1.1062455313160284,
+          "headingVelocity": 0,
+          "velocity": {
+            "x": 0,
+            "z": 0
+          },
+          "boostProgress": 0,
+          "effectiveMaxSpeed": 4.5,
+          "boosting": false
+        },
+        "observation": {
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "mode": "freeRoam",
+          "announced": true
+        },
+        "spy": {
+          "contexts": 1,
+          "created": {
+            "osc": 1,
+            "gain": 3,
+            "filter": 2,
+            "buffer": 1,
+            "source": 1
+          },
+          "freqWrites": 1521,
+          "gainWrites": 1529,
+          "started": 2,
+          "lastFreq": {
+            "at": 21288.1,
+            "node": 1,
+            "value": 42
+          },
+          "lastGain": {
+            "at": 21288.1,
+            "node": 2,
+            "value": 0
+          },
+          "resumeCalls": 0
+        },
+        "soundButton": {
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
+        },
+        "storage": {
+          "haidao.audio.v1": "{\"version\":1,\"enabled\":true}"
+        }
+      }
+    }
+  },
+  "consoleErrors": [],
+  "ok": true
+}
