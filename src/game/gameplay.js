@@ -145,6 +145,15 @@ export function clearCodexState(state) {
   state.targetSpeciesId = null;
 }
 
+// 只清观察运行状态（各鱼群进度与当前目标），供新一局自由巡航从零开始观察；永久图鉴 discovered 原样保留。
+// 不要拿 clearCodexState 代替：那会删掉玩家的永久收藏。
+export function resetCodexObservation(state) {
+  state.progress = {};
+  state.targetSchoolId = null;
+  state.targetSpeciesId = null;
+  return state;
+}
+
 export function discoveredCount(state) {
   return state.discovered.length;
 }

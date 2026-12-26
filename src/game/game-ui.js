@@ -21,7 +21,8 @@ export function formatMenuBest(best) {
   const score = Number.isFinite(best?.bestScore) ? best.bestScore : 0;
   if (!score) return '还没有挑战成绩，完成一次挑战会记录最高分。';
   const stars = formatStars(best?.bestStars);
-  const time = Number.isFinite(best?.bestTime) ? ` · 最快完成 ${best.bestTime} 秒` : '';
+  // 最快完成是与最高分独立的另一条记录；没有有效时间（从未记录或字段损坏）就不显示。
+  const time = Number.isFinite(best?.bestTime) && best.bestTime > 0 ? ` · 最快完成 ${best.bestTime} 秒` : '';
   return `最高分 ${score} ${stars}${time}`;
 }
 
@@ -147,8 +148,9 @@ export function createGameUI({ actions = {} } = {}) {
     update(session, best = null) {
       const challenge = session.state === 'challenge' || (session.state === 'paused' && session.mode === 'challenge') || (session.state === 'result' && session.mode === 'challenge');
       setHidden(challengeHud, !challenge);
-      // 暂停按钮只在挑战进行中显示；暂停面板自身的“继续”按钮负责恢复。
-      setHidden(pauseButton, session.state !== 'challenge');
+      // 自由巡航与挑战进行中都显示暂停按钮；暂停面板自身的“继续”按钮负责恢复。
+      const running = session.state === 'challenge' || session.state === 'freeRoam';
+      setHidden(pauseButton, !running);
       if (challenge) {
         const clock = formatChallengeClock(session.remaining);
         if (clock !== last.timer) {

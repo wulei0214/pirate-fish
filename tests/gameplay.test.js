@@ -36,6 +36,7 @@ import {
   parseCodex,
   persistCodexState,
   progressFor,
+  resetCodexObservation,
   saveCodex,
   speciesForSchool,
   stepObservation,
@@ -253,6 +254,64 @@ test('codex storage tolerates corrupt, partial and hostile localStorage', () => 
   assert.equal(rows.length, 5);
   assert.deepEqual(rows.map(row => row.label), ['银光鱼', '？？？', '？？？', '？？？', '？？？']);
   assert.equal(rows.find(row => row.id === 'yellow').name, '阳光黄');
+});
+
+// R6-A 终审整改：新一局自由巡航复位观察进度，但保留永久图鉴。
+test('a new run clears leftover observation progress but never the permanent codex', () => {
+  const store = new Map([['haidao.codex.v1', JSON.stringify({ version: 1, discovered: ['pink'] })]]);
+  const storage = {
+    getItem: key => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, String(value)),
+  };
+  // 上一局：永久图鉴已有珊瑚粉；对 0 号鱼群观察了 1.5 秒（未到 2.5 秒），随后转到 4 号鱼群。
+  const state = loadCodexState(storage);
+  advance(state, 1.5, boatAt(-39, 32, 0), calmSchools);
+  advance(state, 0.2, boatAt(-14, -11, 0), calmSchools);
+  assert.ok(progressFor(state, 0) > 0.9 && progressFor(state, 4) > 0, 'the previous run leaves progress on two schools');
+  assert.equal(state.targetSchoolId, 4);
+  assert.equal(state.targetSpeciesId, 'silver');
+
+  assert.equal(resetCodexObservation(state), state, 'the reset returns the same state object');
+  assert.deepEqual(state.progress, {}, 'progress of every school is cleared');
+  assert.equal(state.targetSchoolId, null, 'no current target after the reset');
+  assert.equal(state.targetSpeciesId, null);
+  assert.equal(observationProgress(state), 0);
+  assert.deepEqual(state.discovered, ['pink'], 'permanent discoveries survive the reset');
+  assert.deepEqual(codexRows(state).filter(row => row.discovered).map(row => row.id), ['pink'], 'the codex panel still shows the permanent find');
+  assert.deepEqual(
+    JSON.parse(store.get('haidao.codex.v1')),
+    { version: 1, discovered: ['pink'] },
+    'the reset itself never writes or deletes the saved codex',
+  );
+
+  // 新一局必须重新连续观察满 2.5 秒：不足 2.5 秒不得解锁，连续满足后正常发现。
+  assert.deepEqual(advance(state, 2.4, boatAt(-39, 32, 0), calmSchools), [], 'less than 2.5 s in the new run must not unlock');
+  assert.deepEqual(state.discovered, ['pink']);
+  const events = advance(state, 0.15, boatAt(-39, 32, 0), calmSchools);
+  assert.deepEqual(events.map(event => event.speciesId), ['silver'], '2.5 s of continuous observation discovers normally');
+  assert.deepEqual(state.discovered, ['pink', 'silver']);
+  assert.equal(persistCodexState(state, storage), true);
+  assert.deepEqual(JSON.parse(store.get('haidao.codex.v1')).discovered, ['pink', 'silver'], 'saving afterwards only adds to the permanent codex');
+
+  // 对照：不复位时，上一局的 1.5 秒会跨局累计 —— 这正是整改前的缺陷。
+  const stale = createCodexState({ discovered: ['pink'] });
+  advance(stale, 1.5, boatAt(-39, 32, 0), calmSchools);
+  const early = advance(stale, 1.05, boatAt(-39, 32, 0), calmSchools);
+  assert.deepEqual(early.map(event => event.speciesId), ['silver'], 'leftover progress would unlock after only ~1 s of the next run');
+});
+
+test('resetting observation is not the same as clearing the codex', () => {
+  const state = createCodexState({ discovered: ['silver', 'yellow', 'pink'] });
+  // 对尚未发现的深海靛（3 号群）观察 1 秒。
+  advance(state, 1.0, boatAt(10, -7, 0), calmSchools);
+  assert.equal(state.targetSchoolId, 3);
+  assert.ok(progressFor(state, 3) > 0.9);
+  resetCodexObservation(state);
+  assert.deepEqual(state.progress, {});
+  assert.deepEqual(state.discovered, ['silver', 'yellow', 'pink'], 'observation reset keeps every permanent find');
+  // 清空图鉴是另一件事：它才会删掉永久收藏，不能拿来当观察复位用。
+  clearCodexState(state);
+  assert.deepEqual(state.discovered, []);
 });
 
 test('gameplay logic stays free of three.js, DOM and storage globals', () => {

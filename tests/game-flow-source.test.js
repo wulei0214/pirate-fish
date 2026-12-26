@@ -90,21 +90,78 @@ test('input binding can be disabled and clears keys/targets when it happens', ()
   assert.match(keydown, /if \(!inputEnabled\) return;/, 'keyboard driving is gated');
 });
 
-test('P and Escape both pause, and Escape closes the codex before pausing', () => {
+// R6-A 终审整改：P 与 Escape 在两种模式下都暂停；图鉴打开时 Escape 只关图鉴。
+test('P and Escape both pause in either mode, and Escape closes the codex before pausing', () => {
   const main = read('src/main.js');
   const keyListener = sliceBetween(main, "addEventListener('keydown'", '}, true);');
   assert.ok(keyListener.length > 0, 'main.js registers a capture-phase keydown handler');
   assert.match(keyListener, /KeyP/, 'P is handled');
-  assert.match(sliceBetween(keyListener, "if (event.code === 'KeyP')", '} else if'), /if \(session\.state === 'paused'\) resumeRun\(\);/, 'P toggles pause/resume');
+  // P：只看当前是否已暂停，不按模式分支 → 两种模式都能暂停和继续。
+  const pBranch = sliceBetween(keyListener, "if (event.code === 'KeyP')", '} else if');
+  assert.match(pBranch, /if \(session\.state === 'paused'\) resumeRun\(\);/, 'P toggles pause/resume');
+  assert.match(pBranch, /pauseRun\(\);/, 'P pauses when not paused');
+  assert.doesNotMatch(pBranch, /session\.mode|'challenge'|'freeRoam'/, 'P does not branch on the game mode');
   const escapeCodexOpen = sliceBetween(keyListener, "event.code === 'Escape' && gameplayUI?.isPanelOpen()", '} else if');
   assert.match(escapeCodexOpen, /gameplayUI\.setPanel\(false\);/, 'with the codex open, Escape closes it');
   assert.match(escapeCodexOpen, /event\.stopPropagation\(\);/, 'and stops the pause path from also firing');
-  const escapeClosed = sliceBetween(keyListener, "event.code === 'Escape' && session.state === 'challenge'", '}');
-  assert.match(escapeClosed, /pauseRun\(\);/, 'with the codex closed, Escape pauses the challenge');
+  assert.doesNotMatch(escapeCodexOpen, /pauseRun\(\);/, 'the codex branch never pauses on the same key press');
+  const escapePauseStart = "event.code === 'Escape' && (session.state === 'challenge' || session.state === 'freeRoam')";
+  const escapeClosed = sliceBetween(keyListener, escapePauseStart, '}');
+  assert.match(escapeClosed, /pauseRun\(\);/, 'with the codex closed, Escape pauses both the challenge and free roam');
+  // 优先级：图鉴分支在前，暂停分支是紧随其后的 else if —— 同一次 Escape 只会被图鉴分支消费。
+  const codexIndex = keyListener.indexOf('gameplayUI?.isPanelOpen()');
+  const pauseIndex = keyListener.indexOf(escapePauseStart);
+  assert.ok(codexIndex >= 0 && pauseIndex > codexIndex, 'the codex branch is checked before the pause branch');
+  assert.match(keyListener.slice(codexIndex, pauseIndex), /\}\s*else if \($/, 'the pause branch is chained after the codex branch');
+  // 暂停期间挑战计时冻结：倒计时只认 challenge 状态。
+  const clock = sliceBetween(main, 'function stepChallengeClock(realSeconds) {', '\n}');
+  assert.match(clock, /if \(session\.state !== 'challenge'\) return;/, 'the countdown does not advance while paused');
+  // 暂停 / 继续走同一对会话函数，与模式无关：暂停清输入并关门禁，继续按恢复的模式重新开门禁。
+  const pauseRun = sliceBetween(main, 'function pauseRun() {', '\n}');
+  assert.match(pauseRun, /if \(!pauseSession\(session\)\) return false;/, 'pausing is decided by the session');
+  assert.match(pauseRun, /clearInputAndTargets\(\);/, 'pausing drops held keys and the auto-sail target');
+  assert.match(pauseRun, /applyInputGate\(\);/, 'pausing closes the input gate');
+  const resumeRun = sliceBetween(main, 'function resumeRun() {', '\n}');
+  assert.match(resumeRun, /if \(!resumeSession\(session\)\) return false;/, 'resuming is decided by the session');
+  assert.match(resumeRun, /applyInputGate\(\);/, 'resuming reopens the input gate for the restored mode');
+  for (const body of [pauseRun, resumeRun]) {
+    assert.doesNotMatch(body, /startRun\(|resetCodexObservation|clearCodexState|createRunCodex/, 'pause/resume continues the same run and must not reset or restart anything');
+  }
   const ui = read('src/game/gameplay-ui.js');
   assert.match(ui, /isOverlayOpen/, 'the codex shortcut is ignored while menu/pause/result overlays are open');
   const uiKeydown = sliceBetween(ui, 'const onKeyDown', 'addEventListener');
   assert.match(uiKeydown, /event\.stopPropagation\(\);/, 'the codex panel stops propagation when it consumes Escape');
+});
+
+// R6-A 终审整改：新一局复位观察进度，但保留永久图鉴。
+test('a new run resets observation progress but never the permanent codex', () => {
+  const gameplay = read('src/game/gameplay.js');
+  const reset = sliceBetween(gameplay, 'export function resetCodexObservation', '\n}');
+  assert.match(reset, /state\.progress = \{\};/);
+  assert.match(reset, /state\.targetSchoolId = null;/);
+  assert.match(reset, /state\.targetSpeciesId = null;/);
+  assert.doesNotMatch(reset, /discovered/, 'the reset must never touch permanent discoveries');
+  assert.doesNotMatch(reset, /storage|persist|save|removeItem/, 'the reset must not touch the saved codex');
+  const main = read('src/main.js');
+  const startRun = sliceBetween(main, 'function startRun(mode) {', 'return session.state;');
+  assert.match(startRun, /resetCodexObservation\(codex\);/, 'every new run starts observation from zero');
+  assert.match(startRun, /runCodex = createRunCodex\(\);/, 'the challenge keeps its own fresh run codex');
+  assert.match(startRun, /startFreeRoam\(session\);/, 'free roam is still started by the session');
+  for (const name of ['pauseRun', 'resumeRun']) {
+    const body = sliceBetween(main, `function ${name}() {`, '\n}');
+    assert.doesNotMatch(body, /resetCodexObservation|clearCodexState/, `${name} must not reset observation: it continues the current run`);
+  }
+  // 回菜单与重新开始都经过 startRun：旧观察进度不会跨局累计。
+  const returnToFreeRoam = sliceBetween(main, 'function returnToFreeRoam() {', '\n}');
+  assert.match(returnToFreeRoam, /startRun\('freeRoam'\)/);
+  const restartRun = sliceBetween(main, 'function restartRun() {', '\n}');
+  assert.match(restartRun, /return startRun\(mode\);/);
+  // 永久图鉴只在玩家确认“清空记录”时才清空；新一局复位不得借用它。
+  const resetFn = sliceBetween(main, 'function resetRun() {', '\n}');
+  const returnToMenu = sliceBetween(main, 'function returnToMenu() {', '\n}');
+  for (const body of [resetFn, returnToMenu]) {
+    assert.doesNotMatch(body, /clearCodexState/, 'returning to the menu or resetting the world must not clear the permanent codex');
+  }
 });
 
 test('index.html exposes the menu, challenge HUD, pause and result panels', () => {

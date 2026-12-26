@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
+  createGameUI,
   formatChallengeClock,
   formatMenuBest,
   formatStars,
@@ -8,7 +10,35 @@ import {
   resultSubtitle,
   resultTitle,
 } from '../src/game/game-ui.js';
-import { challengeResult, createSession, startChallenge, recordDiscovery, finishChallenge } from '../src/game/game-session.js';
+import { challengeResult, createSession, finishChallenge, pauseSession, resumeSession, startChallenge, recordDiscovery, startFreeRoam } from '../src/game/game-session.js';
+
+// R6-A 终审整改：暂停按钮在两种模式都显示。最小 DOM 桩按 index.html 的真实 id 集合造元素，
+// 只实现 createGameUI 用到的属性与方法，不引入 jsdom 等新依赖。
+function withGameDom(run) {
+  const ids = [...readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/id="([^"]+)"/g)].map(match => match[1]);
+  const make = id => ({
+    id,
+    hidden: false,
+    textContent: '',
+    title: '',
+    listeners: {},
+    addEventListener(type, handler) { (this.listeners[type] ??= []).push(handler); },
+    setAttribute() {},
+    append() {},
+    classList: { toggle() {} },
+  });
+  const elements = new Map(ids.map(id => [`#${id}`, make(id)]));
+  const previous = globalThis.document;
+  globalThis.document = {
+    querySelector: selector => elements.get(selector) ?? null,
+    createElement: () => make(''),
+  };
+  try {
+    return run({ el: id => elements.get(`#${id}`) });
+  } finally {
+    globalThis.document = previous;
+  }
+}
 
 test('the challenge clock is a three minute countdown with an mm:ss display', () => {
   assert.equal(formatChallengeClock(180), '3:00');
@@ -29,6 +59,73 @@ test('stars and best scores render with the existing island style', () => {
   assert.equal(formatStars(99), '★★★');
   assert.equal(formatMenuBest(null), '还没有挑战成绩，完成一次挑战会记录最高分。');
   assert.equal(formatMenuBest({ bestScore: 640, bestStars: 2, bestTime: 71 }), '最高分 640 ★★☆ · 最快完成 71 秒');
+});
+
+// R6-A 终审整改：最高分与最快完成是两条独立记录，文案必须如实分别显示。
+test('the best line reports the best score and the fastest time as two independent records', () => {
+  // 最高分与最快时间可以来自不同的局：分数与星级一组，时间单独一组。
+  assert.equal(formatMenuBest({ bestScore: 900, bestStars: 3, bestTime: 60 }), '最高分 900 ★★★ · 最快完成 60 秒');
+  assert.equal(formatMenuBest({ bestScore: 700, bestStars: 2, bestTime: 60 }), '最高分 700 ★★☆ · 最快完成 60 秒');
+  // 没有最快时间（或该字段损坏被清空）：只显示最高分，不显示时间。
+  assert.equal(formatMenuBest({ bestScore: 900, bestStars: 3, bestTime: null }), '最高分 900 ★★★');
+  assert.equal(formatMenuBest({ bestScore: 900, bestStars: 3 }), '最高分 900 ★★★');
+  assert.equal(formatMenuBest({ bestScore: 900, bestStars: 3, bestTime: -4 }), '最高分 900 ★★★');
+  assert.equal(formatMenuBest({ bestScore: 0, bestStars: 0, bestTime: 60 }), '还没有挑战成绩，完成一次挑战会记录最高分。');
+  // 结算面板上的同一行读的是同一条记录。
+  withGameDom(({ el }) => {
+    const ui = createGameUI({});
+    const session = createSession();
+    startChallenge(session);
+    recordDiscovery(session, 'silver');
+    const result = challengeResult(finishChallenge(session));
+    ui.showResult(result, { bestScore: 900, bestStars: 3, bestTime: 60 });
+    assert.equal(el('challenge-best').textContent, '最高分 900 ★★★ · 最快完成 60 秒');
+    assert.equal(el('result-score').textContent, String(result.score), '本局分数与最佳记录分开展示');
+  });
+});
+
+test('the HUD pause button is offered while free roam or a challenge is running', () => {
+  withGameDom(({ el }) => {
+    let pauses = 0;
+    const ui = createGameUI({ actions: { pause: () => { pauses += 1; } } });
+    const session = createSession();
+    ui.showMenu(null);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, true, 'the menu does not offer a pause button');
+
+    startFreeRoam(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, false, 'free roam shows the pause button');
+    assert.equal(el('challenge-hud').hidden, true, 'free roam still has no challenge HUD');
+
+    pauseSession(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, true, 'the pause panel replaces the button while paused');
+    assert.equal(el('pause-panel').hidden, false, 'the pause panel is shown while paused');
+    resumeSession(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, false, 'resuming brings the pause button back');
+    assert.equal(el('pause-panel').hidden, true);
+
+    startChallenge(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, false, 'the challenge shows the pause button');
+    assert.equal(el('challenge-hud').hidden, false);
+    pauseSession(session);
+    ui.update(session);
+    assert.equal(el('pause-panel').hidden, false);
+    resumeSession(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, false);
+
+    finishChallenge(session);
+    ui.update(session);
+    assert.equal(el('pause-button').hidden, true, 'the result screen hides the pause button');
+
+    // 按钮真实点击回调：交给 actions.pause（与 Escape / P 走同一个 pauseRun）。
+    for (const handler of el('pause-button').listeners.click) handler({ preventDefault() {} });
+    assert.equal(pauses, 1);
+  });
 });
 
 test('success results list score detail, elapsed time and the time bonus', () => {

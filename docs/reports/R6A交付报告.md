@@ -40,10 +40,12 @@
   - 失败局最终分数 = 已发现鱼种数 × 100（**不发赶鱼分与剩余时间分**）。
   - 完成耗时 / `bestTime` = 整局挑战 elapsed（赶鱼阶段用时单存 `herdElapsed`）。
 - **最高分**：仅成功且严格更高分才覆盖；`haidao.challenge.v1` 独立键；损坏/缺字段/负值/超大/无存储均安全回退。
+  - **勘误（R6-A 终审整改，2026-12-26）**：本行只对 `bestScore/bestStars` 成立。`bestTime` 是与最高分**独立**的另一条记录 = 所有成功挑战中最短的整局完成时间：分数更低或持平但完成更快的局也会刷新它；分数更高但更慢的局只刷新最高分、保留历史更快时间。以 [R6A-POST 交付报告](R6A-POST交付报告.md) §1「存档语义」为准。
 - **统一模拟时间**：`advanceSimulation(dt)` 仅在 `isSimulationRunning` 时 `simulationTime += dt`；棕榈/浮标/船/鱼/水花/观察/赶鱼/礁石/昼夜/环境生物/镜头/水面全部用同一 `t`；没有任何系统再读墙钟。
 - **挑战倒计时**：用 rAF 真实经过秒 `wallDt`；渲染节流跳过的帧不消费 `lastWall`（开发中发现并修复的计时变慢缺陷）。
 - **可见性**：模块级 `visibilitychange` 先 `pauseRun()`（清输入/自动目标）再停帧；可见时 `ensureFrameLoop()?.resume()` 恢复帧循环，但游戏保持 `paused` 由玩家继续。帧循环可自愈：`ensureFrameLoop()` 复用同一实例，不再每帧重建。
 - **重开**：`startRun()` 统一复位船、输入、鱼群、锚点、赶鱼状态、本局图鉴、计时/分数、镜头、水花、泡沫、尾迹、昼夜 09:30/1×/未暂停、HUD；不重建 Mesh/Material。
+  - **补充（R6-A 终审整改，2026-12-26）**：`startRun()` 现在同时调用 `resetCodexObservation(codex)`，清掉自由巡航上一局的观察进度与当前目标（`codex.progress / targetSchoolId / targetSpeciesId`）；永久图鉴 `codex.discovered` 与存档 `haidao.codex.v1` 不动。此前自由巡航的观察进度会跨局累计。
 
 ## 2. 审查意见的处理（reviewer-r6a 首轮 → 整改）
 

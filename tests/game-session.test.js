@@ -22,7 +22,7 @@ import {
   isSimulationRunning,
   createRunCodex,
 } from '../src/game/game-session.js';
-import { FISH_SPECIES } from '../src/game/gameplay.js';
+import { createCodexState, FISH_SPECIES, resetCodexObservation, stepObservation } from '../src/game/gameplay.js';
 
 test('a fresh session opens on the menu with no countdown and no input', () => {
   const session = createSession();
@@ -244,6 +244,75 @@ test('result screens can restart the same mode or return to free roam/menu', () 
   assert.equal(backToMenu(session), true);
   assert.equal(session.state, 'menu');
   assert.equal(session.mode, null);
+});
+
+// R6-A 终审整改：两种模式共用同一套暂停/继续（HUD 按钮、P、Escape），继续时回到原模式。
+test('pausing keeps the whole run so resuming returns to exactly the mode that was paused', () => {
+  for (const [label, start, mode] of [['free roam', startFreeRoam, 'freeRoam'], ['challenge', startChallenge, 'challenge']]) {
+    const session = createSession();
+    start(session);
+    if (mode === 'challenge') {
+      recordDiscovery(session, 'silver');
+      tickChallenge(session, 42.5);
+    }
+    const snapshot = { ...session };
+    assert.equal(pauseSession(session), true);
+    assert.equal(session.state, 'paused');
+    assert.equal(session.resumedMode, mode);
+    assert.equal(session.mode, mode, `${label}: the mode is kept while paused`);
+    assert.equal(isInputEnabled(session), false, `${label}: no driving input while paused`);
+    assert.equal(isSimulationRunning(session), false, `${label}: the world is frozen while paused`);
+    assert.deepEqual({ ...session, state: snapshot.state, resumedMode: snapshot.resumedMode }, snapshot, `${label}: pausing changes nothing else in the run`);
+    assert.equal(pauseSession(session), false, 'an already paused session cannot be paused twice');
+
+    assert.equal(resumeSession(session), true);
+    assert.equal(session.state, mode, `${label}: resume returns to the mode that was paused`);
+    assert.equal(session.mode, mode);
+    assert.equal(session.resumedMode, null);
+    assert.equal(isInputEnabled(session), true);
+    assert.deepEqual(session, snapshot, `${label}: the run continues with the same score, discoveries and clock`);
+
+    backToMenu(session);
+    assert.equal(session.state, 'menu');
+    assert.equal(isInputEnabled(session), false, `${label}: no driving input on the menu`);
+    assert.equal(pauseSession(session), false, 'the menu cannot be paused');
+  }
+  const finished = createSession();
+  startChallenge(finished);
+  recordDiscovery(finished, 'pink');
+  recordHerdSuccess(finished, { elapsed: 10 });
+  assert.equal(finished.state, 'result');
+  assert.equal(isInputEnabled(finished), false, 'no driving input on the result screen');
+  assert.equal(pauseSession(finished), false, 'the result screen cannot be paused');
+});
+
+test('the challenge observes into its own run codex even for species the permanent codex already has', () => {
+  const calm = (id, x, z) => ({ id, x, z, count: 15, alert: 0, flee: 0 });
+  const silverSchool = calm(0, -39, 32);
+  const boatAtSilver = { x: -39, z: 32, speed: 0 };
+  // 永久图鉴里早已有银光鱼；上一局自由巡航还对阳光黄（1 号群）观察到一半。
+  const permanent = createCodexState({ discovered: ['silver'] });
+  stepObservation(permanent, 1.2, { boat: { x: -4, z: 11, speed: 0 }, schools: [calm(1, -4, 11)] });
+  assert.equal(permanent.targetSchoolId, 1, 'the previous free roam run left halfway progress');
+  const permanentBefore = JSON.stringify(permanent);
+
+  const session = createSession();
+  startChallenge(session);
+  const run = createRunCodex();
+  assert.deepEqual(run.discovered, [], 'the run starts with nothing discovered');
+  assert.deepEqual(stepObservation(run, 2.4, { boat: boatAtSilver, schools: [silverSchool] }), [], 'the run needs its own full 2.5 s');
+  const events = stepObservation(run, 0.2, { boat: boatAtSilver, schools: [silverSchool] });
+  assert.deepEqual(events.map(event => event.speciesId), ['silver'], 'the already unlocked species is observed again this run');
+  assert.equal(recordDiscovery(session, events[0].speciesId), true);
+  assert.equal(session.score, CHALLENGE_SCORING.discovery, 'the run discovery pays the run reward');
+  assert.deepEqual(session.discovered, ['silver']);
+  assert.equal(JSON.stringify(permanent), permanentBefore, 'observing in the challenge does not touch the free roam codex');
+
+  // 回到新一局自由巡航：上一局的观察进度清零，永久图鉴原样保留。
+  resetCodexObservation(permanent);
+  assert.deepEqual(permanent.discovered, ['silver']);
+  assert.equal(permanent.targetSchoolId, null);
+  assert.deepEqual(permanent.progress, {});
 });
 
 test('session module stays free of three.js, DOM and storage globals', () => {

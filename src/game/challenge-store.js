@@ -28,12 +28,14 @@ export function parseChallengeBest(raw) {
   if (bestScore === null) return emptyChallengeBest();
   const bestStarsRaw = finiteInt(data.bestStars, { max: 3 });
   const bestStars = bestStarsRaw === null ? 0 : bestStarsRaw;
-  const bestTimeValue = data.bestTime === null || data.bestTime === undefined ? null : finiteInt(data.bestTime, { max: MAX_TIME });
-  const bestTime = bestTimeValue === null ? null : bestTimeValue;
-  if (typeof data.bestTime === 'number' && Number.isFinite(data.bestTime) && data.bestTime <= 0) {
-    return { version: CHALLENGE_STORE_VERSION, bestScore, bestStars, bestTime: null };
-  }
-  return { version: CHALLENGE_STORE_VERSION, bestScore, bestStars, bestTime };
+  return { version: CHALLENGE_STORE_VERSION, bestScore, bestStars, bestTime: wholeSeconds(data.bestTime) };
+}
+
+// 完成时间：正的有限秒数，向下取整到整秒；缺失、非数值、0、负值与不足 1 秒都算“没有有效时间”。
+function wholeSeconds(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+  const whole = Math.floor(value);
+  return whole <= 0 ? null : Math.min(MAX_TIME, whole);
 }
 
 function resolveStorage(storage) {
@@ -61,12 +63,11 @@ export function saveChallengeBest(record, storage) {
     if (!target || typeof target.setItem !== 'function') return false;
     const bestScore = finiteInt(record?.bestScore) ?? 0;
     const bestStars = Math.min(3, finiteInt(record?.bestStars, { max: 3 }) ?? 0);
-    const timeValue = finiteInt(record?.bestTime, { max: MAX_TIME });
     const payload = {
       version: CHALLENGE_STORE_VERSION,
       bestScore,
       bestStars,
-      bestTime: timeValue === null ? null : timeValue,
+      bestTime: wholeSeconds(record?.bestTime),
     };
     target.setItem(CHALLENGE_STORAGE_KEY, JSON.stringify(payload));
     return true;
@@ -76,16 +77,22 @@ export function saveChallengeBest(record, storage) {
 }
 
 // 只有成功的挑战才可能刷新最佳；失败不覆盖。
+// bestScore / bestStars（最高分及其星级）与 bestTime（成功挑战中最短的整局完成时间）是两条独立记录：
+// 分数更高才刷新最高分，完成更快就刷新最快时间，互不绑定。
 export function bestOf(previous, run = {}) {
   const base = previous && Number.isFinite(previous.bestScore) ? { ...emptyChallengeBest(), ...previous } : emptyChallengeBest();
   if (run && run.success === false) return base;
   const score = finiteInt(run?.score);
   if (score === null || score <= 0) return base;
-  if (score <= base.bestScore) return base;
+  const elapsed = wholeSeconds(run?.elapsed);
+  const baseTime = wholeSeconds(base.bestTime);
+  const higher = score > base.bestScore;
+  const faster = elapsed !== null && (baseTime === null || elapsed < baseTime);
+  if (!higher && !faster) return base;
   return {
     version: CHALLENGE_STORE_VERSION,
-    bestScore: score,
-    bestStars: Math.min(3, finiteInt(run?.stars, { max: 3 }) ?? 0),
-    bestTime: finiteInt(run?.elapsed, { max: MAX_TIME }),
+    bestScore: higher ? score : base.bestScore,
+    bestStars: higher ? Math.min(3, finiteInt(run?.stars, { max: 3 }) ?? 0) : base.bestStars,
+    bestTime: faster ? elapsed : baseTime,
   };
 }

@@ -53,6 +53,7 @@ import {
   manualMove,
   observationProgress,
   persistCodexState,
+  resetCodexObservation,
   startHerd,
   stepHerd,
   stepObservation,
@@ -416,6 +417,8 @@ function startRun(mode) {
   Object.assign(herd, fresh);
   Object.assign(challengeHerd, fresh);
   runCodex = createRunCodex();
+  // 新一局从零开始观察：只清自由巡航上一局的观察进度与目标，永久图鉴保留；挑战照旧用独立的 runCodex。
+  resetCodexObservation(codex);
   Object.assign(boat, createBoatState(START_POSITION));
   boatObject?.position.set(boat.x, .06, boat.z);
   boatObject?.rotation.set(0, boat.heading, 0);
@@ -978,7 +981,7 @@ async function start() {
   renderFrame();
   document.querySelector('#loading').style.display = 'none';
 
-  // P：暂停 / 继续；Escape：图鉴打开时先关图鉴（由 gameplay-ui 处理），否则暂停。
+  // P：暂停 / 继续（两种模式通用）；Escape：图鉴打开时先关图鉴（由 gameplay-ui 处理），否则暂停（两种模式通用）。
   // 捕获阶段先于图鉴的冒泡监听执行：图鉴打开时由这里“吃掉” Escape，保证只关图鉴不暂停。
   addEventListener('keydown', event => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -991,7 +994,7 @@ async function start() {
       gameplayUI.setPanel(false);
       event.preventDefault();
       event.stopPropagation();
-    } else if (event.code === 'Escape' && session.state === 'challenge') {
+    } else if (event.code === 'Escape' && (session.state === 'challenge' || session.state === 'freeRoam')) {
       pauseRun();
       event.preventDefault();
     }
