@@ -60,6 +60,11 @@ import {
 } from './game/gameplay.js';
 import { createGameplayUI } from './game/gameplay-ui.js';
 import { createGameUI } from './game/game-ui.js';
+import { createAudioSystem } from './game/audio.js';
+import {
+  createObservationMonitor,
+  observationSnapshot,
+} from './game/observation-feedback.js';
 import {
   backToMenu,
   challengeResult,
@@ -139,6 +144,8 @@ const session = createSession();
 let runCodex = createRunCodex();
 let challengeBest = loadChallengeBest();
 let controls = null;
+let audio = null;
+let observationMonitor = createObservationMonitor();
 let simulationTime = 0;
 let lastRun = 'freeRoam';
 let renderedFrames = 0;
@@ -274,6 +281,13 @@ function updateBoat(dt) {
     updateBoatWakeTrail(boatObject.userData.wakeTrail, updateWakeTrail(boatWakeTrail, boat, time), time);
     wakeFoam.update(boatWakeTrail.points, time, boat);
   }
+  // R6-B：引擎音量/音高跟随真实 boat.speed 与 boostProgress；不创建节点、不改船只物理。
+  audio?.updateEngine({
+    speed: boat.speed,
+    boostProgress: boat.boostProgress,
+    dt,
+    active: isSimulationRunning(session) && session.state !== 'result',
+  });
   updateIslandStatus();
 }
 
@@ -302,8 +316,12 @@ function updateHerd(dt) {
     fishSystem.setHerdSchool(null);
     fishSystem.holdAnchor(HERD_TARGET_SCHOOL, HERD_STAY_DURATION);
     gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒 · 鱼群将在浅湾停留 ${HERD_STAY_DURATION} 秒`);
-    if (session.state === 'challenge' && recordHerdSuccess(session, { elapsed: event.elapsed })) {
-      gameplayUI?.showToast(`赶鱼成功！用时 ${event.elapsed.toFixed(1)} 秒`);
+    if (session.state === 'challenge') {
+      // 挑战中的赶鱼成功由结算统一播放结果音（settleChallenge），这里不重复播赶鱼音。
+      recordHerdSuccess(session, { elapsed: event.elapsed });
+    } else {
+      // 自由巡航：短促温暖的成功和弦（一次）。
+      audio?.playHerdSuccess();
     }
   }
   if (target.phase === 'returning') {
@@ -403,6 +421,10 @@ function settleChallenge() {
   gameUI?.update(session, challengeBest);
   // 结算面板期间同样不接受驾驶输入：关门禁时会一并清空按键与自动航行目标。
   applyInputGate();
+  // R6-B：进入结算时停引擎，按真实结果播放一次结果音（UI 按钮不能触发）。
+  audio?.setGameActive(false);
+  if (result.success) audio?.playChallengeSuccess();
+  else audio?.playChallengeFailure();
   return result;
 }
 
@@ -414,6 +436,7 @@ function applyInputGate() {
 
 function startRun(mode) {
   clearInputAndTargets();
+  observationMonitor.reset();
   fishSystem?.reset();
   const fresh = createHerdState();
   Object.assign(herd, fresh);
@@ -445,6 +468,10 @@ function startRun(mode) {
   updateCameraProjection();
   snapCamera();
   applyInputGate();
+  // R6-B：新一局从当前模式开始（声音偏好不重置）；此调用可能来自菜单点击手势。
+  audio?.startRun();
+  audio?.activateFromGesture();
+  audio?.setGameActive(true);
   return session.state;
 }
 
@@ -452,6 +479,7 @@ function pauseRun() {
   if (!pauseSession(session)) return false;
   clearInputAndTargets();
   applyInputGate();
+  audio?.setGameActive(false);
   gameUI?.update(session, challengeBest);
   return true;
 }
@@ -459,6 +487,8 @@ function pauseRun() {
 function resumeRun() {
   if (!resumeSession(session)) return false;
   applyInputGate();
+  audio?.activateFromGesture();
+  audio?.setGameActive(true);
   gameUI?.update(session, challengeBest);
   return true;
 }
@@ -473,6 +503,7 @@ function returnToMenu() {
   backToMenu(session);
   clearInputAndTargets();
   applyInputGate();
+  audio?.setGameActive(false);
   gameUI?.showMenu(challengeBest);
   gameUI?.update(session, challengeBest);
 }
@@ -508,8 +539,12 @@ function advanceSimulation(dt) {
   splashSystem.update(dt);
   const schools = fishSystem?.getSchoolStatus() ?? [];
   const observationState = activeCodex();
+  const observationBefore = observationSnapshot(observationState);
   if (session.state === 'challenge') {
     const discoveries = stepObservation(observationState, dt, { boat, schools });
+    const discoveredNow = discoveries.some(event => event.type === 'discovered');
+    const interrupted = observationMonitor.check(observationBefore, observationSnapshot(observationState), { discovered: discoveredNow });
+    if (interrupted) gameplayUI?.showToast(interrupted.message, 3.6);
     for (const event of discoveries) {
       if (event.type !== 'discovered') continue;
       recordDiscovery(session, event.speciesId);
@@ -519,14 +554,19 @@ function advanceSimulation(dt) {
       mergeRunDiscoveries();
       const species = FISH_SPECIES.find(item => item.id === event.speciesId);
       gameplayUI?.showToast(`本局发现：${species?.name ?? event.speciesId}`);
+      audio?.playDiscovery(event.speciesId);
     }
   } else {
     const discoveries = stepObservation(observationState, dt, { boat, schools });
+    const discoveredNow = discoveries.some(event => event.type === 'discovered');
+    const interrupted = observationMonitor.check(observationBefore, observationSnapshot(observationState), { discovered: discoveredNow });
+    if (interrupted) gameplayUI?.showToast(interrupted.message, 3.6);
     for (const event of discoveries) {
       if (event.type !== 'discovered') continue;
       persistCodexState(codex);
       const species = FISH_SPECIES.find(item => item.id === event.speciesId);
       gameplayUI?.showToast(`发现新鱼种：${species?.name ?? event.speciesId}`);
+      audio?.playDiscovery(event.speciesId);
     }
   }
   updateHerd(dt);
@@ -568,10 +608,17 @@ gameUI = createGameUI({
     mainMenu: () => returnToMenu(),
     again: () => restartRun(),
     freeRoam: () => returnToFreeRoam(),
+    // 声音开关：手势入口，开启时创建/恢复 AudioContext；默认静音时只是关闭。
+    toggleSound: () => {
+      audio?.toggleMuted();
+      gameUI?.updateAudioState?.(audio?.getState?.() ?? null);
+    },
   },
 });
+audio = createAudioSystem();
 gameUI.showMenu(challengeBest);
 gameUI.update(session, challengeBest);
+gameUI.updateAudioState(audio.getState());
 controls = bindControls({
   canvas,
   camera,
@@ -821,6 +868,28 @@ window.__pirateGame = {
     pauseVisible: gameUI?.isPausedPanelOpen?.() ?? null,
     resultVisible: gameUI?.isResultPanelOpen?.() ?? null,
   }),
+  // R6-B：音频状态（只读，供测试/取证）。
+  getAudioState: () => (audio ? audio.getState() : null),
+  isAudioMuted: () => (audio ? audio.isMuted() : true),
+  setAudioMuted: muted => {
+    audio?.setMuted(Boolean(muted));
+    gameUI?.updateAudioState?.(audio?.getState?.() ?? null);
+    return audio?.isMuted?.() ?? true;
+  },
+  toggleAudio: () => {
+    audio?.toggleMuted();
+    gameUI?.updateAudioState?.(audio?.getState?.() ?? null);
+    return audio?.isMuted?.() ?? true;
+  },
+  activateAudioFromGesture: () => {
+    const result = audio?.activateFromGesture?.() ?? false;
+    gameUI?.updateAudioState?.(audio?.getState?.() ?? null);
+    return result;
+  },
+  getObservationState: () => {
+    const view = activeCodex();
+    return { ...observationSnapshot(view), mode: session.mode ?? 'freeRoam', announced: observationMonitor.isAnnounced() };
+  },
   getChallengeBest: () => ({ ...challengeBest }),
   // 取证/排障：帧循环与可见性状态（只读）。
   getFrameLoopState: () => ({
@@ -950,7 +1019,11 @@ async function start() {
       quality,
       obstacles,
       islands,
-      onSplash: event => splashSystem.emitSplash({ x: event.x, z: event.z }),
+      onSplash: event => {
+        splashSystem.emitSplash({ x: event.x, z: event.z });
+        // R6-B：群级惊散一次水花声（不按单鱼、不绕过既有群冷却；音频模块另有限流）。
+        audio?.playSplash();
+      },
     }),
     loadPalmVisual(palmGroups),
   ]);
@@ -1011,6 +1084,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     // 离开标签页/窗口：先暂停当前一局并清空输入与自动航行目标，回来时停在暂停界面由玩家主动继续。
     if (session.state === 'challenge' || session.state === 'freeRoam') pauseRun();
+    audio?.setGameActive(false);
     frameLoopState?.stop();
     return;
   }
@@ -1018,5 +1092,9 @@ document.addEventListener('visibilitychange', () => {
   visibilityResume.push({ at: Math.round(performance.now()), loop: Boolean(ensureFrameLoop()), fish: Boolean(fishSystem), boat: Boolean(boatObject) });
   ensureFrameLoop()?.resume();
 });
+
+// R6-B：页面卸载时释放音频（一个页面只用一个 AudioContext）。
+addEventListener('pagehide', () => audio?.dispose?.());
+addEventListener('beforeunload', () => audio?.dispose?.());
 
 start();

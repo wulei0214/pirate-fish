@@ -4,6 +4,11 @@
 
 const SPECIES_TOTAL = 5;
 
+export function formatSoundButton(state) {
+  const enabled = Boolean(state?.enabled);
+  return enabled ? '声音：开' : '声音：关';
+}
+
 export function formatChallengeClock(remainingSeconds) {
   const value = Number.isFinite(remainingSeconds) ? Math.max(0, remainingSeconds) : 0;
   const whole = Math.ceil(value - 1e-9);
@@ -90,6 +95,12 @@ export function createGameUI({ actions = {} } = {}) {
   const bestEl = $('#challenge-best');
   const resultAgain = $('#result-again');
   const resultFree = $('#result-free');
+  const soundButtons = [
+    $('#sound-toggle'),
+    $('#menu-sound'),
+    $('#pause-sound'),
+    $('#result-sound'),
+  ].filter(Boolean);
 
   const bind = (element, handler) => {
     if (!element || typeof handler !== 'function') return;
@@ -106,8 +117,9 @@ export function createGameUI({ actions = {} } = {}) {
   bind(pauseMenu, () => actions.mainMenu?.());
   bind(resultAgain, () => actions.again?.());
   bind(resultFree, () => actions.freeRoam?.());
+  for (const button of soundButtons) bind(button, () => actions.toggleSound?.());
 
-  const last = { goals: '', detail: '', stars: -1, timer: '', score: -1, species: -1, herd: '', best: '', menuBest: '', resultPanelShown: false };
+  const last = { goals: '', detail: '', stars: -1, timer: '', score: -1, species: -1, herd: '', best: '', menuBest: '', resultPanelShown: false, soundText: '声音：关', soundOn: null };
 
   function setHidden(element, hidden) {
     if (element) element.hidden = Boolean(hidden);
@@ -227,6 +239,21 @@ export function createGameUI({ actions = {} } = {}) {
     },
     isResultPanelOpen() {
       return Boolean(resultPanel) && !resultPanel.hidden;
+    },
+    // R6-B：声音开关状态同步（所有入口共用同一状态；aria-pressed 与文案同步）。
+    updateAudioState(state) {
+      const enabled = Boolean(state?.enabled);
+      const text = formatSoundButton(state);
+      if (text !== last.soundText || enabled !== last.soundOn) {
+        last.soundText = text;
+        last.soundOn = enabled;
+        for (const button of soundButtons) {
+          button.textContent = text;
+          button.setAttribute('aria-pressed', String(enabled));
+          button.dataset.muted = String(!enabled);
+          button.classList.toggle('is-on', enabled);
+        }
+      }
     },
     elements: { menu, challengeHud, pausePanel, resultPanel },
     dispose() {},

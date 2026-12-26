@@ -12,7 +12,10 @@
     <canvas id="game-canvas"></canvas>
     <section class="hud hud-top" aria-live="polite">
       <div class="level-card"><strong>海岛惊鱼</strong></div>
-      <button id="reset-camera" class="reset-button" aria-label="复位镜头">复位</button>
+      <div class="hud-top-actions">
+        <button id="sound-toggle" class="reset-button sound-button" type="button" aria-label="声音" aria-pressed="false" data-muted="true">声音：关</button>
+        <button id="reset-camera" class="reset-button" aria-label="复位镜头">复位</button>
+      </div>
     </section>
     <section class="hud hud-codex" aria-label="图鉴与赶鱼">
       <button id="codex-toggle" class="hud-button" type="button" aria-expanded="false" aria-controls="codex-panel">图鉴 0/5</button>
@@ -64,6 +67,7 @@
           <dt>P</dt><dd>暂停 / 继续</dd>
         </dl>
         <p id="menu-best" class="menu-best">最高分：—</p>
+        <button id="menu-sound" class="menu-mode menu-sound" type="button" aria-pressed="false" data-muted="true">声音：关</button>
       </div>
     </section>
     <section id="pause-panel" class="overlay pause-panel" aria-label="暂停" hidden>
@@ -74,6 +78,7 @@
           <button id="pause-resume" class="panel-button is-primary" type="button">继续游戏</button>
           <button id="pause-restart" class="panel-button" type="button">重新开始</button>
           <button id="pause-menu" class="panel-button" type="button">返回主菜单</button>
+          <button id="pause-sound" class="panel-button" type="button" aria-pressed="false" data-muted="true">声音：关</button>
         </div>
       </div>
     </section>
@@ -88,6 +93,7 @@
         <div class="panel-actions">
           <button id="result-again" class="panel-button is-primary" type="button">再来一局</button>
           <button id="result-free" class="panel-button" type="button">返回自由巡航</button>
+          <button id="result-sound" class="panel-button" type="button" aria-pressed="false" data-muted="true">声音：关</button>
         </div>
       </div>
     </section>
