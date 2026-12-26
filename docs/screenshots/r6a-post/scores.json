@@ -1,10 +1,10 @@
 {
   "tag": "scores",
-  "capturedAt": "2026-12-26T05:16:52.123Z",
+  "capturedAt": "2026-12-26T06:56:50.007Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-post-scores-1798262212125",
+    "url": "http://127.0.0.1:5195/?r6a-post-scores-1798268210009",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-C-R4uNkV.js"
+      "http://127.0.0.1:5195/assets/index-Bku2AIlC.js"
     ],
     "storedKeys": []
   },
@@ -22,6 +22,7 @@
     {
       "name": "01-menu-empty-records",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -184,169 +185,492 @@
         }
       },
       "result": {
-        "state": "menu",
-        "mode": null,
-        "pausedFrom": null,
-        "remaining": 180,
-        "elapsed": 0,
-        "score": 0,
-        "stars": 0,
-        "discovered": [],
-        "herdSuccess": false,
-        "success": false,
-        "result": null,
-        "inputEnabled": false,
-        "simulationRunning": false,
-        "simulationTime": 0,
-        "best": {
-          "version": 1,
-          "bestScore": 0,
-          "bestStars": 0,
-          "bestTime": null
-        },
-        "runProgress": {
-          "target": null
-        },
-        "menuVisible": true,
-        "pauseVisible": false,
-        "resultVisible": false,
-        "pauseButtonHidden": true,
-        "challengeHudHidden": true,
-        "codexPanelOpen": false,
-        "codexToggleText": "图鉴 0/5",
-        "toast": null,
-        "menuBestText": "还没有挑战成绩，完成一次挑战会记录最高分。",
-        "resultBestText": "",
-        "resultScoreText": "0",
-        "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-        "boat": {
-          "x": -30,
-          "z": 35,
-          "speed": 0,
-          "heading": 3.141592653589793
-        },
-        "autoTarget": null,
-        "keys": [],
-        "fishTotal": 90,
-        "fishStates": {
-          "fleeing": 0,
-          "recovering": 0,
-          "pending": 0
-        },
-        "fishAudit": {
-          "violations": 0,
-          "stateCounts": {
-            "school": 90
+        "held": {
+          "state": "menu",
+          "mode": null,
+          "pausedFrom": null,
+          "remaining": 180,
+          "elapsed": 0,
+          "score": 0,
+          "stars": 0,
+          "discovered": [],
+          "herdSuccess": false,
+          "success": false,
+          "result": null,
+          "inputEnabled": false,
+          "simulationRunning": false,
+          "simulationTime": 0,
+          "best": {
+            "version": 1,
+            "bestScore": 0,
+            "bestStars": 0,
+            "bestTime": null
+          },
+          "runProgress": {
+            "target": null
+          },
+          "menuVisible": true,
+          "pauseVisible": false,
+          "resultVisible": false,
+          "pauseButtonHidden": true,
+          "challengeHudHidden": true,
+          "codexPanelOpen": false,
+          "codexToggleText": "图鉴 0/5",
+          "toast": null,
+          "menuBestText": "还没有挑战成绩，完成一次挑战会记录最高分。",
+          "resultBestText": "",
+          "resultScoreText": "0",
+          "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793
+          },
+          "autoTarget": null,
+          "keys": [],
+          "fishTotal": 90,
+          "fishStates": {
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0
+          },
+          "fishAudit": {
+            "violations": 0,
+            "stateCounts": {
+              "school": 90
+            }
+          },
+          "dayNight": {
+            "timeOfDay": 9.5,
+            "phase": "day"
+          },
+          "codex": {
+            "mode": "freeRoam",
+            "discovered": [],
+            "count": 0,
+            "total": 5,
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "rows": [
+              {
+                "id": "silver",
+                "name": "银光鱼",
+                "schools": [
+                  0,
+                  4
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "yellow",
+                "name": "阳光黄",
+                "schools": [
+                  1
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "pink",
+                "name": "珊瑚粉",
+                "schools": [
+                  2
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "indigo",
+                "name": "深海靛",
+                "schools": [
+                  3
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "orange",
+                "name": "余烬橙",
+                "schools": [
+                  5
+                ],
+                "discovered": false,
+                "label": "？？？"
+              }
+            ],
+            "ringVisible": false,
+            "ringY": 0.24,
+            "permanent": [],
+            "permanentCount": 0,
+            "runDiscovered": []
+          },
+          "herd": {
+            "phase": "idle",
+            "elapsed": 0,
+            "inside": 0,
+            "total": 0,
+            "insideRatio": 0,
+            "successAt": null,
+            "stay": 0,
+            "targetSchoolId": 0,
+            "bay": {
+              "x": -49.5,
+              "z": 29,
+              "rx": 8.5,
+              "rz": 3.6,
+              "rotation": 2.705260340591211
+            },
+            "anchor": {
+              "x": -39,
+              "z": 32,
+              "baseX": -39,
+              "baseZ": 32,
+              "hold": 0
+            },
+            "bayRingVisible": false,
+            "buttonDisabled": false
+          },
+          "layout": {
+            "pause": null,
+            "herdStatus": null,
+            "codexPanel": null,
+            "pauseOverHerdStatus": 0,
+            "pauseOverCodexPanel": 0
+          },
+          "stored": {
+            "codex": null,
+            "challenge": null
           }
         },
-        "dayNight": {
-          "timeOfDay": 9.5,
-          "phase": "day"
-        },
-        "codex": {
-          "mode": "freeRoam",
-          "discovered": [],
-          "count": 0,
-          "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
-          "rows": [
-            {
-              "id": "silver",
-              "name": "银光鱼",
-              "schools": [
-                0,
-                4
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "yellow",
-              "name": "阳光黄",
-              "schools": [
-                1
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "pink",
-              "name": "珊瑚粉",
-              "schools": [
-                2
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "indigo",
-              "name": "深海靛",
-              "schools": [
-                3
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "orange",
-              "name": "余烬橙",
-              "schools": [
-                5
-              ],
-              "discovered": false,
-              "label": "？？？"
-            }
-          ],
-          "ringVisible": false,
-          "ringY": 0.24,
-          "permanent": [],
-          "permanentCount": 0,
-          "runDiscovered": []
-        },
-        "herd": {
-          "phase": "idle",
+        "released": {
+          "state": "menu",
+          "mode": null,
+          "pausedFrom": null,
+          "remaining": 180,
           "elapsed": 0,
-          "inside": 0,
-          "total": 0,
-          "insideRatio": 0,
-          "successAt": null,
-          "stay": 0,
-          "targetSchoolId": 0,
-          "bay": {
-            "x": -49.5,
-            "z": 29,
-            "rx": 8.5,
-            "rz": 3.6,
-            "rotation": 2.705260340591211
+          "score": 0,
+          "stars": 0,
+          "discovered": [],
+          "herdSuccess": false,
+          "success": false,
+          "result": null,
+          "inputEnabled": false,
+          "simulationRunning": false,
+          "simulationTime": 0,
+          "best": {
+            "version": 1,
+            "bestScore": 0,
+            "bestStars": 0,
+            "bestTime": null
           },
-          "anchor": {
-            "x": -39,
-            "z": 32,
-            "baseX": -39,
-            "baseZ": 32,
-            "hold": 0
+          "runProgress": {
+            "target": null
           },
-          "bayRingVisible": false,
-          "buttonDisabled": false
+          "menuVisible": true,
+          "pauseVisible": false,
+          "resultVisible": false,
+          "pauseButtonHidden": true,
+          "challengeHudHidden": true,
+          "codexPanelOpen": false,
+          "codexToggleText": "图鉴 0/5",
+          "toast": null,
+          "menuBestText": "还没有挑战成绩，完成一次挑战会记录最高分。",
+          "resultBestText": "",
+          "resultScoreText": "0",
+          "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793
+          },
+          "autoTarget": null,
+          "keys": [],
+          "fishTotal": 90,
+          "fishStates": {
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0
+          },
+          "fishAudit": {
+            "violations": 0,
+            "stateCounts": {
+              "school": 90
+            }
+          },
+          "dayNight": {
+            "timeOfDay": 9.5,
+            "phase": "day"
+          },
+          "codex": {
+            "mode": "freeRoam",
+            "discovered": [],
+            "count": 0,
+            "total": 5,
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "rows": [
+              {
+                "id": "silver",
+                "name": "银光鱼",
+                "schools": [
+                  0,
+                  4
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "yellow",
+                "name": "阳光黄",
+                "schools": [
+                  1
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "pink",
+                "name": "珊瑚粉",
+                "schools": [
+                  2
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "indigo",
+                "name": "深海靛",
+                "schools": [
+                  3
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "orange",
+                "name": "余烬橙",
+                "schools": [
+                  5
+                ],
+                "discovered": false,
+                "label": "？？？"
+              }
+            ],
+            "ringVisible": false,
+            "ringY": 0.24,
+            "permanent": [],
+            "permanentCount": 0,
+            "runDiscovered": []
+          },
+          "herd": {
+            "phase": "idle",
+            "elapsed": 0,
+            "inside": 0,
+            "total": 0,
+            "insideRatio": 0,
+            "successAt": null,
+            "stay": 0,
+            "targetSchoolId": 0,
+            "bay": {
+              "x": -49.5,
+              "z": 29,
+              "rx": 8.5,
+              "rz": 3.6,
+              "rotation": 2.705260340591211
+            },
+            "anchor": {
+              "x": -39,
+              "z": 32,
+              "baseX": -39,
+              "baseZ": 32,
+              "hold": 0
+            },
+            "bayRingVisible": false,
+            "buttonDisabled": false
+          },
+          "layout": {
+            "pause": null,
+            "herdStatus": null,
+            "codexPanel": null,
+            "pauseOverHerdStatus": 0,
+            "pauseOverCodexPanel": 0
+          },
+          "stored": {
+            "codex": null,
+            "challenge": null
+          }
         },
-        "layout": {
-          "pause": null,
-          "herdStatus": null,
-          "codexPanel": null,
-          "pauseOverHerdStatus": 0,
-          "pauseOverCodexPanel": 0
-        },
-        "stored": {
-          "codex": null,
-          "challenge": null
+        "shotState": {
+          "state": "menu",
+          "mode": null,
+          "pausedFrom": null,
+          "remaining": 180,
+          "elapsed": 0,
+          "score": 0,
+          "stars": 0,
+          "discovered": [],
+          "herdSuccess": false,
+          "success": false,
+          "result": null,
+          "inputEnabled": false,
+          "simulationRunning": false,
+          "simulationTime": 0,
+          "best": {
+            "version": 1,
+            "bestScore": 0,
+            "bestStars": 0,
+            "bestTime": null
+          },
+          "runProgress": {
+            "target": null
+          },
+          "menuVisible": true,
+          "pauseVisible": false,
+          "resultVisible": false,
+          "pauseButtonHidden": true,
+          "challengeHudHidden": true,
+          "codexPanelOpen": false,
+          "codexToggleText": "图鉴 0/5",
+          "toast": null,
+          "menuBestText": "还没有挑战成绩，完成一次挑战会记录最高分。",
+          "resultBestText": "",
+          "resultScoreText": "0",
+          "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793
+          },
+          "autoTarget": null,
+          "keys": [],
+          "fishTotal": 90,
+          "fishStates": {
+            "fleeing": 0,
+            "recovering": 0,
+            "pending": 0
+          },
+          "fishAudit": {
+            "violations": 0,
+            "stateCounts": {
+              "school": 90
+            }
+          },
+          "dayNight": {
+            "timeOfDay": 9.5,
+            "phase": "day"
+          },
+          "codex": {
+            "mode": "freeRoam",
+            "discovered": [],
+            "count": 0,
+            "total": 5,
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "rows": [
+              {
+                "id": "silver",
+                "name": "银光鱼",
+                "schools": [
+                  0,
+                  4
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "yellow",
+                "name": "阳光黄",
+                "schools": [
+                  1
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "pink",
+                "name": "珊瑚粉",
+                "schools": [
+                  2
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "indigo",
+                "name": "深海靛",
+                "schools": [
+                  3
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "orange",
+                "name": "余烬橙",
+                "schools": [
+                  5
+                ],
+                "discovered": false,
+                "label": "？？？"
+              }
+            ],
+            "ringVisible": false,
+            "ringY": 0.24,
+            "permanent": [],
+            "permanentCount": 0,
+            "runDiscovered": []
+          },
+          "herd": {
+            "phase": "idle",
+            "elapsed": 0,
+            "inside": 0,
+            "total": 0,
+            "insideRatio": 0,
+            "successAt": null,
+            "stay": 0,
+            "targetSchoolId": 0,
+            "bay": {
+              "x": -49.5,
+              "z": 29,
+              "rx": 8.5,
+              "rz": 3.6,
+              "rotation": 2.705260340591211
+            },
+            "anchor": {
+              "x": -39,
+              "z": 32,
+              "baseX": -39,
+              "baseZ": 32,
+              "hold": 0
+            },
+            "bayRingVisible": false,
+            "buttonDisabled": false
+          },
+          "layout": {
+            "pause": null,
+            "herdStatus": null,
+            "codexPanel": null,
+            "pauseOverHerdStatus": 0,
+            "pauseOverCodexPanel": 0
+          },
+          "stored": {
+            "codex": null,
+            "challenge": null
+          }
         }
       }
     },
     {
       "name": "02-free-roam-unlocks-silver",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -362,7 +686,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 7.066400000000015,
+        "simulationTime": 6.983399999999987,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -405,7 +729,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.85332000000017,
+          "timeOfDay": 9.849169999999944,
           "phase": "day"
         },
         "codex": {
@@ -526,7 +850,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 7.066400000000015,
+        "simulationTime": 6.983399999999987,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -569,7 +893,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.85332000000017,
+          "timeOfDay": 9.849169999999944,
           "phase": "day"
         },
         "codex": {
@@ -685,13 +1009,14 @@
     {
       "name": "03-challenge-rediscovery-scores",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "challenge",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 172.3335,
-        "elapsed": 7.666500000000021,
+        "remaining": 170.66699999999997,
+        "elapsed": 9.333000000000016,
         "score": 100,
         "stars": 0,
         "discovered": [
@@ -702,7 +1027,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 7.666500000000021,
+        "simulationTime": 7.5750000000000055,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -745,7 +1070,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.88332500000019,
+          "timeOfDay": 9.878750000000151,
           "phase": "day"
         },
         "codex": {
@@ -864,8 +1189,8 @@
           "state": "challenge",
           "mode": "challenge",
           "pausedFrom": null,
-          "remaining": 179.7,
-          "elapsed": 0.30000000000000004,
+          "remaining": 179.7001,
+          "elapsed": 0.29990000000000155,
           "score": 0,
           "stars": 0,
           "discovered": [],
@@ -874,7 +1199,7 @@
           "result": null,
           "inputEnabled": true,
           "simulationRunning": true,
-          "simulationTime": 0.30000000000000004,
+          "simulationTime": 0.29990000000000155,
           "best": {
             "version": 1,
             "bestScore": 0,
@@ -882,7 +1207,7 @@
             "bestTime": null
           },
           "runProgress": {
-            "0": 0.30000000000000004,
+            "0": 0.29990000000000155,
             "target": 0
           },
           "menuVisible": false,
@@ -918,7 +1243,7 @@
             }
           },
           "dayNight": {
-            "timeOfDay": 9.515000000000008,
+            "timeOfDay": 9.514995000000006,
             "phase": "day"
           },
           "codex": {
@@ -928,7 +1253,7 @@
             "total": 5,
             "targetSchoolId": 0,
             "targetSpeciesId": "silver",
-            "progress": 0.12000000000000002,
+            "progress": 0.11996000000000062,
             "rows": [
               {
                 "id": "silver",
@@ -1032,8 +1357,8 @@
           "state": "challenge",
           "mode": "challenge",
           "pausedFrom": null,
-          "remaining": 172.88349999999997,
-          "elapsed": 7.116500000000018,
+          "remaining": 172.96659999999997,
+          "elapsed": 7.033400000000016,
           "score": 100,
           "stars": 0,
           "discovered": [
@@ -1044,7 +1369,7 @@
           "result": null,
           "inputEnabled": true,
           "simulationRunning": true,
-          "simulationTime": 7.116500000000018,
+          "simulationTime": 6.991700000000011,
           "best": {
             "version": 1,
             "bestScore": 0,
@@ -1087,7 +1412,7 @@
             }
           },
           "dayNight": {
-            "timeOfDay": 9.855825000000175,
+            "timeOfDay": 9.849585000000157,
             "phase": "day"
           },
           "codex": {
@@ -1206,965 +1531,15 @@
     {
       "name": "04-run-1-first-success-on-empty-record",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "result",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 82.52669999999209,
-        "elapsed": 97.47330000000791,
-        "score": 514,
-        "stars": 1,
-        "discovered": [
-          "silver"
-        ],
-        "herdSuccess": true,
-        "success": true,
-        "result": "success",
-        "inputEnabled": false,
-        "simulationRunning": false,
-        "simulationTime": 97.47330000000791,
-        "best": {
-          "version": 1,
-          "bestScore": 514,
-          "bestStars": 1,
-          "bestTime": 97
-        },
-        "runProgress": {
-          "target": null
-        },
-        "menuVisible": false,
-        "pauseVisible": false,
-        "resultVisible": true,
-        "pauseButtonHidden": true,
-        "challengeHudHidden": false,
-        "codexPanelOpen": false,
-        "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 90.4 秒",
-        "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-        "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-        "resultScoreText": "514",
-        "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-        "boat": {
-          "x": -51.38380123322785,
-          "z": 29.806021331070532,
-          "speed": 0,
-          "heading": -9.203374088014485
-        },
-        "autoTarget": null,
-        "keys": [],
-        "fishTotal": 90,
-        "fishStates": {
-          "fleeing": 9,
-          "recovering": 5,
-          "pending": 0
-        },
-        "fishAudit": {
-          "violations": 0,
-          "stateCounts": {
-            "school": 76,
-            "regroup": 1,
-            "flee": 9,
-            "recover": 4
-          }
-        },
-        "dayNight": {
-          "timeOfDay": 14.373664999999878,
-          "phase": "noon"
-        },
-        "codex": {
-          "mode": "challenge",
-          "discovered": [
-            "silver"
-          ],
-          "count": 1,
-          "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
-          "rows": [
-            {
-              "id": "silver",
-              "name": "银光鱼",
-              "schools": [
-                0,
-                4
-              ],
-              "discovered": true,
-              "label": "银光鱼"
-            },
-            {
-              "id": "yellow",
-              "name": "阳光黄",
-              "schools": [
-                1
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "pink",
-              "name": "珊瑚粉",
-              "schools": [
-                2
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "indigo",
-              "name": "深海靛",
-              "schools": [
-                3
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "orange",
-              "name": "余烬橙",
-              "schools": [
-                5
-              ],
-              "discovered": false,
-              "label": "？？？"
-            }
-          ],
-          "ringVisible": false,
-          "ringY": 0.24,
-          "permanent": [
-            "silver"
-          ],
-          "permanentCount": 1,
-          "runDiscovered": [
-            "silver"
-          ]
-        },
-        "herd": {
-          "phase": "success",
-          "elapsed": 90.37340000000655,
-          "inside": 12,
-          "total": 15,
-          "insideRatio": 0.8,
-          "successAt": 90.37340000000655,
-          "stay": 20,
-          "targetSchoolId": 0,
-          "bay": {
-            "x": -49.5,
-            "z": 29,
-            "rx": 8.5,
-            "rz": 3.6,
-            "rotation": 2.705260340591211
-          },
-          "anchor": {
-            "x": -48.565473669301554,
-            "z": 28.097339352430453,
-            "baseX": -39,
-            "baseZ": 32,
-            "hold": 20
-          },
-          "bayRingVisible": true,
-          "buttonDisabled": true
-        },
-        "layout": {
-          "pause": null,
-          "herdStatus": {
-            "top": 172,
-            "bottom": 201,
-            "left": 1095.96875,
-            "right": 1412
-          },
-          "codexPanel": null,
-          "pauseOverHerdStatus": 0,
-          "pauseOverCodexPanel": 0
-        },
-        "stored": {
-          "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-        }
-      },
-      "result": {
-        "herd": {
-          "done": true,
-          "seconds": 90.746,
-          "s": {
-            "state": "result",
-            "mode": "challenge",
-            "pausedFrom": null,
-            "remaining": 82.52669999999209,
-            "elapsed": 97.47330000000791,
-            "score": 514,
-            "stars": 1,
-            "discovered": [
-              "silver"
-            ],
-            "herdSuccess": true,
-            "success": true,
-            "result": "success",
-            "inputEnabled": false,
-            "simulationRunning": false,
-            "simulationTime": 97.47330000000791,
-            "best": {
-              "version": 1,
-              "bestScore": 514,
-              "bestStars": 1,
-              "bestTime": 97
-            },
-            "runProgress": {
-              "target": null
-            },
-            "menuVisible": false,
-            "pauseVisible": false,
-            "resultVisible": true,
-            "pauseButtonHidden": true,
-            "challengeHudHidden": false,
-            "codexPanelOpen": false,
-            "codexToggleText": "图鉴 1/5",
-            "toast": "赶鱼成功！用时 90.4 秒",
-            "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultScoreText": "514",
-            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-            "boat": {
-              "x": -51.38380123322785,
-              "z": 29.806021331070532,
-              "speed": 0,
-              "heading": -9.203374088014485
-            },
-            "autoTarget": null,
-            "keys": [],
-            "fishTotal": 90,
-            "fishStates": {
-              "fleeing": 9,
-              "recovering": 5,
-              "pending": 0
-            },
-            "fishAudit": {
-              "violations": 0,
-              "stateCounts": {
-                "school": 76,
-                "regroup": 1,
-                "flee": 9,
-                "recover": 4
-              }
-            },
-            "dayNight": {
-              "timeOfDay": 14.373664999999878,
-              "phase": "noon"
-            },
-            "codex": {
-              "mode": "challenge",
-              "discovered": [
-                "silver"
-              ],
-              "count": 1,
-              "total": 5,
-              "targetSchoolId": null,
-              "targetSpeciesId": null,
-              "progress": 0,
-              "rows": [
-                {
-                  "id": "silver",
-                  "name": "银光鱼",
-                  "schools": [
-                    0,
-                    4
-                  ],
-                  "discovered": true,
-                  "label": "银光鱼"
-                },
-                {
-                  "id": "yellow",
-                  "name": "阳光黄",
-                  "schools": [
-                    1
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "pink",
-                  "name": "珊瑚粉",
-                  "schools": [
-                    2
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "indigo",
-                  "name": "深海靛",
-                  "schools": [
-                    3
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "orange",
-                  "name": "余烬橙",
-                  "schools": [
-                    5
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                }
-              ],
-              "ringVisible": false,
-              "ringY": 0.24,
-              "permanent": [
-                "silver"
-              ],
-              "permanentCount": 1,
-              "runDiscovered": [
-                "silver"
-              ]
-            },
-            "herd": {
-              "phase": "success",
-              "elapsed": 90.37340000000655,
-              "inside": 12,
-              "total": 15,
-              "insideRatio": 0.8,
-              "successAt": 90.37340000000655,
-              "stay": 20,
-              "targetSchoolId": 0,
-              "bay": {
-                "x": -49.5,
-                "z": 29,
-                "rx": 8.5,
-                "rz": 3.6,
-                "rotation": 2.705260340591211
-              },
-              "anchor": {
-                "x": -48.565473669301554,
-                "z": 28.097339352430453,
-                "baseX": -39,
-                "baseZ": 32,
-                "hold": 20
-              },
-              "bayRingVisible": true,
-              "buttonDisabled": true
-            },
-            "layout": {
-              "pause": null,
-              "herdStatus": {
-                "top": 172,
-                "bottom": 201,
-                "left": 1095.96875,
-                "right": 1412
-              },
-              "codexPanel": null,
-              "pauseOverHerdStatus": 0,
-              "pauseOverCodexPanel": 0
-            },
-            "stored": {
-              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-              "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-            }
-          }
-        },
-        "s": {
-          "state": "result",
-          "mode": "challenge",
-          "pausedFrom": null,
-          "remaining": 82.52669999999209,
-          "elapsed": 97.47330000000791,
-          "score": 514,
-          "stars": 1,
-          "discovered": [
-            "silver"
-          ],
-          "herdSuccess": true,
-          "success": true,
-          "result": "success",
-          "inputEnabled": false,
-          "simulationRunning": false,
-          "simulationTime": 97.47330000000791,
-          "best": {
-            "version": 1,
-            "bestScore": 514,
-            "bestStars": 1,
-            "bestTime": 97
-          },
-          "runProgress": {
-            "target": null
-          },
-          "menuVisible": false,
-          "pauseVisible": false,
-          "resultVisible": true,
-          "pauseButtonHidden": true,
-          "challengeHudHidden": false,
-          "codexPanelOpen": false,
-          "codexToggleText": "图鉴 1/5",
-          "toast": "赶鱼成功！用时 90.4 秒",
-          "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-          "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-          "resultScoreText": "514",
-          "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-          "boat": {
-            "x": -51.38380123322785,
-            "z": 29.806021331070532,
-            "speed": 0,
-            "heading": -9.203374088014485
-          },
-          "autoTarget": null,
-          "keys": [],
-          "fishTotal": 90,
-          "fishStates": {
-            "fleeing": 9,
-            "recovering": 5,
-            "pending": 0
-          },
-          "fishAudit": {
-            "violations": 0,
-            "stateCounts": {
-              "school": 76,
-              "regroup": 1,
-              "flee": 9,
-              "recover": 4
-            }
-          },
-          "dayNight": {
-            "timeOfDay": 14.373664999999878,
-            "phase": "noon"
-          },
-          "codex": {
-            "mode": "challenge",
-            "discovered": [
-              "silver"
-            ],
-            "count": 1,
-            "total": 5,
-            "targetSchoolId": null,
-            "targetSpeciesId": null,
-            "progress": 0,
-            "rows": [
-              {
-                "id": "silver",
-                "name": "银光鱼",
-                "schools": [
-                  0,
-                  4
-                ],
-                "discovered": true,
-                "label": "银光鱼"
-              },
-              {
-                "id": "yellow",
-                "name": "阳光黄",
-                "schools": [
-                  1
-                ],
-                "discovered": false,
-                "label": "？？？"
-              },
-              {
-                "id": "pink",
-                "name": "珊瑚粉",
-                "schools": [
-                  2
-                ],
-                "discovered": false,
-                "label": "？？？"
-              },
-              {
-                "id": "indigo",
-                "name": "深海靛",
-                "schools": [
-                  3
-                ],
-                "discovered": false,
-                "label": "？？？"
-              },
-              {
-                "id": "orange",
-                "name": "余烬橙",
-                "schools": [
-                  5
-                ],
-                "discovered": false,
-                "label": "？？？"
-              }
-            ],
-            "ringVisible": false,
-            "ringY": 0.24,
-            "permanent": [
-              "silver"
-            ],
-            "permanentCount": 1,
-            "runDiscovered": [
-              "silver"
-            ]
-          },
-          "herd": {
-            "phase": "success",
-            "elapsed": 90.37340000000655,
-            "inside": 12,
-            "total": 15,
-            "insideRatio": 0.8,
-            "successAt": 90.37340000000655,
-            "stay": 20,
-            "targetSchoolId": 0,
-            "bay": {
-              "x": -49.5,
-              "z": 29,
-              "rx": 8.5,
-              "rz": 3.6,
-              "rotation": 2.705260340591211
-            },
-            "anchor": {
-              "x": -48.565473669301554,
-              "z": 28.097339352430453,
-              "baseX": -39,
-              "baseZ": 32,
-              "hold": 20
-            },
-            "bayRingVisible": true,
-            "buttonDisabled": true
-          },
-          "layout": {
-            "pause": null,
-            "herdStatus": {
-              "top": 172,
-              "bottom": 201,
-              "left": 1095.96875,
-              "right": 1412
-            },
-            "codexPanel": null,
-            "pauseOverHerdStatus": 0,
-            "pauseOverCodexPanel": 0
-          },
-          "stored": {
-            "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-            "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-          }
-        },
-        "outcome": {
-          "success": true,
-          "result": "success",
-          "score": 514,
-          "stars": 1,
-          "elapsed": 97.47330000000791,
-          "remaining": 82.52669999999209,
-          "discovered": [
-            "silver"
-          ],
-          "herdSuccess": true
-        },
-        "attempts": [
-          {
-            "label": "run-1-round-1",
-            "herdSeconds": 172.3,
-            "success": false,
-            "result": "failure",
-            "score": 100,
-            "stars": 0,
-            "elapsed": 180.00480000002503,
-            "remaining": 0,
-            "discovered": [
-              "silver"
-            ],
-            "herdSuccess": false
-          },
-          {
-            "label": "run-1-round-2",
-            "herdSeconds": 90.7,
-            "success": true,
-            "result": "success",
-            "score": 514,
-            "stars": 1,
-            "elapsed": 97.47330000000791,
-            "remaining": 82.52669999999209,
-            "discovered": [
-              "silver"
-            ],
-            "herdSuccess": true
-          }
-        ],
-        "ok": true,
-        "expected": {
-          "bestScore": 514,
-          "bestStars": 1,
-          "bestTime": 97
-        },
-        "best": {
-          "bestScore": 514,
-          "bestStars": 1,
-          "bestTime": 97
-        },
-        "stored": {
-          "bestScore": 514,
-          "bestStars": 1,
-          "bestTime": 97
-        },
-        "resultGate": {
-          "settled": {
-            "state": "result",
-            "mode": "challenge",
-            "pausedFrom": null,
-            "remaining": 82.52669999999209,
-            "elapsed": 97.47330000000791,
-            "score": 514,
-            "stars": 1,
-            "discovered": [
-              "silver"
-            ],
-            "herdSuccess": true,
-            "success": true,
-            "result": "success",
-            "inputEnabled": false,
-            "simulationRunning": false,
-            "simulationTime": 97.47330000000791,
-            "best": {
-              "version": 1,
-              "bestScore": 514,
-              "bestStars": 1,
-              "bestTime": 97
-            },
-            "runProgress": {
-              "target": null
-            },
-            "menuVisible": false,
-            "pauseVisible": false,
-            "resultVisible": true,
-            "pauseButtonHidden": true,
-            "challengeHudHidden": false,
-            "codexPanelOpen": false,
-            "codexToggleText": "图鉴 1/5",
-            "toast": "赶鱼成功！用时 90.4 秒",
-            "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultScoreText": "514",
-            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-            "boat": {
-              "x": -51.38380123322785,
-              "z": 29.806021331070532,
-              "speed": 0,
-              "heading": -9.203374088014485
-            },
-            "autoTarget": null,
-            "keys": [],
-            "fishTotal": 90,
-            "fishStates": {
-              "fleeing": 9,
-              "recovering": 5,
-              "pending": 0
-            },
-            "fishAudit": {
-              "violations": 0,
-              "stateCounts": {
-                "school": 76,
-                "regroup": 1,
-                "flee": 9,
-                "recover": 4
-              }
-            },
-            "dayNight": {
-              "timeOfDay": 14.373664999999878,
-              "phase": "noon"
-            },
-            "codex": {
-              "mode": "challenge",
-              "discovered": [
-                "silver"
-              ],
-              "count": 1,
-              "total": 5,
-              "targetSchoolId": null,
-              "targetSpeciesId": null,
-              "progress": 0,
-              "rows": [
-                {
-                  "id": "silver",
-                  "name": "银光鱼",
-                  "schools": [
-                    0,
-                    4
-                  ],
-                  "discovered": true,
-                  "label": "银光鱼"
-                },
-                {
-                  "id": "yellow",
-                  "name": "阳光黄",
-                  "schools": [
-                    1
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "pink",
-                  "name": "珊瑚粉",
-                  "schools": [
-                    2
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "indigo",
-                  "name": "深海靛",
-                  "schools": [
-                    3
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "orange",
-                  "name": "余烬橙",
-                  "schools": [
-                    5
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                }
-              ],
-              "ringVisible": false,
-              "ringY": 0.24,
-              "permanent": [
-                "silver"
-              ],
-              "permanentCount": 1,
-              "runDiscovered": [
-                "silver"
-              ]
-            },
-            "herd": {
-              "phase": "success",
-              "elapsed": 90.37340000000655,
-              "inside": 12,
-              "total": 15,
-              "insideRatio": 0.8,
-              "successAt": 90.37340000000655,
-              "stay": 20,
-              "targetSchoolId": 0,
-              "bay": {
-                "x": -49.5,
-                "z": 29,
-                "rx": 8.5,
-                "rz": 3.6,
-                "rotation": 2.705260340591211
-              },
-              "anchor": {
-                "x": -48.565473669301554,
-                "z": 28.097339352430453,
-                "baseX": -39,
-                "baseZ": 32,
-                "hold": 20
-              },
-              "bayRingVisible": true,
-              "buttonDisabled": true
-            },
-            "layout": {
-              "pause": null,
-              "herdStatus": {
-                "top": 172,
-                "bottom": 201,
-                "left": 1095.96875,
-                "right": 1412
-              },
-              "codexPanel": null,
-              "pauseOverHerdStatus": 0,
-              "pauseOverCodexPanel": 0
-            },
-            "stored": {
-              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-              "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-            }
-          },
-          "held": {
-            "state": "result",
-            "mode": "challenge",
-            "pausedFrom": null,
-            "remaining": 82.52669999999209,
-            "elapsed": 97.47330000000791,
-            "score": 514,
-            "stars": 1,
-            "discovered": [
-              "silver"
-            ],
-            "herdSuccess": true,
-            "success": true,
-            "result": "success",
-            "inputEnabled": false,
-            "simulationRunning": false,
-            "simulationTime": 97.47330000000791,
-            "best": {
-              "version": 1,
-              "bestScore": 514,
-              "bestStars": 1,
-              "bestTime": 97
-            },
-            "runProgress": {
-              "target": null
-            },
-            "menuVisible": false,
-            "pauseVisible": false,
-            "resultVisible": true,
-            "pauseButtonHidden": true,
-            "challengeHudHidden": false,
-            "codexPanelOpen": false,
-            "codexToggleText": "图鉴 1/5",
-            "toast": "赶鱼成功！用时 90.4 秒",
-            "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-            "resultScoreText": "514",
-            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-            "boat": {
-              "x": -51.38380123322785,
-              "z": 29.806021331070532,
-              "speed": 0,
-              "heading": -9.203374088014485
-            },
-            "autoTarget": null,
-            "keys": [],
-            "fishTotal": 90,
-            "fishStates": {
-              "fleeing": 9,
-              "recovering": 5,
-              "pending": 0
-            },
-            "fishAudit": {
-              "violations": 0,
-              "stateCounts": {
-                "school": 76,
-                "regroup": 1,
-                "flee": 9,
-                "recover": 4
-              }
-            },
-            "dayNight": {
-              "timeOfDay": 14.373664999999878,
-              "phase": "noon"
-            },
-            "codex": {
-              "mode": "challenge",
-              "discovered": [
-                "silver"
-              ],
-              "count": 1,
-              "total": 5,
-              "targetSchoolId": null,
-              "targetSpeciesId": null,
-              "progress": 0,
-              "rows": [
-                {
-                  "id": "silver",
-                  "name": "银光鱼",
-                  "schools": [
-                    0,
-                    4
-                  ],
-                  "discovered": true,
-                  "label": "银光鱼"
-                },
-                {
-                  "id": "yellow",
-                  "name": "阳光黄",
-                  "schools": [
-                    1
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "pink",
-                  "name": "珊瑚粉",
-                  "schools": [
-                    2
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "indigo",
-                  "name": "深海靛",
-                  "schools": [
-                    3
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                },
-                {
-                  "id": "orange",
-                  "name": "余烬橙",
-                  "schools": [
-                    5
-                  ],
-                  "discovered": false,
-                  "label": "？？？"
-                }
-              ],
-              "ringVisible": false,
-              "ringY": 0.24,
-              "permanent": [
-                "silver"
-              ],
-              "permanentCount": 1,
-              "runDiscovered": [
-                "silver"
-              ]
-            },
-            "herd": {
-              "phase": "success",
-              "elapsed": 90.37340000000655,
-              "inside": 12,
-              "total": 15,
-              "insideRatio": 0.8,
-              "successAt": 90.37340000000655,
-              "stay": 20,
-              "targetSchoolId": 0,
-              "bay": {
-                "x": -49.5,
-                "z": 29,
-                "rx": 8.5,
-                "rz": 3.6,
-                "rotation": 2.705260340591211
-              },
-              "anchor": {
-                "x": -48.565473669301554,
-                "z": 28.097339352430453,
-                "baseX": -39,
-                "baseZ": 32,
-                "hold": 20
-              },
-              "bayRingVisible": true,
-              "buttonDisabled": true
-            },
-            "layout": {
-              "pause": null,
-              "herdStatus": {
-                "top": 172,
-                "bottom": 201,
-                "left": 1095.96875,
-                "right": 1412
-              },
-              "codexPanel": null,
-              "pauseOverHerdStatus": 0,
-              "pauseOverCodexPanel": 0
-            },
-            "stored": {
-              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-              "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "05-run-2-lower-score-faster-updates-only-best-time",
-      "ok": true,
-      "errors": [],
-      "state": {
-        "state": "result",
-        "mode": "challenge",
-        "pausedFrom": null,
-        "remaining": 162.16700000000003,
-        "elapsed": 17.83299999999996,
-        "score": 674,
+        "remaining": 128.13449999999997,
+        "elapsed": 51.865500000000026,
+        "score": 606,
         "stars": 2,
         "discovered": [
           "silver"
@@ -2174,12 +1549,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 17.83299999999996,
+        "simulationTime": 24.76590000000024,
         "best": {
           "version": 1,
-          "bestScore": 1000,
-          "bestStars": 3,
-          "bestTime": 17
+          "bestScore": 606,
+          "bestStars": 2,
+          "bestTime": 51
         },
         "runProgress": {
           "target": null
@@ -2191,35 +1566,36 @@
         "challengeHudHidden": false,
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 10.7 秒",
-        "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-        "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-        "resultScoreText": "674",
+        "toast": "赶鱼成功！用时 17.1 秒",
+        "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+        "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+        "resultScoreText": "606",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
         "boat": {
-          "x": -48.10715462489022,
-          "z": 33.14391408812881,
-          "speed": 4.203684033897987,
-          "heading": 3.8369863408876017
+          "x": -46.76321742419071,
+          "z": 25.45941853269183,
+          "speed": 0.906867455178661,
+          "heading": 1.1151357303646066
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 12,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 4,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "recover": 3,
-            "flee": 12,
+            "flee": 11,
+            "recover": 1,
+            "regroup": 3,
             "school": 75
           }
         },
         "dayNight": {
-          "timeOfDay": 10.391650000000402,
+          "timeOfDay": 10.738295000000003,
           "phase": "day"
         },
         "codex": {
@@ -2292,11 +1668,11 @@
         },
         "herd": {
           "phase": "success",
-          "elapsed": 10.733200000000005,
+          "elapsed": 17.140900000000126,
           "inside": 11,
           "total": 15,
           "insideRatio": 0.7333333333333333,
-          "successAt": 10.733200000000005,
+          "successAt": 17.140900000000126,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -2307,8 +1683,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -47.87139131966314,
-            "z": 31.48241678414835,
+            "x": -48.13537698328417,
+            "z": 28.460346108562675,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -2330,26 +1706,20 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
+          "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
         }
       },
       "result": {
-        "seeded": {
-          "bestScore": 1000,
-          "bestStars": 3,
-          "bestTime": 179
-        },
-        "menuText": "最高分 1000 ★★★ · 最快完成 179 秒",
         "herd": {
           "done": true,
-          "seconds": 10.988,
+          "seconds": 42.428,
           "s": {
             "state": "result",
             "mode": "challenge",
             "pausedFrom": null,
-            "remaining": 162.16700000000003,
-            "elapsed": 17.83299999999996,
-            "score": 674,
+            "remaining": 128.13449999999997,
+            "elapsed": 51.865500000000026,
+            "score": 606,
             "stars": 2,
             "discovered": [
               "silver"
@@ -2359,12 +1729,12 @@
             "result": "success",
             "inputEnabled": false,
             "simulationRunning": false,
-            "simulationTime": 17.83299999999996,
+            "simulationTime": 24.76590000000024,
             "best": {
               "version": 1,
-              "bestScore": 1000,
-              "bestStars": 3,
-              "bestTime": 17
+              "bestScore": 606,
+              "bestStars": 2,
+              "bestTime": 51
             },
             "runProgress": {
               "target": null
@@ -2376,35 +1746,36 @@
             "challengeHudHidden": false,
             "codexPanelOpen": false,
             "codexToggleText": "图鉴 1/5",
-            "toast": "赶鱼成功！用时 10.7 秒",
-            "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-            "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-            "resultScoreText": "674",
+            "toast": "赶鱼成功！用时 17.1 秒",
+            "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultScoreText": "606",
             "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
             "boat": {
-              "x": -48.10715462489022,
-              "z": 33.14391408812881,
-              "speed": 4.203684033897987,
-              "heading": 3.8369863408876017
+              "x": -46.76321742419071,
+              "z": 25.45941853269183,
+              "speed": 0.906867455178661,
+              "heading": 1.1151357303646066
             },
             "autoTarget": null,
             "keys": [],
             "fishTotal": 90,
             "fishStates": {
-              "fleeing": 12,
-              "recovering": 3,
+              "fleeing": 11,
+              "recovering": 4,
               "pending": 0
             },
             "fishAudit": {
               "violations": 0,
               "stateCounts": {
-                "recover": 3,
-                "flee": 12,
+                "flee": 11,
+                "recover": 1,
+                "regroup": 3,
                 "school": 75
               }
             },
             "dayNight": {
-              "timeOfDay": 10.391650000000402,
+              "timeOfDay": 10.738295000000003,
               "phase": "day"
             },
             "codex": {
@@ -2477,11 +1848,11 @@
             },
             "herd": {
               "phase": "success",
-              "elapsed": 10.733200000000005,
+              "elapsed": 17.140900000000126,
               "inside": 11,
               "total": 15,
               "insideRatio": 0.7333333333333333,
-              "successAt": 10.733200000000005,
+              "successAt": 17.140900000000126,
               "stay": 20,
               "targetSchoolId": 0,
               "bay": {
@@ -2492,8 +1863,8 @@
                 "rotation": 2.705260340591211
               },
               "anchor": {
-                "x": -47.87139131966314,
-                "z": 31.48241678414835,
+                "x": -48.13537698328417,
+                "z": 28.460346108562675,
                 "baseX": -39,
                 "baseZ": 32,
                 "hold": 20
@@ -2515,7 +1886,7 @@
             },
             "stored": {
               "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-              "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
+              "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
             }
           }
         },
@@ -2523,9 +1894,9 @@
           "state": "result",
           "mode": "challenge",
           "pausedFrom": null,
-          "remaining": 162.16700000000003,
-          "elapsed": 17.83299999999996,
-          "score": 674,
+          "remaining": 128.13449999999997,
+          "elapsed": 51.865500000000026,
+          "score": 606,
           "stars": 2,
           "discovered": [
             "silver"
@@ -2535,12 +1906,12 @@
           "result": "success",
           "inputEnabled": false,
           "simulationRunning": false,
-          "simulationTime": 17.83299999999996,
+          "simulationTime": 24.76590000000024,
           "best": {
             "version": 1,
-            "bestScore": 1000,
-            "bestStars": 3,
-            "bestTime": 17
+            "bestScore": 606,
+            "bestStars": 2,
+            "bestTime": 51
           },
           "runProgress": {
             "target": null
@@ -2552,35 +1923,36 @@
           "challengeHudHidden": false,
           "codexPanelOpen": false,
           "codexToggleText": "图鉴 1/5",
-          "toast": "赶鱼成功！用时 10.7 秒",
-          "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-          "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-          "resultScoreText": "674",
+          "toast": "赶鱼成功！用时 17.1 秒",
+          "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+          "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+          "resultScoreText": "606",
           "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
           "boat": {
-            "x": -48.10715462489022,
-            "z": 33.14391408812881,
-            "speed": 4.203684033897987,
-            "heading": 3.8369863408876017
+            "x": -46.76321742419071,
+            "z": 25.45941853269183,
+            "speed": 0.906867455178661,
+            "heading": 1.1151357303646066
           },
           "autoTarget": null,
           "keys": [],
           "fishTotal": 90,
           "fishStates": {
-            "fleeing": 12,
-            "recovering": 3,
+            "fleeing": 11,
+            "recovering": 4,
             "pending": 0
           },
           "fishAudit": {
             "violations": 0,
             "stateCounts": {
-              "recover": 3,
-              "flee": 12,
+              "flee": 11,
+              "recover": 1,
+              "regroup": 3,
               "school": 75
             }
           },
           "dayNight": {
-            "timeOfDay": 10.391650000000402,
+            "timeOfDay": 10.738295000000003,
             "phase": "day"
           },
           "codex": {
@@ -2653,11 +2025,11 @@
           },
           "herd": {
             "phase": "success",
-            "elapsed": 10.733200000000005,
+            "elapsed": 17.140900000000126,
             "inside": 11,
             "total": 15,
             "insideRatio": 0.7333333333333333,
-            "successAt": 10.733200000000005,
+            "successAt": 17.140900000000126,
             "stay": 20,
             "targetSchoolId": 0,
             "bay": {
@@ -2668,8 +2040,8 @@
               "rotation": 2.705260340591211
             },
             "anchor": {
-              "x": -47.87139131966314,
-              "z": 31.48241678414835,
+              "x": -48.13537698328417,
+              "z": 28.460346108562675,
               "baseX": -39,
               "baseZ": 32,
               "hold": 20
@@ -2691,6 +2063,1124 @@
           },
           "stored": {
             "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+            "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
+          }
+        },
+        "outcome": {
+          "success": true,
+          "result": "success",
+          "score": 606,
+          "stars": 2,
+          "elapsed": 51.865500000000026,
+          "remaining": 128.13449999999997,
+          "discovered": [
+            "silver"
+          ],
+          "herdSuccess": true
+        },
+        "attempts": [
+          {
+            "label": "run-1-round-1",
+            "herdSeconds": 42.4,
+            "success": true,
+            "result": "success",
+            "score": 606,
+            "stars": 2,
+            "elapsed": 51.865500000000026,
+            "remaining": 128.13449999999997,
+            "discovered": [
+              "silver"
+            ],
+            "herdSuccess": true
+          }
+        ],
+        "ok": true,
+        "expected": {
+          "bestScore": 606,
+          "bestStars": 2,
+          "bestTime": 51
+        },
+        "best": {
+          "bestScore": 606,
+          "bestStars": 2,
+          "bestTime": 51
+        },
+        "stored": {
+          "bestScore": 606,
+          "bestStars": 2,
+          "bestTime": 51
+        },
+        "resultGate": {
+          "settled": {
+            "state": "result",
+            "mode": "challenge",
+            "pausedFrom": null,
+            "remaining": 128.13449999999997,
+            "elapsed": 51.865500000000026,
+            "score": 606,
+            "stars": 2,
+            "discovered": [
+              "silver"
+            ],
+            "herdSuccess": true,
+            "success": true,
+            "result": "success",
+            "inputEnabled": false,
+            "simulationRunning": false,
+            "simulationTime": 24.76590000000024,
+            "best": {
+              "version": 1,
+              "bestScore": 606,
+              "bestStars": 2,
+              "bestTime": 51
+            },
+            "runProgress": {
+              "target": null
+            },
+            "menuVisible": false,
+            "pauseVisible": false,
+            "resultVisible": true,
+            "pauseButtonHidden": true,
+            "challengeHudHidden": false,
+            "codexPanelOpen": false,
+            "codexToggleText": "图鉴 1/5",
+            "toast": "赶鱼成功！用时 17.1 秒",
+            "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultScoreText": "606",
+            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+            "boat": {
+              "x": -46.76321742419071,
+              "z": 25.45941853269183,
+              "speed": 0.906867455178661,
+              "heading": 1.1151357303646066
+            },
+            "autoTarget": null,
+            "keys": [],
+            "fishTotal": 90,
+            "fishStates": {
+              "fleeing": 11,
+              "recovering": 4,
+              "pending": 0
+            },
+            "fishAudit": {
+              "violations": 0,
+              "stateCounts": {
+                "flee": 11,
+                "recover": 1,
+                "regroup": 3,
+                "school": 75
+              }
+            },
+            "dayNight": {
+              "timeOfDay": 10.738295000000003,
+              "phase": "day"
+            },
+            "codex": {
+              "mode": "challenge",
+              "discovered": [
+                "silver"
+              ],
+              "count": 1,
+              "total": 5,
+              "targetSchoolId": null,
+              "targetSpeciesId": null,
+              "progress": 0,
+              "rows": [
+                {
+                  "id": "silver",
+                  "name": "银光鱼",
+                  "schools": [
+                    0,
+                    4
+                  ],
+                  "discovered": true,
+                  "label": "银光鱼"
+                },
+                {
+                  "id": "yellow",
+                  "name": "阳光黄",
+                  "schools": [
+                    1
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "pink",
+                  "name": "珊瑚粉",
+                  "schools": [
+                    2
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "indigo",
+                  "name": "深海靛",
+                  "schools": [
+                    3
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "orange",
+                  "name": "余烬橙",
+                  "schools": [
+                    5
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                }
+              ],
+              "ringVisible": false,
+              "ringY": 0.24,
+              "permanent": [
+                "silver"
+              ],
+              "permanentCount": 1,
+              "runDiscovered": [
+                "silver"
+              ]
+            },
+            "herd": {
+              "phase": "success",
+              "elapsed": 17.140900000000126,
+              "inside": 11,
+              "total": 15,
+              "insideRatio": 0.7333333333333333,
+              "successAt": 17.140900000000126,
+              "stay": 20,
+              "targetSchoolId": 0,
+              "bay": {
+                "x": -49.5,
+                "z": 29,
+                "rx": 8.5,
+                "rz": 3.6,
+                "rotation": 2.705260340591211
+              },
+              "anchor": {
+                "x": -48.13537698328417,
+                "z": 28.460346108562675,
+                "baseX": -39,
+                "baseZ": 32,
+                "hold": 20
+              },
+              "bayRingVisible": true,
+              "buttonDisabled": true
+            },
+            "layout": {
+              "pause": null,
+              "herdStatus": {
+                "top": 172,
+                "bottom": 201,
+                "left": 1095.96875,
+                "right": 1412
+              },
+              "codexPanel": null,
+              "pauseOverHerdStatus": 0,
+              "pauseOverCodexPanel": 0
+            },
+            "stored": {
+              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+              "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
+            }
+          },
+          "heldMs": 1200,
+          "held": {
+            "state": "result",
+            "mode": "challenge",
+            "pausedFrom": null,
+            "remaining": 128.13449999999997,
+            "elapsed": 51.865500000000026,
+            "score": 606,
+            "stars": 2,
+            "discovered": [
+              "silver"
+            ],
+            "herdSuccess": true,
+            "success": true,
+            "result": "success",
+            "inputEnabled": false,
+            "simulationRunning": false,
+            "simulationTime": 24.76590000000024,
+            "best": {
+              "version": 1,
+              "bestScore": 606,
+              "bestStars": 2,
+              "bestTime": 51
+            },
+            "runProgress": {
+              "target": null
+            },
+            "menuVisible": false,
+            "pauseVisible": false,
+            "resultVisible": true,
+            "pauseButtonHidden": true,
+            "challengeHudHidden": false,
+            "codexPanelOpen": false,
+            "codexToggleText": "图鉴 1/5",
+            "toast": "赶鱼成功！用时 17.1 秒",
+            "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultScoreText": "606",
+            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+            "boat": {
+              "x": -46.76321742419071,
+              "z": 25.45941853269183,
+              "speed": 0.906867455178661,
+              "heading": 1.1151357303646066
+            },
+            "autoTarget": null,
+            "keys": [],
+            "fishTotal": 90,
+            "fishStates": {
+              "fleeing": 11,
+              "recovering": 4,
+              "pending": 0
+            },
+            "fishAudit": {
+              "violations": 0,
+              "stateCounts": {
+                "flee": 11,
+                "recover": 1,
+                "regroup": 3,
+                "school": 75
+              }
+            },
+            "dayNight": {
+              "timeOfDay": 10.738295000000003,
+              "phase": "day"
+            },
+            "codex": {
+              "mode": "challenge",
+              "discovered": [
+                "silver"
+              ],
+              "count": 1,
+              "total": 5,
+              "targetSchoolId": null,
+              "targetSpeciesId": null,
+              "progress": 0,
+              "rows": [
+                {
+                  "id": "silver",
+                  "name": "银光鱼",
+                  "schools": [
+                    0,
+                    4
+                  ],
+                  "discovered": true,
+                  "label": "银光鱼"
+                },
+                {
+                  "id": "yellow",
+                  "name": "阳光黄",
+                  "schools": [
+                    1
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "pink",
+                  "name": "珊瑚粉",
+                  "schools": [
+                    2
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "indigo",
+                  "name": "深海靛",
+                  "schools": [
+                    3
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "orange",
+                  "name": "余烬橙",
+                  "schools": [
+                    5
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                }
+              ],
+              "ringVisible": false,
+              "ringY": 0.24,
+              "permanent": [
+                "silver"
+              ],
+              "permanentCount": 1,
+              "runDiscovered": [
+                "silver"
+              ]
+            },
+            "herd": {
+              "phase": "success",
+              "elapsed": 17.140900000000126,
+              "inside": 11,
+              "total": 15,
+              "insideRatio": 0.7333333333333333,
+              "successAt": 17.140900000000126,
+              "stay": 20,
+              "targetSchoolId": 0,
+              "bay": {
+                "x": -49.5,
+                "z": 29,
+                "rx": 8.5,
+                "rz": 3.6,
+                "rotation": 2.705260340591211
+              },
+              "anchor": {
+                "x": -48.13537698328417,
+                "z": 28.460346108562675,
+                "baseX": -39,
+                "baseZ": 32,
+                "hold": 20
+              },
+              "bayRingVisible": true,
+              "buttonDisabled": true
+            },
+            "layout": {
+              "pause": null,
+              "herdStatus": {
+                "top": 172,
+                "bottom": 201,
+                "left": 1095.96875,
+                "right": 1412
+              },
+              "codexPanel": null,
+              "pauseOverHerdStatus": 0,
+              "pauseOverCodexPanel": 0
+            },
+            "stored": {
+              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+              "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
+            }
+          },
+          "released": {
+            "state": "result",
+            "mode": "challenge",
+            "pausedFrom": null,
+            "remaining": 128.13449999999997,
+            "elapsed": 51.865500000000026,
+            "score": 606,
+            "stars": 2,
+            "discovered": [
+              "silver"
+            ],
+            "herdSuccess": true,
+            "success": true,
+            "result": "success",
+            "inputEnabled": false,
+            "simulationRunning": false,
+            "simulationTime": 24.76590000000024,
+            "best": {
+              "version": 1,
+              "bestScore": 606,
+              "bestStars": 2,
+              "bestTime": 51
+            },
+            "runProgress": {
+              "target": null
+            },
+            "menuVisible": false,
+            "pauseVisible": false,
+            "resultVisible": true,
+            "pauseButtonHidden": true,
+            "challengeHudHidden": false,
+            "codexPanelOpen": false,
+            "codexToggleText": "图鉴 1/5",
+            "toast": "赶鱼成功！用时 17.1 秒",
+            "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+            "resultScoreText": "606",
+            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+            "boat": {
+              "x": -46.76321742419071,
+              "z": 25.45941853269183,
+              "speed": 0.906867455178661,
+              "heading": 1.1151357303646066
+            },
+            "autoTarget": null,
+            "keys": [],
+            "fishTotal": 90,
+            "fishStates": {
+              "fleeing": 11,
+              "recovering": 4,
+              "pending": 0
+            },
+            "fishAudit": {
+              "violations": 0,
+              "stateCounts": {
+                "flee": 11,
+                "recover": 1,
+                "regroup": 3,
+                "school": 75
+              }
+            },
+            "dayNight": {
+              "timeOfDay": 10.738295000000003,
+              "phase": "day"
+            },
+            "codex": {
+              "mode": "challenge",
+              "discovered": [
+                "silver"
+              ],
+              "count": 1,
+              "total": 5,
+              "targetSchoolId": null,
+              "targetSpeciesId": null,
+              "progress": 0,
+              "rows": [
+                {
+                  "id": "silver",
+                  "name": "银光鱼",
+                  "schools": [
+                    0,
+                    4
+                  ],
+                  "discovered": true,
+                  "label": "银光鱼"
+                },
+                {
+                  "id": "yellow",
+                  "name": "阳光黄",
+                  "schools": [
+                    1
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "pink",
+                  "name": "珊瑚粉",
+                  "schools": [
+                    2
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "indigo",
+                  "name": "深海靛",
+                  "schools": [
+                    3
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "orange",
+                  "name": "余烬橙",
+                  "schools": [
+                    5
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                }
+              ],
+              "ringVisible": false,
+              "ringY": 0.24,
+              "permanent": [
+                "silver"
+              ],
+              "permanentCount": 1,
+              "runDiscovered": [
+                "silver"
+              ]
+            },
+            "herd": {
+              "phase": "success",
+              "elapsed": 17.140900000000126,
+              "inside": 11,
+              "total": 15,
+              "insideRatio": 0.7333333333333333,
+              "successAt": 17.140900000000126,
+              "stay": 20,
+              "targetSchoolId": 0,
+              "bay": {
+                "x": -49.5,
+                "z": 29,
+                "rx": 8.5,
+                "rz": 3.6,
+                "rotation": 2.705260340591211
+              },
+              "anchor": {
+                "x": -48.13537698328417,
+                "z": 28.460346108562675,
+                "baseX": -39,
+                "baseZ": 32,
+                "hold": 20
+              },
+              "bayRingVisible": true,
+              "buttonDisabled": true
+            },
+            "layout": {
+              "pause": null,
+              "herdStatus": {
+                "top": 172,
+                "bottom": 201,
+                "left": 1095.96875,
+                "right": 1412
+              },
+              "codexPanel": null,
+              "pauseOverHerdStatus": 0,
+              "pauseOverCodexPanel": 0
+            },
+            "stored": {
+              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+              "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05-run-2-lower-score-faster-updates-only-best-time",
+      "ok": true,
+      "judged": true,
+      "errors": [],
+      "state": {
+        "state": "result",
+        "mode": "challenge",
+        "pausedFrom": null,
+        "remaining": 162.91680000000002,
+        "elapsed": 17.083199999999962,
+        "score": 674,
+        "stars": 2,
+        "discovered": [
+          "silver"
+        ],
+        "herdSuccess": true,
+        "success": true,
+        "result": "success",
+        "inputEnabled": false,
+        "simulationRunning": false,
+        "simulationTime": 15.716599999999994,
+        "best": {
+          "version": 1,
+          "bestScore": 1000,
+          "bestStars": 3,
+          "bestTime": 17
+        },
+        "runProgress": {
+          "target": null
+        },
+        "menuVisible": false,
+        "pauseVisible": false,
+        "resultVisible": true,
+        "pauseButtonHidden": true,
+        "challengeHudHidden": false,
+        "codexPanelOpen": false,
+        "codexToggleText": "图鉴 1/5",
+        "toast": "赶鱼成功！用时 8.6 秒",
+        "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+        "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+        "resultScoreText": "674",
+        "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+        "boat": {
+          "x": -45.356744709347545,
+          "z": 33.719612060940726,
+          "speed": 4.179661536574688,
+          "heading": 4.244958001468863
+        },
+        "autoTarget": null,
+        "keys": [],
+        "fishTotal": 90,
+        "fishStates": {
+          "fleeing": 11,
+          "recovering": 3,
+          "pending": 0
+        },
+        "fishAudit": {
+          "violations": 0,
+          "stateCounts": {
+            "flee": 11,
+            "recover": 3,
+            "school": 76
+          }
+        },
+        "dayNight": {
+          "timeOfDay": 10.285830000000308,
+          "phase": "day"
+        },
+        "codex": {
+          "mode": "challenge",
+          "discovered": [
+            "silver"
+          ],
+          "count": 1,
+          "total": 5,
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "rows": [
+            {
+              "id": "silver",
+              "name": "银光鱼",
+              "schools": [
+                0,
+                4
+              ],
+              "discovered": true,
+              "label": "银光鱼"
+            },
+            {
+              "id": "yellow",
+              "name": "阳光黄",
+              "schools": [
+                1
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "pink",
+              "name": "珊瑚粉",
+              "schools": [
+                2
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "indigo",
+              "name": "深海靛",
+              "schools": [
+                3
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "orange",
+              "name": "余烬橙",
+              "schools": [
+                5
+              ],
+              "discovered": false,
+              "label": "？？？"
+            }
+          ],
+          "ringVisible": false,
+          "ringY": 0.24,
+          "permanent": [
+            "silver"
+          ],
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
+        },
+        "herd": {
+          "phase": "success",
+          "elapsed": 8.582200000000023,
+          "inside": 12,
+          "total": 15,
+          "insideRatio": 0.8,
+          "successAt": 8.582200000000023,
+          "stay": 20,
+          "targetSchoolId": 0,
+          "bay": {
+            "x": -49.5,
+            "z": 29,
+            "rx": 8.5,
+            "rz": 3.6,
+            "rotation": 2.705260340591211
+          },
+          "anchor": {
+            "x": -46.008507910801335,
+            "z": 30.983592868479676,
+            "baseX": -39,
+            "baseZ": 32,
+            "hold": 20
+          },
+          "bayRingVisible": true,
+          "buttonDisabled": true
+        },
+        "layout": {
+          "pause": null,
+          "herdStatus": {
+            "top": 172,
+            "bottom": 201,
+            "left": 1104,
+            "right": 1412
+          },
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
+        "stored": {
+          "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+          "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
+        }
+      },
+      "result": {
+        "seeded": {
+          "bestScore": 1000,
+          "bestStars": 3,
+          "bestTime": 179
+        },
+        "menuText": "最高分 1000 ★★★ · 最快完成 179 秒",
+        "herd": {
+          "done": true,
+          "seconds": 8.987,
+          "s": {
+            "state": "result",
+            "mode": "challenge",
+            "pausedFrom": null,
+            "remaining": 162.91680000000002,
+            "elapsed": 17.083199999999962,
+            "score": 674,
+            "stars": 2,
+            "discovered": [
+              "silver"
+            ],
+            "herdSuccess": true,
+            "success": true,
+            "result": "success",
+            "inputEnabled": false,
+            "simulationRunning": false,
+            "simulationTime": 15.716599999999994,
+            "best": {
+              "version": 1,
+              "bestScore": 1000,
+              "bestStars": 3,
+              "bestTime": 17
+            },
+            "runProgress": {
+              "target": null
+            },
+            "menuVisible": false,
+            "pauseVisible": false,
+            "resultVisible": true,
+            "pauseButtonHidden": true,
+            "challengeHudHidden": false,
+            "codexPanelOpen": false,
+            "codexToggleText": "图鉴 1/5",
+            "toast": "赶鱼成功！用时 8.6 秒",
+            "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+            "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+            "resultScoreText": "674",
+            "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+            "boat": {
+              "x": -45.356744709347545,
+              "z": 33.719612060940726,
+              "speed": 4.179661536574688,
+              "heading": 4.244958001468863
+            },
+            "autoTarget": null,
+            "keys": [],
+            "fishTotal": 90,
+            "fishStates": {
+              "fleeing": 11,
+              "recovering": 3,
+              "pending": 0
+            },
+            "fishAudit": {
+              "violations": 0,
+              "stateCounts": {
+                "flee": 11,
+                "recover": 3,
+                "school": 76
+              }
+            },
+            "dayNight": {
+              "timeOfDay": 10.285830000000308,
+              "phase": "day"
+            },
+            "codex": {
+              "mode": "challenge",
+              "discovered": [
+                "silver"
+              ],
+              "count": 1,
+              "total": 5,
+              "targetSchoolId": null,
+              "targetSpeciesId": null,
+              "progress": 0,
+              "rows": [
+                {
+                  "id": "silver",
+                  "name": "银光鱼",
+                  "schools": [
+                    0,
+                    4
+                  ],
+                  "discovered": true,
+                  "label": "银光鱼"
+                },
+                {
+                  "id": "yellow",
+                  "name": "阳光黄",
+                  "schools": [
+                    1
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "pink",
+                  "name": "珊瑚粉",
+                  "schools": [
+                    2
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "indigo",
+                  "name": "深海靛",
+                  "schools": [
+                    3
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                },
+                {
+                  "id": "orange",
+                  "name": "余烬橙",
+                  "schools": [
+                    5
+                  ],
+                  "discovered": false,
+                  "label": "？？？"
+                }
+              ],
+              "ringVisible": false,
+              "ringY": 0.24,
+              "permanent": [
+                "silver"
+              ],
+              "permanentCount": 1,
+              "runDiscovered": [
+                "silver"
+              ]
+            },
+            "herd": {
+              "phase": "success",
+              "elapsed": 8.582200000000023,
+              "inside": 12,
+              "total": 15,
+              "insideRatio": 0.8,
+              "successAt": 8.582200000000023,
+              "stay": 20,
+              "targetSchoolId": 0,
+              "bay": {
+                "x": -49.5,
+                "z": 29,
+                "rx": 8.5,
+                "rz": 3.6,
+                "rotation": 2.705260340591211
+              },
+              "anchor": {
+                "x": -46.008507910801335,
+                "z": 30.983592868479676,
+                "baseX": -39,
+                "baseZ": 32,
+                "hold": 20
+              },
+              "bayRingVisible": true,
+              "buttonDisabled": true
+            },
+            "layout": {
+              "pause": null,
+              "herdStatus": {
+                "top": 172,
+                "bottom": 201,
+                "left": 1104,
+                "right": 1412
+              },
+              "codexPanel": null,
+              "pauseOverHerdStatus": 0,
+              "pauseOverCodexPanel": 0
+            },
+            "stored": {
+              "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+              "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
+            }
+          }
+        },
+        "s": {
+          "state": "result",
+          "mode": "challenge",
+          "pausedFrom": null,
+          "remaining": 162.91680000000002,
+          "elapsed": 17.083199999999962,
+          "score": 674,
+          "stars": 2,
+          "discovered": [
+            "silver"
+          ],
+          "herdSuccess": true,
+          "success": true,
+          "result": "success",
+          "inputEnabled": false,
+          "simulationRunning": false,
+          "simulationTime": 15.716599999999994,
+          "best": {
+            "version": 1,
+            "bestScore": 1000,
+            "bestStars": 3,
+            "bestTime": 17
+          },
+          "runProgress": {
+            "target": null
+          },
+          "menuVisible": false,
+          "pauseVisible": false,
+          "resultVisible": true,
+          "pauseButtonHidden": true,
+          "challengeHudHidden": false,
+          "codexPanelOpen": false,
+          "codexToggleText": "图鉴 1/5",
+          "toast": "赶鱼成功！用时 8.6 秒",
+          "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+          "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+          "resultScoreText": "674",
+          "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+          "boat": {
+            "x": -45.356744709347545,
+            "z": 33.719612060940726,
+            "speed": 4.179661536574688,
+            "heading": 4.244958001468863
+          },
+          "autoTarget": null,
+          "keys": [],
+          "fishTotal": 90,
+          "fishStates": {
+            "fleeing": 11,
+            "recovering": 3,
+            "pending": 0
+          },
+          "fishAudit": {
+            "violations": 0,
+            "stateCounts": {
+              "flee": 11,
+              "recover": 3,
+              "school": 76
+            }
+          },
+          "dayNight": {
+            "timeOfDay": 10.285830000000308,
+            "phase": "day"
+          },
+          "codex": {
+            "mode": "challenge",
+            "discovered": [
+              "silver"
+            ],
+            "count": 1,
+            "total": 5,
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "rows": [
+              {
+                "id": "silver",
+                "name": "银光鱼",
+                "schools": [
+                  0,
+                  4
+                ],
+                "discovered": true,
+                "label": "银光鱼"
+              },
+              {
+                "id": "yellow",
+                "name": "阳光黄",
+                "schools": [
+                  1
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "pink",
+                "name": "珊瑚粉",
+                "schools": [
+                  2
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "indigo",
+                "name": "深海靛",
+                "schools": [
+                  3
+                ],
+                "discovered": false,
+                "label": "？？？"
+              },
+              {
+                "id": "orange",
+                "name": "余烬橙",
+                "schools": [
+                  5
+                ],
+                "discovered": false,
+                "label": "？？？"
+              }
+            ],
+            "ringVisible": false,
+            "ringY": 0.24,
+            "permanent": [
+              "silver"
+            ],
+            "permanentCount": 1,
+            "runDiscovered": [
+              "silver"
+            ]
+          },
+          "herd": {
+            "phase": "success",
+            "elapsed": 8.582200000000023,
+            "inside": 12,
+            "total": 15,
+            "insideRatio": 0.8,
+            "successAt": 8.582200000000023,
+            "stay": 20,
+            "targetSchoolId": 0,
+            "bay": {
+              "x": -49.5,
+              "z": 29,
+              "rx": 8.5,
+              "rz": 3.6,
+              "rotation": 2.705260340591211
+            },
+            "anchor": {
+              "x": -46.008507910801335,
+              "z": 30.983592868479676,
+              "baseX": -39,
+              "baseZ": 32,
+              "hold": 20
+            },
+            "bayRingVisible": true,
+            "buttonDisabled": true
+          },
+          "layout": {
+            "pause": null,
+            "herdStatus": {
+              "top": 172,
+              "bottom": 201,
+              "left": 1104,
+              "right": 1412
+            },
+            "codexPanel": null,
+            "pauseOverHerdStatus": 0,
+            "pauseOverCodexPanel": 0
+          },
+          "stored": {
+            "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
             "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
           }
         },
@@ -2699,8 +3189,8 @@
           "result": "success",
           "score": 674,
           "stars": 2,
-          "elapsed": 17.83299999999996,
-          "remaining": 162.16700000000003,
+          "elapsed": 17.083199999999962,
+          "remaining": 162.91680000000002,
           "discovered": [
             "silver"
           ],
@@ -2709,13 +3199,13 @@
         "attempts": [
           {
             "label": "run-2-round-1",
-            "herdSeconds": 11,
+            "herdSeconds": 9,
             "success": true,
             "result": "success",
             "score": 674,
             "stars": 2,
-            "elapsed": 17.83299999999996,
-            "remaining": 162.16700000000003,
+            "elapsed": 17.083199999999962,
+            "remaining": 162.91680000000002,
             "discovered": [
               "silver"
             ],
@@ -2743,13 +3233,14 @@
     {
       "name": "06-failed-run-never-updates",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "result",
         "mode": "challenge",
         "pausedFrom": null,
         "remaining": 0,
-        "elapsed": 180.00490000002281,
+        "elapsed": 180.00430000001268,
         "score": 100,
         "stars": 0,
         "discovered": [
@@ -2760,7 +3251,7 @@
         "result": "failure",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 179.9883000000228,
+        "simulationTime": 131.26350000000312,
         "best": {
           "version": 1,
           "bestScore": 1000,
@@ -2792,20 +3283,20 @@
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 0,
-          "recovering": 2,
+          "fleeing": 1,
+          "recovering": 0,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "school": 88,
-            "regroup": 2
+            "school": 89,
+            "flee": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 18.49941500000307,
-          "phase": "sunset"
+          "timeOfDay": 16.063175000000072,
+          "phase": "noon"
         },
         "codex": {
           "mode": "challenge",
@@ -2921,7 +3412,7 @@
           "result": "failure",
           "score": 100,
           "stars": 0,
-          "elapsed": 180.00490000002281,
+          "elapsed": 180.00430000001268,
           "remaining": 0,
           "discovered": [
             "silver"
@@ -2953,14 +3444,15 @@
     {
       "name": "07-run-4-higher-score-slower-keeps-best-time",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "result",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 162.40040000000002,
-        "elapsed": 17.599599999999974,
-        "score": 674,
+        "remaining": 163.30050000000003,
+        "elapsed": 16.699499999999976,
+        "score": 676,
         "stars": 2,
         "discovered": [
           "silver"
@@ -2970,10 +3462,10 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 17.599599999999974,
+        "simulationTime": 16.640799999999974,
         "best": {
           "version": 1,
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
@@ -2987,35 +3479,35 @@
         "challengeHudHidden": false,
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 10.5 秒",
-        "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-        "resultBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-        "resultScoreText": "674",
+        "toast": "赶鱼成功！用时 9.5 秒",
+        "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+        "resultBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+        "resultScoreText": "676",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
         "boat": {
-          "x": -48.094705980901956,
-          "z": 32.81898677500885,
-          "speed": 4.195998759996236,
-          "heading": 3.8640056850759144
+          "x": -47.807500749156176,
+          "z": 32.29292357966188,
+          "speed": 4.2108650198888915,
+          "heading": 3.9916363990869574
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 13,
-          "recovering": 2,
+          "fleeing": 11,
+          "recovering": 4,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "flee": 13,
-            "recover": 2,
+            "recover": 4,
+            "flee": 11,
             "school": 75
           }
         },
         "dayNight": {
-          "timeOfDay": 10.379980000000419,
+          "timeOfDay": 10.332040000000186,
           "phase": "day"
         },
         "codex": {
@@ -3088,11 +3580,11 @@
         },
         "herd": {
           "phase": "success",
-          "elapsed": 10.51640000000003,
+          "elapsed": 9.483300000000026,
           "inside": 11,
           "total": 15,
           "insideRatio": 0.7333333333333333,
-          "successAt": 10.51640000000003,
+          "successAt": 9.483300000000026,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -3103,8 +3595,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -47.481654813823724,
-            "z": 31.229986805327933,
+            "x": -46.32977488826979,
+            "z": 30.582562557514382,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -3117,7 +3609,7 @@
           "herdStatus": {
             "top": 172,
             "bottom": 201,
-            "left": 1095.96875,
+            "left": 1104,
             "right": 1412
           },
           "codexPanel": null,
@@ -3126,7 +3618,7 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+          "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
         }
       },
       "result": {
@@ -3138,14 +3630,14 @@
         "menuText": "最高分 352 ★☆☆ · 最快完成 10 秒",
         "herd": {
           "done": true,
-          "seconds": 10.855,
+          "seconds": 9.809,
           "s": {
             "state": "result",
             "mode": "challenge",
             "pausedFrom": null,
-            "remaining": 162.40040000000002,
-            "elapsed": 17.599599999999974,
-            "score": 674,
+            "remaining": 163.30050000000003,
+            "elapsed": 16.699499999999976,
+            "score": 676,
             "stars": 2,
             "discovered": [
               "silver"
@@ -3155,10 +3647,10 @@
             "result": "success",
             "inputEnabled": false,
             "simulationRunning": false,
-            "simulationTime": 17.599599999999974,
+            "simulationTime": 16.640799999999974,
             "best": {
               "version": 1,
-              "bestScore": 674,
+              "bestScore": 676,
               "bestStars": 2,
               "bestTime": 10
             },
@@ -3172,35 +3664,35 @@
             "challengeHudHidden": false,
             "codexPanelOpen": false,
             "codexToggleText": "图鉴 1/5",
-            "toast": "赶鱼成功！用时 10.5 秒",
-            "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-            "resultBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-            "resultScoreText": "674",
+            "toast": "赶鱼成功！用时 9.5 秒",
+            "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+            "resultBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+            "resultScoreText": "676",
             "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
             "boat": {
-              "x": -48.094705980901956,
-              "z": 32.81898677500885,
-              "speed": 4.195998759996236,
-              "heading": 3.8640056850759144
+              "x": -47.807500749156176,
+              "z": 32.29292357966188,
+              "speed": 4.2108650198888915,
+              "heading": 3.9916363990869574
             },
             "autoTarget": null,
             "keys": [],
             "fishTotal": 90,
             "fishStates": {
-              "fleeing": 13,
-              "recovering": 2,
+              "fleeing": 11,
+              "recovering": 4,
               "pending": 0
             },
             "fishAudit": {
               "violations": 0,
               "stateCounts": {
-                "flee": 13,
-                "recover": 2,
+                "recover": 4,
+                "flee": 11,
                 "school": 75
               }
             },
             "dayNight": {
-              "timeOfDay": 10.379980000000419,
+              "timeOfDay": 10.332040000000186,
               "phase": "day"
             },
             "codex": {
@@ -3273,11 +3765,11 @@
             },
             "herd": {
               "phase": "success",
-              "elapsed": 10.51640000000003,
+              "elapsed": 9.483300000000026,
               "inside": 11,
               "total": 15,
               "insideRatio": 0.7333333333333333,
-              "successAt": 10.51640000000003,
+              "successAt": 9.483300000000026,
               "stay": 20,
               "targetSchoolId": 0,
               "bay": {
@@ -3288,8 +3780,8 @@
                 "rotation": 2.705260340591211
               },
               "anchor": {
-                "x": -47.481654813823724,
-                "z": 31.229986805327933,
+                "x": -46.32977488826979,
+                "z": 30.582562557514382,
                 "baseX": -39,
                 "baseZ": 32,
                 "hold": 20
@@ -3302,7 +3794,7 @@
               "herdStatus": {
                 "top": 172,
                 "bottom": 201,
-                "left": 1095.96875,
+                "left": 1104,
                 "right": 1412
               },
               "codexPanel": null,
@@ -3311,7 +3803,7 @@
             },
             "stored": {
               "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-              "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+              "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
             }
           }
         },
@@ -3319,9 +3811,9 @@
           "state": "result",
           "mode": "challenge",
           "pausedFrom": null,
-          "remaining": 162.40040000000002,
-          "elapsed": 17.599599999999974,
-          "score": 674,
+          "remaining": 163.30050000000003,
+          "elapsed": 16.699499999999976,
+          "score": 676,
           "stars": 2,
           "discovered": [
             "silver"
@@ -3331,10 +3823,10 @@
           "result": "success",
           "inputEnabled": false,
           "simulationRunning": false,
-          "simulationTime": 17.599599999999974,
+          "simulationTime": 16.640799999999974,
           "best": {
             "version": 1,
-            "bestScore": 674,
+            "bestScore": 676,
             "bestStars": 2,
             "bestTime": 10
           },
@@ -3348,35 +3840,35 @@
           "challengeHudHidden": false,
           "codexPanelOpen": false,
           "codexToggleText": "图鉴 1/5",
-          "toast": "赶鱼成功！用时 10.5 秒",
-          "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-          "resultBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-          "resultScoreText": "674",
+          "toast": "赶鱼成功！用时 9.5 秒",
+          "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+          "resultBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+          "resultScoreText": "676",
           "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
           "boat": {
-            "x": -48.094705980901956,
-            "z": 32.81898677500885,
-            "speed": 4.195998759996236,
-            "heading": 3.8640056850759144
+            "x": -47.807500749156176,
+            "z": 32.29292357966188,
+            "speed": 4.2108650198888915,
+            "heading": 3.9916363990869574
           },
           "autoTarget": null,
           "keys": [],
           "fishTotal": 90,
           "fishStates": {
-            "fleeing": 13,
-            "recovering": 2,
+            "fleeing": 11,
+            "recovering": 4,
             "pending": 0
           },
           "fishAudit": {
             "violations": 0,
             "stateCounts": {
-              "flee": 13,
-              "recover": 2,
+              "recover": 4,
+              "flee": 11,
               "school": 75
             }
           },
           "dayNight": {
-            "timeOfDay": 10.379980000000419,
+            "timeOfDay": 10.332040000000186,
             "phase": "day"
           },
           "codex": {
@@ -3449,11 +3941,11 @@
           },
           "herd": {
             "phase": "success",
-            "elapsed": 10.51640000000003,
+            "elapsed": 9.483300000000026,
             "inside": 11,
             "total": 15,
             "insideRatio": 0.7333333333333333,
-            "successAt": 10.51640000000003,
+            "successAt": 9.483300000000026,
             "stay": 20,
             "targetSchoolId": 0,
             "bay": {
@@ -3464,8 +3956,8 @@
               "rotation": 2.705260340591211
             },
             "anchor": {
-              "x": -47.481654813823724,
-              "z": 31.229986805327933,
+              "x": -46.32977488826979,
+              "z": 30.582562557514382,
               "baseX": -39,
               "baseZ": 32,
               "hold": 20
@@ -3478,7 +3970,7 @@
             "herdStatus": {
               "top": 172,
               "bottom": 201,
-              "left": 1095.96875,
+              "left": 1104,
               "right": 1412
             },
             "codexPanel": null,
@@ -3487,16 +3979,16 @@
           },
           "stored": {
             "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-            "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+            "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
           }
         },
         "outcome": {
           "success": true,
           "result": "success",
-          "score": 674,
+          "score": 676,
           "stars": 2,
-          "elapsed": 17.599599999999974,
-          "remaining": 162.40040000000002,
+          "elapsed": 16.699499999999976,
+          "remaining": 163.30050000000003,
           "discovered": [
             "silver"
           ],
@@ -3505,13 +3997,13 @@
         "attempts": [
           {
             "label": "run-4-round-1",
-            "herdSeconds": 10.9,
+            "herdSeconds": 9.8,
             "success": true,
             "result": "success",
-            "score": 674,
+            "score": 676,
             "stars": 2,
-            "elapsed": 17.599599999999974,
-            "remaining": 162.40040000000002,
+            "elapsed": 16.699499999999976,
+            "remaining": 163.30050000000003,
             "discovered": [
               "silver"
             ],
@@ -3520,17 +4012,17 @@
         ],
         "ok": true,
         "expected": {
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
         "best": {
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
         "stored": {
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         }
@@ -3539,6 +4031,7 @@
     {
       "name": "08-reload-persistence",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -3557,7 +4050,7 @@
         "simulationTime": 0,
         "best": {
           "version": 1,
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
@@ -3572,7 +4065,7 @@
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
         "toast": null,
-        "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
+        "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
         "resultBestText": "",
         "resultScoreText": "0",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
@@ -3701,13 +4194,13 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+          "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
         }
       },
       "result": {
         "before": {
           "best": {
-            "bestScore": 674,
+            "bestScore": 676,
             "bestStars": 2,
             "bestTime": 10
           },
@@ -3717,7 +4210,7 @@
         },
         "after": {
           "best": {
-            "bestScore": 674,
+            "bestScore": 676,
             "bestStars": 2,
             "bestTime": 10
           },
@@ -3732,7 +4225,7 @@
   "shots": {
     "menuEmpty": {
       "file": "r6ap-s01-menu-empty.png",
-      "bytes": 557686,
+      "bytes": 557680,
       "width": 1440,
       "height": 900,
       "state": {
@@ -3898,15 +4391,15 @@
     },
     "challengeRediscovery": {
       "file": "r6ap-s03-challenge-rediscovery.png",
-      "bytes": 1023823,
+      "bytes": 1021822,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "challenge",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 172.7001,
-        "elapsed": 7.2999000000000205,
+        "remaining": 172.72519999999997,
+        "elapsed": 7.274800000000018,
         "score": 100,
         "stars": 0,
         "discovered": [
@@ -3917,7 +4410,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 7.2999000000000205,
+        "simulationTime": 7.050100000000013,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -3960,7 +4453,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.86499500000018,
+          "timeOfDay": 9.852505000000157,
           "phase": "day"
         },
         "codex": {
@@ -4077,198 +4570,16 @@
     },
     "result1": {
       "file": "r6ap-s04-result-first-success.png",
-      "bytes": 538524,
+      "bytes": 573234,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "result",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 82.52669999999209,
-        "elapsed": 97.47330000000791,
-        "score": 514,
-        "stars": 1,
-        "discovered": [
-          "silver"
-        ],
-        "herdSuccess": true,
-        "success": true,
-        "result": "success",
-        "inputEnabled": false,
-        "simulationRunning": false,
-        "simulationTime": 97.47330000000791,
-        "best": {
-          "version": 1,
-          "bestScore": 514,
-          "bestStars": 1,
-          "bestTime": 97
-        },
-        "runProgress": {
-          "target": null
-        },
-        "menuVisible": false,
-        "pauseVisible": false,
-        "resultVisible": true,
-        "pauseButtonHidden": true,
-        "challengeHudHidden": false,
-        "codexPanelOpen": false,
-        "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 90.4 秒",
-        "menuBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-        "resultBestText": "最高分 514 ★☆☆ · 最快完成 97 秒",
-        "resultScoreText": "514",
-        "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
-        "boat": {
-          "x": -51.38380123322785,
-          "z": 29.806021331070532,
-          "speed": 0,
-          "heading": -9.203374088014485
-        },
-        "autoTarget": null,
-        "keys": [],
-        "fishTotal": 90,
-        "fishStates": {
-          "fleeing": 9,
-          "recovering": 5,
-          "pending": 0
-        },
-        "fishAudit": {
-          "violations": 0,
-          "stateCounts": {
-            "school": 76,
-            "regroup": 1,
-            "flee": 9,
-            "recover": 4
-          }
-        },
-        "dayNight": {
-          "timeOfDay": 14.373664999999878,
-          "phase": "noon"
-        },
-        "codex": {
-          "mode": "challenge",
-          "discovered": [
-            "silver"
-          ],
-          "count": 1,
-          "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
-          "rows": [
-            {
-              "id": "silver",
-              "name": "银光鱼",
-              "schools": [
-                0,
-                4
-              ],
-              "discovered": true,
-              "label": "银光鱼"
-            },
-            {
-              "id": "yellow",
-              "name": "阳光黄",
-              "schools": [
-                1
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "pink",
-              "name": "珊瑚粉",
-              "schools": [
-                2
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "indigo",
-              "name": "深海靛",
-              "schools": [
-                3
-              ],
-              "discovered": false,
-              "label": "？？？"
-            },
-            {
-              "id": "orange",
-              "name": "余烬橙",
-              "schools": [
-                5
-              ],
-              "discovered": false,
-              "label": "？？？"
-            }
-          ],
-          "ringVisible": false,
-          "ringY": 0.24,
-          "permanent": [
-            "silver"
-          ],
-          "permanentCount": 1,
-          "runDiscovered": [
-            "silver"
-          ]
-        },
-        "herd": {
-          "phase": "success",
-          "elapsed": 90.37340000000655,
-          "inside": 12,
-          "total": 15,
-          "insideRatio": 0.8,
-          "successAt": 90.37340000000655,
-          "stay": 20,
-          "targetSchoolId": 0,
-          "bay": {
-            "x": -49.5,
-            "z": 29,
-            "rx": 8.5,
-            "rz": 3.6,
-            "rotation": 2.705260340591211
-          },
-          "anchor": {
-            "x": -48.565473669301554,
-            "z": 28.097339352430453,
-            "baseX": -39,
-            "baseZ": 32,
-            "hold": 20
-          },
-          "bayRingVisible": true,
-          "buttonDisabled": true
-        },
-        "layout": {
-          "pause": null,
-          "herdStatus": {
-            "top": 172,
-            "bottom": 201,
-            "left": 1095.96875,
-            "right": 1412
-          },
-          "codexPanel": null,
-          "pauseOverHerdStatus": 0,
-          "pauseOverCodexPanel": 0
-        },
-        "stored": {
-          "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":514,\"bestStars\":1,\"bestTime\":97}"
-        }
-      }
-    },
-    "result2": {
-      "file": "r6ap-s05-result-lower-score-faster.png",
-      "bytes": 580488,
-      "width": 1440,
-      "height": 900,
-      "state": {
-        "state": "result",
-        "mode": "challenge",
-        "pausedFrom": null,
-        "remaining": 162.16700000000003,
-        "elapsed": 17.83299999999996,
-        "score": 674,
+        "remaining": 128.13449999999997,
+        "elapsed": 51.865500000000026,
+        "score": 606,
         "stars": 2,
         "discovered": [
           "silver"
@@ -4278,12 +4589,12 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 17.83299999999996,
+        "simulationTime": 24.76590000000024,
         "best": {
           "version": 1,
-          "bestScore": 1000,
-          "bestStars": 3,
-          "bestTime": 17
+          "bestScore": 606,
+          "bestStars": 2,
+          "bestTime": 51
         },
         "runProgress": {
           "target": null
@@ -4295,35 +4606,36 @@
         "challengeHudHidden": false,
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 10.7 秒",
-        "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-        "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
-        "resultScoreText": "674",
+        "toast": "赶鱼成功！用时 17.1 秒",
+        "menuBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+        "resultBestText": "最高分 606 ★★☆ · 最快完成 51 秒",
+        "resultScoreText": "606",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
         "boat": {
-          "x": -48.10715462489022,
-          "z": 33.14391408812881,
-          "speed": 4.203684033897987,
-          "heading": 3.8369863408876017
+          "x": -46.76321742419071,
+          "z": 25.45941853269183,
+          "speed": 0.906867455178661,
+          "heading": 1.1151357303646066
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 12,
-          "recovering": 3,
+          "fleeing": 11,
+          "recovering": 4,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "recover": 3,
-            "flee": 12,
+            "flee": 11,
+            "recover": 1,
+            "regroup": 3,
             "school": 75
           }
         },
         "dayNight": {
-          "timeOfDay": 10.391650000000402,
+          "timeOfDay": 10.738295000000003,
           "phase": "day"
         },
         "codex": {
@@ -4396,11 +4708,11 @@
         },
         "herd": {
           "phase": "success",
-          "elapsed": 10.733200000000005,
+          "elapsed": 17.140900000000126,
           "inside": 11,
           "total": 15,
           "insideRatio": 0.7333333333333333,
-          "successAt": 10.733200000000005,
+          "successAt": 17.140900000000126,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -4411,8 +4723,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -47.87139131966314,
-            "z": 31.48241678414835,
+            "x": -48.13537698328417,
+            "z": 28.460346108562675,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -4434,13 +4746,194 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
+          "challenge": "{\"version\":1,\"bestScore\":606,\"bestStars\":2,\"bestTime\":51}"
+        }
+      }
+    },
+    "result2": {
+      "file": "r6ap-s05-result-lower-score-faster.png",
+      "bytes": 591201,
+      "width": 1440,
+      "height": 900,
+      "state": {
+        "state": "result",
+        "mode": "challenge",
+        "pausedFrom": null,
+        "remaining": 162.91680000000002,
+        "elapsed": 17.083199999999962,
+        "score": 674,
+        "stars": 2,
+        "discovered": [
+          "silver"
+        ],
+        "herdSuccess": true,
+        "success": true,
+        "result": "success",
+        "inputEnabled": false,
+        "simulationRunning": false,
+        "simulationTime": 15.716599999999994,
+        "best": {
+          "version": 1,
+          "bestScore": 1000,
+          "bestStars": 3,
+          "bestTime": 17
+        },
+        "runProgress": {
+          "target": null
+        },
+        "menuVisible": false,
+        "pauseVisible": false,
+        "resultVisible": true,
+        "pauseButtonHidden": true,
+        "challengeHudHidden": false,
+        "codexPanelOpen": false,
+        "codexToggleText": "图鉴 1/5",
+        "toast": "赶鱼成功！用时 8.6 秒",
+        "menuBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+        "resultBestText": "最高分 1000 ★★★ · 最快完成 17 秒",
+        "resultScoreText": "674",
+        "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
+        "boat": {
+          "x": -45.356744709347545,
+          "z": 33.719612060940726,
+          "speed": 4.179661536574688,
+          "heading": 4.244958001468863
+        },
+        "autoTarget": null,
+        "keys": [],
+        "fishTotal": 90,
+        "fishStates": {
+          "fleeing": 11,
+          "recovering": 3,
+          "pending": 0
+        },
+        "fishAudit": {
+          "violations": 0,
+          "stateCounts": {
+            "flee": 11,
+            "recover": 3,
+            "school": 76
+          }
+        },
+        "dayNight": {
+          "timeOfDay": 10.285830000000308,
+          "phase": "day"
+        },
+        "codex": {
+          "mode": "challenge",
+          "discovered": [
+            "silver"
+          ],
+          "count": 1,
+          "total": 5,
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
+          "rows": [
+            {
+              "id": "silver",
+              "name": "银光鱼",
+              "schools": [
+                0,
+                4
+              ],
+              "discovered": true,
+              "label": "银光鱼"
+            },
+            {
+              "id": "yellow",
+              "name": "阳光黄",
+              "schools": [
+                1
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "pink",
+              "name": "珊瑚粉",
+              "schools": [
+                2
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "indigo",
+              "name": "深海靛",
+              "schools": [
+                3
+              ],
+              "discovered": false,
+              "label": "？？？"
+            },
+            {
+              "id": "orange",
+              "name": "余烬橙",
+              "schools": [
+                5
+              ],
+              "discovered": false,
+              "label": "？？？"
+            }
+          ],
+          "ringVisible": false,
+          "ringY": 0.24,
+          "permanent": [
+            "silver"
+          ],
+          "permanentCount": 1,
+          "runDiscovered": [
+            "silver"
+          ]
+        },
+        "herd": {
+          "phase": "success",
+          "elapsed": 8.582200000000023,
+          "inside": 12,
+          "total": 15,
+          "insideRatio": 0.8,
+          "successAt": 8.582200000000023,
+          "stay": 20,
+          "targetSchoolId": 0,
+          "bay": {
+            "x": -49.5,
+            "z": 29,
+            "rx": 8.5,
+            "rz": 3.6,
+            "rotation": 2.705260340591211
+          },
+          "anchor": {
+            "x": -46.008507910801335,
+            "z": 30.983592868479676,
+            "baseX": -39,
+            "baseZ": 32,
+            "hold": 20
+          },
+          "bayRingVisible": true,
+          "buttonDisabled": true
+        },
+        "layout": {
+          "pause": null,
+          "herdStatus": {
+            "top": 172,
+            "bottom": 201,
+            "left": 1104,
+            "right": 1412
+          },
+          "codexPanel": null,
+          "pauseOverHerdStatus": 0,
+          "pauseOverCodexPanel": 0
+        },
+        "stored": {
+          "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
           "challenge": "{\"version\":1,\"bestScore\":1000,\"bestStars\":3,\"bestTime\":17}"
         }
       }
     },
     "resultFailed": {
       "file": "r6ap-s06-result-failed.png",
-      "bytes": 528768,
+      "bytes": 583594,
       "width": 1440,
       "height": 900,
       "state": {
@@ -4448,7 +4941,7 @@
         "mode": "challenge",
         "pausedFrom": null,
         "remaining": 0,
-        "elapsed": 180.00490000002281,
+        "elapsed": 180.00430000001268,
         "score": 100,
         "stars": 0,
         "discovered": [
@@ -4459,7 +4952,7 @@
         "result": "failure",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 179.9883000000228,
+        "simulationTime": 131.26350000000312,
         "best": {
           "version": 1,
           "bestScore": 1000,
@@ -4491,20 +4984,20 @@
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 0,
-          "recovering": 2,
+          "fleeing": 1,
+          "recovering": 0,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "school": 88,
-            "regroup": 2
+            "school": 89,
+            "flee": 1
           }
         },
         "dayNight": {
-          "timeOfDay": 18.49941500000307,
-          "phase": "sunset"
+          "timeOfDay": 16.063175000000072,
+          "phase": "noon"
         },
         "codex": {
           "mode": "challenge",
@@ -4615,16 +5108,16 @@
     },
     "result4": {
       "file": "r6ap-s07-result-higher-score-slower.png",
-      "bytes": 581401,
+      "bytes": 584694,
       "width": 1440,
       "height": 900,
       "state": {
         "state": "result",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 162.40040000000002,
-        "elapsed": 17.599599999999974,
-        "score": 674,
+        "remaining": 163.30050000000003,
+        "elapsed": 16.699499999999976,
+        "score": 676,
         "stars": 2,
         "discovered": [
           "silver"
@@ -4634,10 +5127,10 @@
         "result": "success",
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 17.599599999999974,
+        "simulationTime": 16.640799999999974,
         "best": {
           "version": 1,
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
@@ -4651,35 +5144,35 @@
         "challengeHudHidden": false,
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
-        "toast": "赶鱼成功！用时 10.5 秒",
-        "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-        "resultBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
-        "resultScoreText": "674",
+        "toast": "赶鱼成功！用时 9.5 秒",
+        "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+        "resultBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
+        "resultScoreText": "676",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
         "boat": {
-          "x": -48.094705980901956,
-          "z": 32.81898677500885,
-          "speed": 4.195998759996236,
-          "heading": 3.8640056850759144
+          "x": -47.807500749156176,
+          "z": 32.29292357966188,
+          "speed": 4.2108650198888915,
+          "heading": 3.9916363990869574
         },
         "autoTarget": null,
         "keys": [],
         "fishTotal": 90,
         "fishStates": {
-          "fleeing": 13,
-          "recovering": 2,
+          "fleeing": 11,
+          "recovering": 4,
           "pending": 0
         },
         "fishAudit": {
           "violations": 0,
           "stateCounts": {
-            "flee": 13,
-            "recover": 2,
+            "recover": 4,
+            "flee": 11,
             "school": 75
           }
         },
         "dayNight": {
-          "timeOfDay": 10.379980000000419,
+          "timeOfDay": 10.332040000000186,
           "phase": "day"
         },
         "codex": {
@@ -4752,11 +5245,11 @@
         },
         "herd": {
           "phase": "success",
-          "elapsed": 10.51640000000003,
+          "elapsed": 9.483300000000026,
           "inside": 11,
           "total": 15,
           "insideRatio": 0.7333333333333333,
-          "successAt": 10.51640000000003,
+          "successAt": 9.483300000000026,
           "stay": 20,
           "targetSchoolId": 0,
           "bay": {
@@ -4767,8 +5260,8 @@
             "rotation": 2.705260340591211
           },
           "anchor": {
-            "x": -47.481654813823724,
-            "z": 31.229986805327933,
+            "x": -46.32977488826979,
+            "z": 30.582562557514382,
             "baseX": -39,
             "baseZ": 32,
             "hold": 20
@@ -4781,7 +5274,7 @@
           "herdStatus": {
             "top": 172,
             "bottom": 201,
-            "left": 1095.96875,
+            "left": 1104,
             "right": 1412
           },
           "codexPanel": null,
@@ -4790,13 +5283,13 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+          "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
         }
       }
     },
     "menuAfterReload": {
       "file": "r6ap-s08-menu-after-reload.png",
-      "bytes": 556897,
+      "bytes": 556907,
       "width": 1440,
       "height": 900,
       "state": {
@@ -4816,7 +5309,7 @@
         "simulationTime": 0,
         "best": {
           "version": 1,
-          "bestScore": 674,
+          "bestScore": 676,
           "bestStars": 2,
           "bestTime": 10
         },
@@ -4831,7 +5324,7 @@
         "codexPanelOpen": false,
         "codexToggleText": "图鉴 1/5",
         "toast": null,
-        "menuBestText": "最高分 674 ★★☆ · 最快完成 10 秒",
+        "menuBestText": "最高分 676 ★★☆ · 最快完成 10 秒",
         "resultBestText": "",
         "resultScoreText": "0",
         "pausePanelText": "船只、鱼群、昼夜与计时都已停住。",
@@ -4960,7 +5453,7 @@
         },
         "stored": {
           "codex": "{\"version\":1,\"discovered\":[\"silver\"]}",
-          "challenge": "{\"version\":1,\"bestScore\":674,\"bestStars\":2,\"bestTime\":10}"
+          "challenge": "{\"version\":1,\"bestScore\":676,\"bestStars\":2,\"bestTime\":10}"
         }
       }
     }
@@ -4970,27 +5463,13 @@
   "attempts": [
     {
       "label": "run-1-round-1",
-      "herdSeconds": 172.3,
-      "success": false,
-      "result": "failure",
-      "score": 100,
-      "stars": 0,
-      "elapsed": 180.00480000002503,
-      "remaining": 0,
-      "discovered": [
-        "silver"
-      ],
-      "herdSuccess": false
-    },
-    {
-      "label": "run-1-round-2",
-      "herdSeconds": 90.7,
+      "herdSeconds": 42.4,
       "success": true,
       "result": "success",
-      "score": 514,
-      "stars": 1,
-      "elapsed": 97.47330000000791,
-      "remaining": 82.52669999999209,
+      "score": 606,
+      "stars": 2,
+      "elapsed": 51.865500000000026,
+      "remaining": 128.13449999999997,
       "discovered": [
         "silver"
       ],
@@ -4998,13 +5477,13 @@
     },
     {
       "label": "run-2-round-1",
-      "herdSeconds": 11,
+      "herdSeconds": 9,
       "success": true,
       "result": "success",
       "score": 674,
       "stars": 2,
-      "elapsed": 17.83299999999996,
-      "remaining": 162.16700000000003,
+      "elapsed": 17.083199999999962,
+      "remaining": 162.91680000000002,
       "discovered": [
         "silver"
       ],
@@ -5016,7 +5495,7 @@
       "result": "failure",
       "score": 100,
       "stars": 0,
-      "elapsed": 180.00490000002281,
+      "elapsed": 180.00430000001268,
       "remaining": 0,
       "discovered": [
         "silver"
@@ -5025,13 +5504,13 @@
     },
     {
       "label": "run-4-round-1",
-      "herdSeconds": 10.9,
+      "herdSeconds": 9.8,
       "success": true,
       "result": "success",
-      "score": 674,
+      "score": 676,
       "stars": 2,
-      "elapsed": 17.599599999999974,
-      "remaining": 162.40040000000002,
+      "elapsed": 16.699499999999976,
+      "remaining": 163.30050000000003,
       "discovered": [
         "silver"
       ],
@@ -5043,10 +5522,10 @@
       "name": "run-1-first-success",
       "success": true,
       "result": "success",
-      "score": 514,
-      "stars": 1,
-      "elapsed": 97.47330000000791,
-      "remaining": 82.52669999999209,
+      "score": 606,
+      "stars": 2,
+      "elapsed": 51.865500000000026,
+      "remaining": 128.13449999999997,
       "discovered": [
         "silver"
       ],
@@ -5058,8 +5537,8 @@
       "result": "success",
       "score": 674,
       "stars": 2,
-      "elapsed": 17.83299999999996,
-      "remaining": 162.16700000000003,
+      "elapsed": 17.083199999999962,
+      "remaining": 162.91680000000002,
       "discovered": [
         "silver"
       ],
@@ -5071,7 +5550,7 @@
       "result": "failure",
       "score": 100,
       "stars": 0,
-      "elapsed": 180.00490000002281,
+      "elapsed": 180.00430000001268,
       "remaining": 0,
       "discovered": [
         "silver"
@@ -5082,10 +5561,10 @@
       "name": "run-4-higher-score-slower",
       "success": true,
       "result": "success",
-      "score": 674,
+      "score": 676,
       "stars": 2,
-      "elapsed": 17.599599999999974,
-      "remaining": 162.40040000000002,
+      "elapsed": 16.699499999999976,
+      "remaining": 163.30050000000003,
       "discovered": [
         "silver"
       ],
@@ -5093,7 +5572,7 @@
     }
   ],
   "expectedBest": {
-    "bestScore": 674,
+    "bestScore": 676,
     "bestStars": 2,
     "bestTime": 10
   }

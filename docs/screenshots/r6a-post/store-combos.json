@@ -1,10 +1,10 @@
 {
   "tag": "store-combos",
-  "capturedAt": "2026-12-26T05:25:46.855Z",
+  "capturedAt": "2026-12-26T07:02:29.367Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-post-store-1798262746857",
+    "url": "http://127.0.0.1:5195/?r6a-post-store-1798268549369",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-C-R4uNkV.js"
+      "http://127.0.0.1:5195/assets/index-Bku2AIlC.js"
     ],
     "storedKeys": []
   },
@@ -22,6 +22,7 @@
     {
       "name": "c1-production-menu-matches-stored-records",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -347,6 +348,7 @@
     {
       "name": "c2-combos-with-real-modules-and-localStorage",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -982,6 +984,7 @@
     {
       "name": "c3-corrupt-saves-recover-safely",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "menu",
@@ -1505,7 +1508,7 @@
   "shots": {
     "menuSeededBest": {
       "file": "r6ap-c01-menu-seeded-best.png",
-      "bytes": 556970,
+      "bytes": 556964,
       "width": 1440,
       "height": 900,
       "state": {

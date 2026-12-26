@@ -1,10 +1,10 @@
 {
   "tag": "freeze-env",
-  "capturedAt": "2026-12-26T05:26:11.875Z",
+  "capturedAt": "2026-12-26T07:02:56.764Z",
   "baseUrl": "http://127.0.0.1:5195/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5195/?r6a-post-freeze-1798262771877",
+    "url": "http://127.0.0.1:5195/?r6a-post-freeze-1798268576766",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "targetFps": 60,
     "meshes": 205,
     "scriptSrc": [
-      "http://127.0.0.1:5195/assets/index-C-R4uNkV.js"
+      "http://127.0.0.1:5195/assets/index-Bku2AIlC.js"
     ],
     "storedKeys": []
   },
@@ -22,6 +22,7 @@
     {
       "name": "freeRoam-paused-environment-frozen",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "paused",
@@ -37,7 +38,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5165999999999995,
+        "simulationTime": 1.3001999999999991,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -80,7 +81,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.575830000000021,
+          "timeOfDay": 9.565010000000003,
           "phase": "day"
         },
         "codex": {
@@ -90,7 +91,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6066399999999998,
+          "progress": 0.5200799999999997,
           "rows": [
             {
               "id": "silver",
@@ -185,44 +186,44 @@
       },
       "result": {
         "before": {
-          "sha256": "81bd9b348ae9953fc752c9b207c4125ffc51f082e1c76be40fcc44974327f609",
-          "bytes": 27713,
+          "sha256": "e29f464a1f82be1dd544927d2714916c8c164ee795fe64735a459b16d5a1d357",
+          "bytes": 27661,
           "brief": {
-            "ambientTime": 1.5165999999999995,
+            "ambientTime": 1.3001999999999991,
             "gull0": [
-              -49.239483656321404,
-              8.201744710523698,
-              22.554628867894756,
-              8.519940338064655
+              -48.99409906568905,
+              8.295591962100138,
+              21.724597620231346,
+              7.3946603380646545
             ],
             "turtle0": [
-              24.91048639986778,
-              -1.3293828867697013,
-              33.82887622306267
+              25.014815896943734,
+              -1.3216336727295754,
+              33.77161931646041
             ],
-            "timeOfDay": 9.575830000000021,
+            "timeOfDay": 9.565010000000003,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "after": {
-          "sha256": "81bd9b348ae9953fc752c9b207c4125ffc51f082e1c76be40fcc44974327f609",
-          "bytes": 27713,
+          "sha256": "e29f464a1f82be1dd544927d2714916c8c164ee795fe64735a459b16d5a1d357",
+          "bytes": 27661,
           "brief": {
-            "ambientTime": 1.5165999999999995,
+            "ambientTime": 1.3001999999999991,
             "gull0": [
-              -49.239483656321404,
-              8.201744710523698,
-              22.554628867894756,
-              8.519940338064655
+              -48.99409906568905,
+              8.295591962100138,
+              21.724597620231346,
+              7.3946603380646545
             ],
             "turtle0": [
-              24.91048639986778,
-              -1.3293828867697013,
-              33.82887622306267
+              25.014815896943734,
+              -1.3216336727295754,
+              33.77161931646041
             ],
-            "timeOfDay": 9.575830000000021,
+            "timeOfDay": 9.565010000000003,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -233,6 +234,7 @@
     {
       "name": "freeRoam-resumed-environment-moves-again",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "freeRoam",
@@ -248,7 +250,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 2.9499999999999984,
+        "simulationTime": 2.0836000000000006,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -291,7 +293,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.647500000000056,
+          "timeOfDay": 9.604180000000005,
           "phase": "day"
         },
         "codex": {
@@ -299,9 +301,9 @@
           "discovered": [],
           "count": 0,
           "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.8334400000000002,
           "rows": [
             {
               "id": "silver",
@@ -350,7 +352,7 @@
               "label": "？？？"
             }
           ],
-          "ringVisible": false,
+          "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
           "permanentCount": 0,
@@ -401,22 +403,22 @@
       },
       "result": {
         "resumed": {
-          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
-          "bytes": 27692,
+          "sha256": "e5e5060b45f1058119425df2e24c1079fe14b9feb9795d3399306ae1fae4b77d",
+          "bytes": 27697,
           "brief": {
-            "ambientTime": 2.9499999999999984,
+            "ambientTime": 2.0836000000000006,
             "gull0": [
-              -51.81753269147314,
-              7.471681462359682,
-              27.63920338041839,
-              15.97362033806465
+              -50.04093442238423,
+              7.919548594940184,
+              24.67511825539649,
+              11.46834033806466
             ],
             "turtle0": [
-              24.164720776253585,
-              -1.3746076847706201,
-              34.07394681042381
+              24.625217151453228,
+              -1.349668664289627,
+              33.95434220254636
             ],
-            "timeOfDay": 9.647500000000056,
+            "timeOfDay": 9.604180000000005,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -427,6 +429,7 @@
     {
       "name": "freeRoam-paused-again-still-frozen",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "paused",
@@ -442,7 +445,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 2.9499999999999984,
+        "simulationTime": 2.0836000000000006,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -485,7 +488,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.647500000000056,
+          "timeOfDay": 9.604180000000005,
           "phase": "day"
         },
         "codex": {
@@ -493,9 +496,9 @@
           "discovered": [],
           "count": 0,
           "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.8334400000000002,
           "rows": [
             {
               "id": "silver",
@@ -544,7 +547,7 @@
               "label": "？？？"
             }
           ],
-          "ringVisible": false,
+          "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
           "permanentCount": 0,
@@ -590,44 +593,44 @@
       },
       "result": {
         "againA": {
-          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
-          "bytes": 27692,
+          "sha256": "e5e5060b45f1058119425df2e24c1079fe14b9feb9795d3399306ae1fae4b77d",
+          "bytes": 27697,
           "brief": {
-            "ambientTime": 2.9499999999999984,
+            "ambientTime": 2.0836000000000006,
             "gull0": [
-              -51.81753269147314,
-              7.471681462359682,
-              27.63920338041839,
-              15.97362033806465
+              -50.04093442238423,
+              7.919548594940184,
+              24.67511825539649,
+              11.46834033806466
             ],
             "turtle0": [
-              24.164720776253585,
-              -1.3746076847706201,
-              34.07394681042381
+              24.625217151453228,
+              -1.349668664289627,
+              33.95434220254636
             ],
-            "timeOfDay": 9.647500000000056,
+            "timeOfDay": 9.604180000000005,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "againB": {
-          "sha256": "6ae29306f95933cbe43fe0e5be7bafbf59ab92424881bee5920d39d591e778d0",
-          "bytes": 27692,
+          "sha256": "e5e5060b45f1058119425df2e24c1079fe14b9feb9795d3399306ae1fae4b77d",
+          "bytes": 27697,
           "brief": {
-            "ambientTime": 2.9499999999999984,
+            "ambientTime": 2.0836000000000006,
             "gull0": [
-              -51.81753269147314,
-              7.471681462359682,
-              27.63920338041839,
-              15.97362033806465
+              -50.04093442238423,
+              7.919548594940184,
+              24.67511825539649,
+              11.46834033806466
             ],
             "turtle0": [
-              24.164720776253585,
-              -1.3746076847706201,
-              34.07394681042381
+              24.625217151453228,
+              -1.349668664289627,
+              33.95434220254636
             ],
-            "timeOfDay": 9.647500000000056,
+            "timeOfDay": 9.604180000000005,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -638,13 +641,14 @@
     {
       "name": "challenge-paused-environment-frozen",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "paused",
         "mode": "challenge",
         "pausedFrom": "challenge",
-        "remaining": 178.48329999999999,
-        "elapsed": 1.5167000000000017,
+        "remaining": 178.6,
+        "elapsed": 1.4000000000000004,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -653,7 +657,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 1.5167000000000017,
+        "simulationTime": 1.0750000000000004,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -661,7 +665,7 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 1.5167000000000017,
+          "0": 1.0750000000000004,
           "target": 0
         },
         "menuVisible": false,
@@ -697,7 +701,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.575835000000039,
+          "timeOfDay": 9.553749999999996,
           "phase": "day"
         },
         "codex": {
@@ -707,7 +711,7 @@
           "total": 5,
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6066800000000007,
+          "progress": 0.43000000000000016,
           "rows": [
             {
               "id": "silver",
@@ -802,44 +806,44 @@
       },
       "result": {
         "before": {
-          "sha256": "ec7c28f4006fe725239f09d24215160ac3c0b2b70a443b96ecd31d0fe580f86f",
-          "bytes": 27672,
+          "sha256": "2887800e2d16f1d5d3bb4113e049fab45633622f1cc473b9b5180d25b3e0a1c2",
+          "bytes": 27696,
           "brief": {
-            "ambientTime": 1.5167000000000017,
+            "ambientTime": 1.0750000000000004,
             "gull0": [
-              -49.23960400815241,
-              8.201699103131341,
-              22.55500930061705,
-              8.520460338064668
+              -48.770713816005475,
+              8.381458367896062,
+              20.851984025056055,
+              6.223620338064661
             ],
             "turtle0": [
-              24.910437557510278,
-              -1.3293864983991615,
-              33.828901509899445
+              25.120314593033676,
+              -1.313806416048304,
+              33.706749569710766
             ],
-            "timeOfDay": 9.575835000000039,
+            "timeOfDay": 9.553749999999996,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "after": {
-          "sha256": "ec7c28f4006fe725239f09d24215160ac3c0b2b70a443b96ecd31d0fe580f86f",
-          "bytes": 27672,
+          "sha256": "2887800e2d16f1d5d3bb4113e049fab45633622f1cc473b9b5180d25b3e0a1c2",
+          "bytes": 27696,
           "brief": {
-            "ambientTime": 1.5167000000000017,
+            "ambientTime": 1.0750000000000004,
             "gull0": [
-              -49.23960400815241,
-              8.201699103131341,
-              22.55500930061705,
-              8.520460338064668
+              -48.770713816005475,
+              8.381458367896062,
+              20.851984025056055,
+              6.223620338064661
             ],
             "turtle0": [
-              24.910437557510278,
-              -1.3293864983991615,
-              33.828901509899445
+              25.120314593033676,
+              -1.313806416048304,
+              33.706749569710766
             ],
-            "timeOfDay": 9.575835000000039,
+            "timeOfDay": 9.553749999999996,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -850,13 +854,14 @@
     {
       "name": "challenge-resumed-environment-moves-again",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "challenge",
         "mode": "challenge",
         "pausedFrom": null,
-        "remaining": 177.0501,
-        "elapsed": 2.9499000000000044,
+        "remaining": 177.0334,
+        "elapsed": 2.9666000000000032,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -865,7 +870,7 @@
         "result": null,
         "inputEnabled": true,
         "simulationRunning": true,
-        "simulationTime": 2.9499000000000044,
+        "simulationTime": 2.1086999999999976,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -873,8 +878,8 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.7499999999999964,
-          "target": null
+          "0": 2.1086999999999976,
+          "target": 0
         },
         "menuVisible": false,
         "pauseVisible": false,
@@ -909,7 +914,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.647495000000076,
+          "timeOfDay": 9.605434999999988,
           "phase": "day"
         },
         "codex": {
@@ -917,9 +922,9 @@
           "discovered": [],
           "count": 0,
           "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.843479999999999,
           "rows": [
             {
               "id": "silver",
@@ -968,7 +973,7 @@
               "label": "？？？"
             }
           ],
-          "ringVisible": false,
+          "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
           "permanentCount": 0,
@@ -1019,22 +1024,22 @@
       },
       "result": {
         "resumed": {
-          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
-          "bytes": 27695,
+          "sha256": "e8751bd6a013e0f88b2da3fe304483567b1b878d7c1040b9ebdf4972056ca2c2",
+          "bytes": 27708,
           "brief": {
-            "ambientTime": 2.9499000000000044,
+            "ambientTime": 2.1086999999999976,
             "gull0": [
-              -51.81727918767702,
-              7.471729039328114,
-              27.638892419278072,
-              15.97310033806468
+              -50.08220899002309,
+              7.906323634011531,
+              24.76656854568558,
+              11.598860338064645
             ],
             "turtle0": [
-              24.164775097452555,
-              -1.374605618624482,
-              34.073938196055465
+              24.612240452683466,
+              -1.3505329021029122,
+              33.95905206601532
             ],
-            "timeOfDay": 9.647495000000076,
+            "timeOfDay": 9.605434999999988,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
@@ -1045,13 +1050,14 @@
     {
       "name": "challenge-paused-again-still-frozen",
       "ok": true,
+      "judged": true,
       "errors": [],
       "state": {
         "state": "paused",
         "mode": "challenge",
         "pausedFrom": "challenge",
-        "remaining": 177.0501,
-        "elapsed": 2.9499000000000044,
+        "remaining": 177.0085,
+        "elapsed": 2.991500000000001,
         "score": 0,
         "stars": 0,
         "discovered": [],
@@ -1060,7 +1066,7 @@
         "result": null,
         "inputEnabled": false,
         "simulationRunning": false,
-        "simulationTime": 2.9499000000000044,
+        "simulationTime": 2.1335999999999955,
         "best": {
           "version": 1,
           "bestScore": 0,
@@ -1068,8 +1074,8 @@
           "bestTime": null
         },
         "runProgress": {
-          "0": 0.7499999999999964,
-          "target": null
+          "0": 2.1335999999999955,
+          "target": 0
         },
         "menuVisible": false,
         "pauseVisible": true,
@@ -1104,7 +1110,7 @@
           }
         },
         "dayNight": {
-          "timeOfDay": 9.647495000000076,
+          "timeOfDay": 9.606679999999987,
           "phase": "day"
         },
         "codex": {
@@ -1112,9 +1118,9 @@
           "discovered": [],
           "count": 0,
           "total": 5,
-          "targetSchoolId": null,
-          "targetSpeciesId": null,
-          "progress": 0,
+          "targetSchoolId": 0,
+          "targetSpeciesId": "silver",
+          "progress": 0.8534399999999982,
           "rows": [
             {
               "id": "silver",
@@ -1163,7 +1169,7 @@
               "label": "？？？"
             }
           ],
-          "ringVisible": false,
+          "ringVisible": true,
           "ringY": 0.24,
           "permanent": [],
           "permanentCount": 0,
@@ -1209,44 +1215,44 @@
       },
       "result": {
         "againA": {
-          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
-          "bytes": 27695,
+          "sha256": "3b63f6fbe0bd050271b477efb4d90948169605c780c5b29f316f7ab644275f47",
+          "bytes": 27722,
           "brief": {
-            "ambientTime": 2.9499000000000044,
+            "ambientTime": 2.1335999999999955,
             "gull0": [
-              -51.81727918767702,
-              7.471729039328114,
-              27.638892419278072,
-              15.97310033806468
+              -50.12372103421495,
+              7.893175010085618,
+              24.857135076302995,
+              11.728340338064635
             ],
             "turtle0": [
-              24.164775097452555,
-              -1.374605618624482,
-              34.073938196055465
+              24.599341239171018,
+              -1.351385127708286,
+              33.963652373762535
             ],
-            "timeOfDay": 9.647495000000076,
+            "timeOfDay": 9.606679999999987,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
           }
         },
         "againB": {
-          "sha256": "340a505d9e3386ec262eaef78740d0a258a079b0c962f7d83699a1343e0aadf7",
-          "bytes": 27695,
+          "sha256": "3b63f6fbe0bd050271b477efb4d90948169605c780c5b29f316f7ab644275f47",
+          "bytes": 27722,
           "brief": {
-            "ambientTime": 2.9499000000000044,
+            "ambientTime": 2.1335999999999955,
             "gull0": [
-              -51.81727918767702,
-              7.471729039328114,
-              27.638892419278072,
-              15.97310033806468
+              -50.12372103421495,
+              7.893175010085618,
+              24.857135076302995,
+              11.728340338064635
             ],
             "turtle0": [
-              24.164775097452555,
-              -1.374605618624482,
-              34.073938196055465
+              24.599341239171018,
+              -1.351385127708286,
+              33.963652373762535
             ],
-            "timeOfDay": 9.647495000000076,
+            "timeOfDay": 9.606679999999987,
             "sunElevation": 37.72027922491039,
             "fireflies": 24,
             "jellyfish": 4
