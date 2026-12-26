@@ -224,4 +224,8 @@
 
 ## 9. 合并与推送
 
-（待合并后补入：ff-only 合并、推送、最终 SHA、工作区核对。）
+- **合并方式**：`feature/r6b-audio-feedback` → `main` **ff-only 快进**（`d67ce7d..5556a07`），无 merge commit、无冲突、无 force push。
+- **推送**：`git push origin main`（`d67ce7d..5556a07  main -> main`）与 `git push origin feature/r6b-audio-feedback`（新分支）。
+- **合并后在 `main` 核对**：`npm test` 371/371、`npm run build` 成功（`index-C960DpR8.js` 193.62 kB / gzip 68.74 kB、`index-BRo0UnCd.css` 10.82 kB）；`main` = `origin/main` = `5556a07b70f438384c623eb75af44d87346c1a41`，工作区干净。
+- 本次合并后追加的一份文档提交只更新本报告 §9（记录合并与最终 SHA），不改代码/测试/证据；当前 `origin/main` 以该文档提交为准（通过 `git log -1` 查看）。
+- 阶段结束，**未启动 R6-C**；R6-B 完成并推送后等待 GPT 独立审查，负责人需完成人工声音试听（§6）。
