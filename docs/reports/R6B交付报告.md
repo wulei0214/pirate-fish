@@ -99,7 +99,7 @@
 | 步 | 内容 | 结果 |
 |---|---|---|
 | 01 | 开启声音 + 进自由巡航 | PASS |
-| 02 | 真实赶鱼（点击航行，0 号鱼群 → 浅湾）成功：`herdPlayed=true`（成功局 elapsed 约 211 秒，inside=11） | PASS |
+| 02 | 真实赶鱼（点击航行，0 号鱼群 → 浅湾）成功：`herdPlayed=true`（本次成功局 elapsed 约 90 秒，inside=7；不同次运行机器人耗时不同） | PASS |
 | 03 | 1.5 秒后：`herdPlayed` 仍 true，osc/gain 创建数不变（不重复播） | PASS |
 
 （说明：`02` 成功局单次跑约 211 秒；赶鱼机器人策略来自 R6-A，不参与产品逻辑。）
@@ -109,7 +109,7 @@
 | 步 | 内容 | 结果 |
 |---|---|---|
 | 1 | 挑战中原地观察发现 0 号鱼群（discovered 1） | PASS |
-| 2 | 真实点击赶鱼（55.5 秒成功，remaining 121.9）：`state=result`、`result=success`、`challengeResultPlayed='success'`、`herdPlayed=false`（挑战内不额外播赶鱼音） | PASS |
+| 2 | 真实点击赶鱼成功（本次 172.6 秒，remaining 4.8）：`state=result`、`result=success`、`challengeResultPlayed='success'`、`herdPlayed=false`（挑战内不额外播赶鱼音） | PASS |
 
 > 说明：早期脚本在挑战里观察 1 号群后赶鱼，因超时变成 failure；改为 R6-A 的出生点观察 + 0 号群赶鱼后 55.5 秒成功。失败局的 `failure` 音已在 B-06 验证；成功音在这次真实成功局验证。
 
@@ -165,7 +165,7 @@
 
 1. **人工试听未做**：真实听感（音量是否合适、是否刺耳、是否自然）必须由负责人实听；AI 与 Reviewer 未做音质签署。
 2. 浏览器取证为无头 Chrome（真实 GPU），无可见窗口、无真机/触控/移动端、无录屏；可见窗口冒烟建议由负责人在试听时一并做。
-3. 自由巡航赶鱼成功音的浏览器取证单次约 211 秒，挑战成功音约 55.5 秒；受机器人策略效率影响，不保证任意一次运行都在 180 秒内完成——这是脚本策略问题，不是产品规则问题。
+3. 赶鱼成功的浏览器取证耗时随运行波动（本次自由巡航约 90 秒，挑战约 172.6 秒；早先一次 55.5 秒）；受机器人策略效率影响，不保证任意一次运行都在 180 秒内完成——这是脚本策略问题，不是产品规则问题。
 4. 声音开关在顶栏 `#sound-toggle` 与菜单/暂停/结算面板各一个入口，共用状态；没有独立设置页（按任务书“不增加复杂设置页”）。顶栏按钮在窄屏下的位置未做专门多视口布局取证（沿用现有 `reset-button` 样式与布局）。
 5. 调试接口（`window.__pirateGame` 的 `getAudioState/toggleAudio/setAudioMuted/activateAudioFromGesture/getObservationState` 等）随生产构建暴露，沿用既有做法未收紧。
 6. 观察中断提示沿用现有 `toast` 样式与 3.6 秒时长；同屏多次中断会在同一次 toast 中覆盖显示（单次中断只提示一次），未做队列。
