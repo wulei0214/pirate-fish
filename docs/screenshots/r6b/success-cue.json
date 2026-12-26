@@ -1,7 +1,7 @@
 {
   "tag": "R6-B-part4-success",
   "environment": {
-    "url": "http://127.0.0.1:5197/?r6b-success-1798293935087",
+    "url": "http://127.0.0.1:5197/?r6b-success-1798297993961",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -9,7 +9,7 @@
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "quality": "high",
     "scriptSrc": [
-      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+      "http://127.0.0.1:5197/assets/index-C960DpR8.js"
     ]
   },
   "steps": [
@@ -56,7 +56,7 @@
         "session": {
           "state": "result",
           "mode": "challenge",
-          "remaining": 4.8,
+          "remaining": 165.6,
           "discovered": 1,
           "herdSuccess": true,
           "result": "success",
@@ -69,19 +69,19 @@
           "masterGain": 0,
           "engine": {
             "active": false,
-            "frequency": 42,
+            "frequency": 113.97149528113174,
             "gain": 0
           }
         },
         "herd": {
           "phase": "success",
-          "inside": 11,
-          "elapsed": 172.5746000000206
+          "inside": 12,
+          "elapsed": 11.796099999999976
         },
         "boat": {
-          "x": -50.41122624247025,
-          "z": 29.235011963131683,
-          "speed": 0
+          "x": -48.87148186623951,
+          "z": 32.70581754498204,
+          "speed": 4.261470115330169
         }
       }
     }

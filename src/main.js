@@ -295,6 +295,8 @@ function beginHerd() {
   if (!fishSystem || activeHerd().phase !== 'idle' || !isInputEnabled(session)) return;
   const target = activeHerd();
   startHerd(target);
+  // 新一次赶鱼开始：允许这一次的真实 herd-success 再播一次成功音（同一次事件仍只播一次）。
+  audio?.resetHerdCue?.();
   fishSystem.setHerdSchool(HERD_TARGET_SCHOOL);
 }
 
@@ -1094,7 +1096,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // R6-B：页面卸载时释放音频（一个页面只用一个 AudioContext）。
-addEventListener('pagehide', () => audio?.dispose?.());
+addEventListener('pagehide', event => { if (!event.persisted) audio?.dispose?.(); });
 addEventListener('beforeunload', () => audio?.dispose?.());
 
 start();

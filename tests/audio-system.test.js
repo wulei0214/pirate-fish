@@ -118,6 +118,7 @@ test('a saved enabled preference never bypasses the first user gesture on reload
 
 test('a user gesture creates exactly one AudioContext and resume failure degrades to muted', async () => {
   const good = makeSystem();
+  good.system.setMuted(false); // 用户明确开启后，手势才创建 AudioContext
   assert.equal(good.system.activateFromGesture(), true);
   good.system.activateFromGesture();
   good.system.activateFromGesture();
@@ -136,6 +137,22 @@ test('a user gesture creates exactly one AudioContext and resume failure degrade
   assert.equal(state.error, 'resume:NotAllowedError');
   assert.equal(state.contextCreated, true);
   assert.equal(state.contextState, 'suspended');
+  // 用户明确保存的开启偏好不被一次 resume 失败覆盖（只做运行时静音降级）。
+  assert.equal(JSON.parse(bad.storage.map.get('haidao.audio.v1')).enabled, true);
+});
+
+test('a gesture with sound muted never enables sound, creates a context or writes storage', () => {
+  const { system, fake, storage } = makeSystem();
+  assert.equal(system.activateFromGesture(), false, 'muted: activation is a no-op');
+  assert.equal(system.isMuted(), true);
+  assert.equal(fake.stats.contexts, 0, 'no AudioContext for a muted user');
+  assert.equal(storage.map.size, 0, 'no preference written');
+
+  // 保存的偏好是开启、但运行时被静音（例如 resume 失败降级）时，手势会重新尝试恢复。
+  const storage2 = memoryStorage({ 'haidao.audio.v1': JSON.stringify({ version: 1, enabled: true }) });
+  const second = makeSystem({ storage: storage2 });
+  assert.equal(second.system.activateFromGesture(), true);
+  assert.equal(second.fake.stats.contexts, 1);
 });
 
 test('toggling sound from a gesture persists the preference and does not touch other keys', () => {
@@ -224,6 +241,8 @@ test('discovery plays a soft rising cue once per species; herd/challenge results
   assert.ok(fake.stats.oscillators > oscBefore, 'discovery uses short oscillators');
   assert.equal(system.playHerdSuccess(), true);
   assert.equal(system.playHerdSuccess(), false, 'herd success is a one-shot');
+  system.resetHerdCue();
+  assert.equal(system.playHerdSuccess(), true, 'a later herd attempt in the same run can play again');
   assert.equal(system.playChallengeSuccess(), true);
   assert.equal(system.playChallengeSuccess(), false);
   assert.equal(system.playChallengeFailure(), true);

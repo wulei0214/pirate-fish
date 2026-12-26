@@ -166,8 +166,8 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     try {
       if (typeof param.cancelScheduledValues === 'function') param.cancelScheduledValues(currentTime());
       if (typeof param.setTargetAtTime === 'function') {
+        // 只安排平滑过渡；不要再写 param.value（那会按规范立刻跳到目标值，抵消淡入淡出）。
         param.setTargetAtTime(value, currentTime(), constant);
-        param.value = value;
       }
       else param.value = value;
     } catch {
@@ -298,11 +298,9 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
 
   function activateFromGesture() {
     if (disposed) return false;
-    if (!enabled) {
-      // 手勢打开：setMuted(false) 后再激活
-      enabled = true;
-      persist();
-    }
+    // 只有用户已经在声音开关处明确开启（enabled=true）才允许创建/恢复 AudioContext。
+    // 静音时这里什么都不做：进入自由巡航/挑战/重开/继续都不会自动打开声音、不会建 context、不写存储。
+    if (!enabled) return false;
     const ctx = ensureContext();
     if (!ctx) return false;
     try {
@@ -321,8 +319,8 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
         }).catch(e => {
           error = 'resume:' + String(e?.name ?? e?.message ?? '');
           state.error = error;
+          // 安全降级：运行时静音，但保留用户明确保存的开启偏好（下次手势可再尝试恢复）。
           enabled = false;
-          persist();
           state.enabled = false;
           state.masterGain = 0;
           if (master) setParam(master.gain, 0, 0.02);
@@ -336,8 +334,8 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     } catch (e) {
       error = 'resume:' + String(e?.name ?? e?.message ?? '');
       state.error = error;
+      // 同上：不覆盖已保存的偏好。
       enabled = false;
-      persist();
       state.enabled = false;
       return false;
     }
@@ -440,6 +438,12 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     return ok;
   }
 
+  // 自由巡航里鱼群会 20 秒后归队、可以再次赶鱼：新一次赶鱼开始时重置去重标记。
+  // 同一次 herd-success 事件仍只会播一次（连续两次调用第二次返回 false）。
+  function resetHerdCue() {
+    state.herdPlayed = false;
+  }
+
   function playChallengeSuccess() {
     if (state.challengeResultPlayed === 'success') return false;
     if (!canPlayResultCue()) return false;
@@ -501,6 +505,7 @@ export function createAudioSystem({ audioContextFactory, storage, now } = {}) {
     playSplash,
     playDiscovery,
     playHerdSuccess,
+    resetHerdCue,
     playChallengeSuccess,
     playChallengeFailure,
     startRun,

@@ -37,7 +37,11 @@ export function createObservationMonitor() {
     const targetLost = after.targetSchoolId == null;
     const targetChanged = after.targetSchoolId != null && after.targetSchoolId !== before.targetSchoolId;
     const decaying = typeof after.progress === 'number' && after.progress < before.progress - 1e-9;
-    if (!targetLost && !targetChanged) return null;
+    if (!targetLost && !targetChanged) {
+      // 观察正常继续（含被中断后重新稳定在某个目标上）：为下一次独立中断重新武装提示。
+      announced = false;
+      return null;
+    }
     if (after.targetSchoolId == null && !decaying && after.progress > 0.02) return null;
     if (announced) return null;
     announced = true;

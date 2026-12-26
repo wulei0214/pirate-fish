@@ -1,7 +1,7 @@
 {
   "tag": "R6-B-perf",
   "environment": {
-    "url": "http://127.0.0.1:5197/?r6b-perf-1798293492295",
+    "url": "http://127.0.0.1:5197/?r6b-perf-1798297949100",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -9,17 +9,17 @@
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "quality": "high",
     "scriptSrc": [
-      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+      "http://127.0.0.1:5197/assets/index-C960DpR8.js"
     ]
   },
   "metrics": {
     "menu-muted": {
-      "fps": 106.63,
-      "p95": 15.2,
-      "max": 20.7,
+      "fps": 113.9,
+      "p95": 12,
+      "max": 20.8,
       "over25": 0,
-      "samples": 322,
-      "frames": 189,
+      "samples": 343,
+      "frames": 188,
       "programs": 47,
       "audio": {
         "enabled": false,
@@ -35,15 +35,15 @@
         "activeSplash": 0,
         "masterGain": 0
       },
-      "fpsFramesBased": 60.33
+      "fpsFramesBased": 60
     },
     "freeRoam-muted": {
-      "fps": 113.58,
-      "p95": 9.3,
-      "max": 125.8,
+      "fps": 114.26,
+      "p95": 8.6,
+      "max": 125,
       "over25": 1,
-      "samples": 341,
-      "frames": 399,
+      "samples": 344,
+      "frames": 395,
       "programs": 48,
       "audio": {
         "enabled": false,
@@ -61,15 +61,15 @@
         "herdPlayed": false,
         "challengeResultPlayed": null
       },
-      "fpsFramesBased": 58
+      "fpsFramesBased": 58.33
     },
     "freeRoam-audio-on-driving": {
-      "fps": 113.98,
-      "p95": 10.5,
-      "max": 25.1,
-      "over25": 1,
-      "samples": 343,
-      "frames": 613,
+      "fps": 94.31,
+      "p95": 20.6,
+      "max": 20.7,
+      "over25": 0,
+      "samples": 284,
+      "frames": 598,
       "programs": 49,
       "audio": {
         "enabled": true,
@@ -79,23 +79,23 @@
         "error": null,
         "engine": {
           "active": true,
-          "frequency": 48.5519947426352,
-          "gain": 0.007758941142594318
+          "frequency": 48.62291644378564,
+          "gain": 0.007842927367640891
         },
         "activeSplash": 0,
         "masterGain": 0.16,
         "herdPlayed": false,
         "challengeResultPlayed": null
       },
-      "fpsFramesBased": 60.33
+      "fpsFramesBased": 57
     },
     "paused": {
-      "fps": 117.74,
-      "p95": 9.4,
-      "max": 12.7,
+      "fps": 118.82,
+      "p95": 8.5,
+      "max": 15.6,
       "over25": 0,
-      "samples": 354,
-      "frames": 824,
+      "samples": 356,
+      "frames": 808,
       "programs": 49,
       "audio": {
         "enabled": true,
@@ -105,7 +105,7 @@
         "error": null,
         "engine": {
           "active": false,
-          "frequency": 48.5519947426352,
+          "frequency": 48.62291644378564,
           "gain": 0
         },
         "activeSplash": 0,
@@ -113,7 +113,7 @@
         "herdPlayed": false,
         "challengeResultPlayed": null
       },
-      "fpsFramesBased": 60.33
+      "fpsFramesBased": 60
     }
   },
   "consoleErrors": [],
@@ -133,8 +133,8 @@
       "state": "running",
       "engine": {
         "active": true,
-        "frequency": 48.5519947426352,
-        "gain": 0.007758941142594318
+        "frequency": 48.62291644378564,
+        "gain": 0.007842927367640891
       }
     },
     "pausedState": {
@@ -147,7 +147,7 @@
         "error": null,
         "engine": {
           "active": false,
-          "frequency": 48.5519947426352,
+          "frequency": 48.62291644378564,
           "gain": 0
         },
         "activeSplash": 0,

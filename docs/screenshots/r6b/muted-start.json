@@ -1,0 +1,434 @@
+{
+  "tag": "R6-B-muted-start",
+  "environment": {
+    "url": "http://127.0.0.1:5197/?r6b-muted-start-1798297935471",
+    "width": 1440,
+    "height": 900,
+    "dpr": 1,
+    "visibility": "visible",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "scriptSrc": [
+      "http://127.0.0.1:5197/assets/index-C960DpR8.js"
+    ]
+  },
+  "steps": [
+    {
+      "name": "01-fresh-page-muted-no-context",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      },
+      "result": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      }
+    },
+    {
+      "name": "02-click-free-roam-stays-muted",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      }
+    },
+    {
+      "name": "03-muted-pause-and-resume-stay-muted",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      },
+      "result": {
+        "paused": {
+          "session": {
+            "state": "paused",
+            "mode": "freeRoam",
+            "remaining": 180
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": false,
+            "contextState": "none",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "error": null
+          },
+          "button": {
+            "text": "声音：关",
+            "pressed": "false"
+          },
+          "storage": null
+        },
+        "resumed": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": false,
+            "contextState": "none",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "error": null
+          },
+          "button": {
+            "text": "声音：关",
+            "pressed": "false"
+          },
+          "storage": null
+        }
+      }
+    },
+    {
+      "name": "04-muted-restart-stays-muted",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": null
+      }
+    },
+    {
+      "name": "05-explicit-toggle-enables",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": "{\"version\":1,\"enabled\":true}"
+      },
+      "result": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": true,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0.16,
+          "engine": {
+            "active": true,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：开",
+          "pressed": "true"
+        },
+        "storage": "{\"version\":1,\"enabled\":true}"
+      }
+    },
+    {
+      "name": "06-mute-again-disables-until-explicit",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "freeRoam",
+          "mode": "freeRoam",
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": true,
+          "contextState": "running",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": "{\"version\":1,\"enabled\":false}"
+      },
+      "result": {
+        "muted": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "error": null
+          },
+          "button": {
+            "text": "声音：关",
+            "pressed": "false"
+          },
+          "storage": "{\"version\":1,\"enabled\":false}"
+        },
+        "restarted": {
+          "session": {
+            "state": "freeRoam",
+            "mode": "freeRoam",
+            "remaining": 180
+          },
+          "audio": {
+            "enabled": false,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "error": null
+          },
+          "button": {
+            "text": "声音：关",
+            "pressed": "false"
+          },
+          "storage": "{\"version\":1,\"enabled\":false}"
+        }
+      }
+    },
+    {
+      "name": "07-reload-muted-no-context",
+      "ok": true,
+      "state": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": "{\"version\":1,\"enabled\":false}"
+      },
+      "result": {
+        "session": {
+          "state": "menu",
+          "mode": null,
+          "remaining": 180
+        },
+        "audio": {
+          "enabled": false,
+          "contextCreated": false,
+          "contextState": "none",
+          "masterGain": 0,
+          "engine": {
+            "active": false,
+            "frequency": 42,
+            "gain": 0
+          },
+          "error": null
+        },
+        "button": {
+          "text": "声音：关",
+          "pressed": "false"
+        },
+        "storage": "{\"version\":1,\"enabled\":false}"
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "ok": true
+}

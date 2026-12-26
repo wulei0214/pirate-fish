@@ -1,11 +1,11 @@
 {
   "tag": "R6-B-part2",
   "script": "lead-audio-2.mjs",
-  "capturedAt": "2026-12-26T14:00:37.293Z",
+  "capturedAt": "2026-12-26T15:03:57.231Z",
   "baseUrl": "http://127.0.0.1:5197/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5197/?r6b-audio2-1798293637907",
+    "url": "http://127.0.0.1:5197/?r6b-audio2-1798297437845",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "quality": "high",
     "scriptSrc": [
-      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+      "http://127.0.0.1:5197/assets/index-C960DpR8.js"
     ]
   },
   "steps": [
@@ -143,7 +143,7 @@
         "session": {
           "state": "challenge",
           "mode": "challenge",
-          "remaining": 178.68,
+          "remaining": 178.67,
           "score": 0,
           "discovered": 0
         },
@@ -186,47 +186,12 @@
             "buffer": 0,
             "source": 0
           },
-          "notes": 80,
+          "notes": 1,
           "started": 1,
           "lastNotes": [
             {
               "i": 1,
-              "at": 8629.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8646,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8662.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8679.5,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8696.1,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8712.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8729.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8746,
+              "at": 7626.1,
               "freq": 42
             }
           ]
@@ -254,7 +219,7 @@
         "session": {
           "state": "paused",
           "mode": "challenge",
-          "remaining": 178.67,
+          "remaining": 178.65,
           "score": 0,
           "discovered": 0
         },
@@ -297,47 +262,12 @@
             "buffer": 0,
             "source": 0
           },
-          "notes": 81,
+          "notes": 1,
           "started": 1,
           "lastNotes": [
             {
               "i": 1,
-              "at": 8646,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8662.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8679.5,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8696.1,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8712.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8729.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8746,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 8762.7,
+              "at": 7626.1,
               "freq": 42
             }
           ]
@@ -356,7 +286,7 @@
           "session": {
             "state": "challenge",
             "mode": "challenge",
-            "remaining": 178.68,
+            "remaining": 178.67,
             "score": 0,
             "discovered": 0
           },
@@ -399,47 +329,12 @@
               "buffer": 0,
               "source": 0
             },
-            "notes": 80,
+            "notes": 1,
             "started": 1,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 8629.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8646,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8662.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8679.5,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8696.1,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8712.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8729.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8746,
+                "at": 7626.1,
                 "freq": 42
               }
             ]
@@ -457,7 +352,7 @@
           "session": {
             "state": "paused",
             "mode": "challenge",
-            "remaining": 178.67,
+            "remaining": 178.65,
             "score": 0,
             "discovered": 0
           },
@@ -500,47 +395,12 @@
               "buffer": 0,
               "source": 0
             },
-            "notes": 81,
+            "notes": 1,
             "started": 1,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 8646,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8662.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8679.5,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8696.1,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8712.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8729.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8746,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8762.7,
+                "at": 7626.1,
                 "freq": 42
               }
             ]
@@ -558,7 +418,7 @@
           "session": {
             "state": "paused",
             "mode": "challenge",
-            "remaining": 178.67,
+            "remaining": 178.65,
             "score": 0,
             "discovered": 0
           },
@@ -601,47 +461,12 @@
               "buffer": 0,
               "source": 0
             },
-            "notes": 81,
+            "notes": 1,
             "started": 1,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 8646,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8662.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8679.5,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8696.1,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8712.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8729.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8746,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 8762.7,
+                "at": 7626.1,
                 "freq": 42
               }
             ]
@@ -665,7 +490,7 @@
         "session": {
           "state": "challenge",
           "mode": "challenge",
-          "remaining": 177.75,
+          "remaining": 177.63,
           "score": 0,
           "discovered": 0
         },
@@ -708,47 +533,12 @@
             "buffer": 0,
             "source": 0
           },
-          "notes": 136,
+          "notes": 1,
           "started": 1,
           "lastNotes": [
             {
               "i": 1,
-              "at": 12758.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12775.3,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12792,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12808.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12825.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12842.1,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12858.7,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12875.4,
+              "at": 7626.1,
               "freq": 42
             }
           ]
@@ -766,7 +556,7 @@
         "session": {
           "state": "challenge",
           "mode": "challenge",
-          "remaining": 177.75,
+          "remaining": 177.63,
           "score": 0,
           "discovered": 0
         },
@@ -809,47 +599,12 @@
             "buffer": 0,
             "source": 0
           },
-          "notes": 136,
+          "notes": 1,
           "started": 1,
           "lastNotes": [
             {
               "i": 1,
-              "at": 12758.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12775.3,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12792,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12808.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12825.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12842.1,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12858.7,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12875.4,
+              "at": 7626.1,
               "freq": 42
             }
           ]
@@ -872,7 +627,7 @@
         "session": {
           "state": "paused",
           "mode": "challenge",
-          "remaining": 177.75,
+          "remaining": 177.62,
           "score": 0,
           "discovered": 0
         },
@@ -915,47 +670,12 @@
             "buffer": 0,
             "source": 0
           },
-          "notes": 136,
+          "notes": 1,
           "started": 1,
           "lastNotes": [
             {
               "i": 1,
-              "at": 12758.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12775.3,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12792,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12808.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12825.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12842.1,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12858.7,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 12875.4,
+              "at": 7626.1,
               "freq": 42
             }
           ]
@@ -974,7 +694,7 @@
           "session": {
             "state": "paused",
             "mode": "challenge",
-            "remaining": 177.75,
+            "remaining": 177.62,
             "score": 0,
             "discovered": 0
           },
@@ -1017,47 +737,12 @@
               "buffer": 0,
               "source": 0
             },
-            "notes": 136,
+            "notes": 1,
             "started": 1,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 12758.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12775.3,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12792,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12808.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12825.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12842.1,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12858.7,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12875.4,
+                "at": 7626.1,
                 "freq": 42
               }
             ]
@@ -1075,7 +760,7 @@
           "session": {
             "state": "paused",
             "mode": "challenge",
-            "remaining": 177.75,
+            "remaining": 177.62,
             "score": 0,
             "discovered": 0
           },
@@ -1118,47 +803,12 @@
               "buffer": 0,
               "source": 0
             },
-            "notes": 136,
+            "notes": 1,
             "started": 1,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 12758.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12775.3,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12792,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12808.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12825.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12842.1,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12858.7,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 12875.4,
+                "at": 7626.1,
                 "freq": 42
               }
             ]
@@ -1220,52 +870,42 @@
           "contexts": 1,
           "created": {
             "osc": 6,
-            "gain": 13,
-            "filter": 7,
+            "gain": 15,
+            "filter": 9,
             "buffer": 1,
-            "source": 6
+            "source": 8
           },
-          "notes": 10805,
+          "notes": 6,
           "started": 6,
           "lastNotes": [
             {
               "i": 1,
-              "at": 192457.7,
+              "at": 7626.1,
               "freq": 42
             },
             {
-              "i": 1,
-              "at": 192474.4,
-              "freq": 42
+              "i": 2,
+              "at": 19750.3,
+              "freq": 659.25
             },
             {
-              "i": 1,
-              "at": 192491,
-              "freq": 42
+              "i": 3,
+              "at": 19750.5,
+              "freq": 783.99
             },
             {
-              "i": 1,
-              "at": 192507.6,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 192524.4,
-              "freq": 42
-            },
-            {
-              "i": 1,
-              "at": 192541.1,
-              "freq": 42
+              "i": 4,
+              "at": 19750.6,
+              "freq": 987.77
             },
             {
               "i": 5,
-              "at": 192558.4,
+              "at": 192680.4,
               "freq": 392
             },
             {
               "i": 6,
-              "at": 192558.4,
+              "at": 192680.4,
               "freq": 329.63
             }
           ]
@@ -1281,7 +921,7 @@
         "visibility": "visible"
       },
       "result": {
-        "waitedMs": 178441,
+        "waitedMs": 178455,
         "result": {
           "session": {
             "state": "result",
@@ -1324,52 +964,42 @@
             "contexts": 1,
             "created": {
               "osc": 6,
-              "gain": 13,
-              "filter": 7,
+              "gain": 15,
+              "filter": 9,
               "buffer": 1,
-              "source": 6
+              "source": 8
             },
-            "notes": 10805,
+            "notes": 6,
             "started": 6,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 192457.7,
+                "at": 7626.1,
                 "freq": 42
               },
               {
-                "i": 1,
-                "at": 192474.4,
-                "freq": 42
+                "i": 2,
+                "at": 19750.3,
+                "freq": 659.25
               },
               {
-                "i": 1,
-                "at": 192491,
-                "freq": 42
+                "i": 3,
+                "at": 19750.5,
+                "freq": 783.99
               },
               {
-                "i": 1,
-                "at": 192507.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 192524.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 192541.1,
-                "freq": 42
+                "i": 4,
+                "at": 19750.6,
+                "freq": 987.77
               },
               {
                 "i": 5,
-                "at": 192558.4,
+                "at": 192680.4,
                 "freq": 392
               },
               {
                 "i": 6,
-                "at": 192558.4,
+                "at": 192680.4,
                 "freq": 329.63
               }
             ]
@@ -1426,52 +1056,42 @@
             "contexts": 1,
             "created": {
               "osc": 6,
-              "gain": 13,
-              "filter": 7,
+              "gain": 15,
+              "filter": 9,
               "buffer": 1,
-              "source": 6
+              "source": 8
             },
-            "notes": 10805,
+            "notes": 6,
             "started": 6,
             "lastNotes": [
               {
                 "i": 1,
-                "at": 192457.7,
+                "at": 7626.1,
                 "freq": 42
               },
               {
-                "i": 1,
-                "at": 192474.4,
-                "freq": 42
+                "i": 2,
+                "at": 19750.3,
+                "freq": 659.25
               },
               {
-                "i": 1,
-                "at": 192491,
-                "freq": 42
+                "i": 3,
+                "at": 19750.5,
+                "freq": 783.99
               },
               {
-                "i": 1,
-                "at": 192507.6,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 192524.4,
-                "freq": 42
-              },
-              {
-                "i": 1,
-                "at": 192541.1,
-                "freq": 42
+                "i": 4,
+                "at": 19750.6,
+                "freq": 987.77
               },
               {
                 "i": 5,
-                "at": 192558.4,
+                "at": 192680.4,
                 "freq": 392
               },
               {
                 "i": 6,
-                "at": 192558.4,
+                "at": 192680.4,
                 "freq": 329.63
               }
             ]

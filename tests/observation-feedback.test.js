@@ -87,6 +87,31 @@ test('a restart clears the announced flag so the next run can give one hint agai
   assert.ok(again && again.reason);
 });
 
+test('after an interruption the next stable observation re-arms a second hint', () => {
+  const monitor = createObservationMonitor();
+  // 1) 从 0 号群切换到 1 号群：报一次中断，目标切换。
+  const changed = monitor.check(
+    observationSnapshot({ targetSchoolId: 0, progress: { 0: 1.0 } }),
+    observationSnapshot({ targetSchoolId: 1, progress: { 1: 0.05, 0: 0.95 } }),
+    { discovered: false },
+  );
+  assert.equal(changed.reason, OBSERVATION_INTERRUPTED_REASON.TARGET_CHANGED);
+  // 2) 稳定观察 1 号群（同一目标、进度上涨）：不提示，并为下一次中断重新武装。
+  assert.equal(monitor.check(
+    observationSnapshot({ targetSchoolId: 1, progress: { 1: 0.2 } }),
+    observationSnapshot({ targetSchoolId: 1, progress: { 1: 0.4 } }),
+    { discovered: false },
+  ), null);
+  assert.equal(monitor.isAnnounced(), false);
+  // 3) 1 号群被惊散：再报一次。
+  const again = monitor.check(
+    observationSnapshot({ targetSchoolId: 1, progress: { 1: 0.6 } }),
+    observationSnapshot({ targetSchoolId: null, progress: { 1: 0.58 } }),
+    { discovered: false },
+  );
+  assert.ok(again && again.reason === OBSERVATION_INTERRUPTED_REASON.SCATTERED_OR_INVALID);
+});
+
 test('progress that has already decayed to nothing is not reported as an interruption', () => {
   const monitor = createObservationMonitor();
   const result = monitor.check(

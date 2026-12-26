@@ -1,11 +1,11 @@
 {
   "tag": "R6-B",
   "script": "lead-audio.mjs",
-  "capturedAt": "2026-12-26T13:59:55.007Z",
+  "capturedAt": "2026-12-26T15:02:53.497Z",
   "baseUrl": "http://127.0.0.1:5197/",
   "seed": "0x2f6e2b1",
   "environment": {
-    "url": "http://127.0.0.1:5197/?r6b-audio-1798293595616",
+    "url": "http://127.0.0.1:5197/?r6b-audio-1798297374231",
     "width": 1440,
     "height": 900,
     "dpr": 1,
@@ -14,7 +14,7 @@
     "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2060 (0x00001F15) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "quality": "high",
     "scriptSrc": [
-      "http://127.0.0.1:5197/assets/index-F3oz6o9V.js"
+      "http://127.0.0.1:5197/assets/index-C960DpR8.js"
     ],
     "audioSpyUnsupported": false
   },
@@ -220,11 +220,11 @@
             "source": 0
           },
           "freqWrites": 0,
-          "gainWrites": 3,
+          "gainWrites": 2,
           "started": 0,
           "lastFreq": null,
           "lastGain": {
-            "at": 7952.9,
+            "at": 8585.4,
             "node": 1,
             "value": 0
           },
@@ -265,8 +265,8 @@
           "masterGain": 0.16,
           "engine": {
             "active": true,
-            "frequency": 44.42653603550839,
-            "gain": 0.0028735295157336182
+            "frequency": 44.69213808264114,
+            "gain": 0.0031880582557592394
           },
           "activeSplash": 0,
           "error": null,
@@ -274,13 +274,13 @@
         },
         "boat": {
           "x": -30,
-          "z": 30.78283310855722,
-          "speed": 0.1436764757866809,
+          "z": 30.83096430290264,
+          "speed": 0.15940291278796198,
           "heading": 3.141592653589793,
           "headingVelocity": 0,
           "velocity": {
-            "x": 1.75952936184931e-17,
-            "z": -0.1436764757866809
+            "x": 1.9521226692054234e-17,
+            "z": -0.15940291278796198
           },
           "boostProgress": 0,
           "effectiveMaxSpeed": 4.5,
@@ -289,7 +289,7 @@
         "observation": {
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 1.2501000000000013,
+          "progress": 1.1633999999999998,
           "mode": "freeRoam",
           "announced": false
         },
@@ -302,18 +302,18 @@
             "buffer": 0,
             "source": 0
           },
-          "freqWrites": 377,
-          "gainWrites": 384,
+          "freqWrites": 181,
+          "gainWrites": 185,
           "started": 1,
           "lastFreq": {
-            "at": 11480.7,
+            "at": 12022.7,
             "node": 1,
-            "value": 44.42653603550839
+            "value": 44.69213808264114
           },
           "lastGain": {
-            "at": 11480.7,
+            "at": 12022.7,
             "node": 2,
-            "value": 0.0028735295157336182
+            "value": 0.0031880582557592394
           },
           "resumeCalls": 0
         },
@@ -341,8 +341,8 @@
           "masterGain": 0.16,
           "engine": {
             "active": true,
-            "frequency": 80.78197597698299,
-            "gain": 0.045926024183269326
+            "frequency": 80.17195110882656,
+            "gain": 0.045203626313084076
           },
           "activeSplash": 0,
           "error": null,
@@ -350,13 +350,13 @@
         },
         "boat": {
           "x": -30,
-          "z": 32.069647573922246,
-          "speed": 2.2963012091634663,
+          "z": 32.04454501430552,
+          "speed": 2.260181315654204,
           "heading": 3.141592653589793,
           "headingVelocity": 0,
           "velocity": {
-            "x": 2.8121579256802356e-16,
-            "z": -2.2963012091634663
+            "x": 2.7679238137085746e-16,
+            "z": -2.260181315654204
           },
           "boostProgress": 0,
           "effectiveMaxSpeed": 4.5,
@@ -378,18 +378,18 @@
             "buffer": 0,
             "source": 0
           },
-          "freqWrites": 209,
-          "gainWrites": 216,
+          "freqWrites": 103,
+          "gainWrites": 107,
           "started": 1,
           "lastFreq": {
-            "at": 10080.6,
+            "at": 10726,
             "node": 1,
-            "value": 80.78197597698299
+            "value": 80.17195110882656
           },
           "lastGain": {
-            "at": 10080.6,
+            "at": 10726,
             "node": 2,
-            "value": 0.045926024183269326
+            "value": 0.045203626313084076
           },
           "resumeCalls": 0
         },
@@ -422,25 +422,25 @@
           "masterGain": 0.16,
           "engine": {
             "active": true,
-            "frequency": 125.60060800000001,
-            "gain": 0.11916899999999998
+            "frequency": 125.598784,
+            "gain": 0.11916199999999996
           },
           "activeSplash": 0,
           "error": null,
           "disposed": false
         },
         "boat": {
-          "x": -53.6133245906364,
-          "z": 37.08535352781636,
-          "speed": 5.784916270104514,
-          "heading": 1.733604798724037,
-          "headingVelocity": -0.40933445865385104,
+          "x": -53.83637403287589,
+          "z": 37.194698959405436,
+          "speed": 5.724506218481075,
+          "heading": 1.733576136395578,
+          "headingVelocity": -0.4271038626027529,
           "velocity": {
-            "x": 5.708416247353772,
-            "z": -0.9376780892542
+            "x": 5.648831654340415,
+            "z": -0.9277243051414708
           },
-          "boostProgress": 0.8333999999999996,
-          "effectiveMaxSpeed": 6.351962945183999,
+          "boostProgress": 0.8331999999999988,
+          "effectiveMaxSpeed": 6.351629558527998,
           "boosting": false
         },
         "observation": {
@@ -459,18 +459,18 @@
             "buffer": 0,
             "source": 0
           },
-          "freqWrites": 787,
-          "gainWrites": 794,
+          "freqWrites": 386,
+          "gainWrites": 390,
           "started": 1,
           "lastFreq": {
-            "at": 14897.1,
+            "at": 15445.8,
             "node": 1,
-            "value": 125.60060800000001
+            "value": 125.598784
           },
           "lastGain": {
-            "at": 14897.1,
+            "at": 15445.8,
             "node": 2,
-            "value": 0.11916899999999998
+            "value": 0.11916199999999996
           },
           "resumeCalls": 0
         },
@@ -499,22 +499,22 @@
             "masterGain": 0.16,
             "engine": {
               "active": true,
-              "frequency": 73.62108042816418,
-              "gain": 0.037446016296510204
+              "frequency": 72.0217332274337,
+              "gain": 0.03555205250617149
             },
             "activeSplash": 0,
             "error": null,
             "disposed": false
           },
           "boat": {
-            "x": -59.56256817550697,
-            "z": 40.40502045539059,
-            "speed": 1.8723008148255103,
-            "heading": 2.6405951886257695,
-            "headingVelocity": -0.49284854275559165,
+            "x": -59.56640436036741,
+            "z": 40.41197992259842,
+            "speed": 1.7776026253085746,
+            "heading": 2.6406857185347543,
+            "headingVelocity": -0.4773159805586189,
             "velocity": {
-              "x": 0.899267312995075,
-              "z": -1.6422023751580948
+              "x": 0.8536425577739013,
+              "z": -1.559219508940665
             },
             "boostProgress": 0,
             "effectiveMaxSpeed": 4.5,
@@ -536,18 +536,18 @@
               "buffer": 0,
               "source": 0
             },
-            "freqWrites": 585,
-            "gainWrites": 592,
+            "freqWrites": 286,
+            "gainWrites": 290,
             "started": 1,
             "lastFreq": {
-              "at": 13213.7,
+              "at": 13777.1,
               "node": 1,
-              "value": 73.62108042816418
+              "value": 72.0217332274337
             },
             "lastGain": {
-              "at": 13213.7,
+              "at": 13777.1,
               "node": 2,
-              "value": 0.037446016296510204
+              "value": 0.03555205250617149
             },
             "resumeCalls": 0
           },
@@ -583,14 +583,14 @@
             "disposed": false
           },
           "boat": {
-            "x": -54.561987278881,
-            "z": 37.272017975737775,
-            "speed": 5.7761907038312685,
-            "heading": 1.804738135397604,
-            "headingVelocity": -0.4487863814711367,
+            "x": -54.7748995395618,
+            "z": 37.380674747538905,
+            "speed": 5.700512086186307,
+            "heading": 1.8078022417114499,
+            "headingVelocity": -0.46700816300585096,
             "velocity": {
-              "x": 5.618848362117377,
-              "z": -1.339000422164847
+              "x": 5.541156105688037,
+              "z": -1.3384420260707417
             },
             "boostProgress": 1,
             "effectiveMaxSpeed": 6.5,
@@ -612,16 +612,16 @@
               "buffer": 0,
               "source": 0
             },
-            "freqWrites": 767,
-            "gainWrites": 774,
+            "freqWrites": 376,
+            "gainWrites": 380,
             "started": 1,
             "lastFreq": {
-              "at": 14730.3,
+              "at": 15278.9,
               "node": 1,
               "value": 127.12
             },
             "lastGain": {
-              "at": 14730.3,
+              "at": 15278.9,
               "node": 2,
               "value": 0.125
             },
@@ -665,10 +665,10 @@
           "disposed": false
         },
         "boat": {
-          "x": -32.12928037139898,
-          "z": 43.308759305369044,
+          "x": -32.37197810761489,
+          "z": 43.94627870489901,
           "speed": 0,
-          "heading": 1.1062455313160284,
+          "heading": 1.0767904044573462,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -694,16 +694,16 @@
             "buffer": 1,
             "source": 1
           },
-          "freqWrites": 1577,
-          "gainWrites": 1585,
+          "freqWrites": 799,
+          "gainWrites": 804,
           "started": 2,
           "lastFreq": {
-            "at": 21754.8,
+            "at": 22326,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 21754.8,
+            "at": 22326,
             "node": 2,
             "value": 0
           },
@@ -734,25 +734,25 @@
             "masterGain": 0.16,
             "engine": {
               "active": true,
-              "frequency": 125.60060800000001,
-              "gain": 0.11916899999999998
+              "frequency": 125.598784,
+              "gain": 0.11916199999999996
             },
             "activeSplash": 0,
             "error": null,
             "disposed": false
           },
           "boat": {
-            "x": -53.6133245906364,
-            "z": 37.08535352781636,
-            "speed": 5.784916270104514,
-            "heading": 1.733604798724037,
-            "headingVelocity": -0.40933445865385104,
+            "x": -53.83637403287589,
+            "z": 37.194698959405436,
+            "speed": 5.724506218481075,
+            "heading": 1.733576136395578,
+            "headingVelocity": -0.4271038626027529,
             "velocity": {
-              "x": 5.708416247353772,
-              "z": -0.9376780892542
+              "x": 5.648831654340415,
+              "z": -0.9277243051414708
             },
-            "boostProgress": 0.8333999999999996,
-            "effectiveMaxSpeed": 6.351962945183999,
+            "boostProgress": 0.8331999999999988,
+            "effectiveMaxSpeed": 6.351629558527998,
             "boosting": false
           },
           "observation": {
@@ -771,18 +771,18 @@
               "buffer": 0,
               "source": 0
             },
-            "freqWrites": 787,
-            "gainWrites": 794,
+            "freqWrites": 386,
+            "gainWrites": 390,
             "started": 1,
             "lastFreq": {
-              "at": 14897.1,
+              "at": 15445.8,
               "node": 1,
-              "value": 125.60060800000001
+              "value": 125.598784
             },
             "lastGain": {
-              "at": 14897.1,
+              "at": 15445.8,
               "node": 2,
-              "value": 0.11916899999999998
+              "value": 0.11916199999999996
             },
             "resumeCalls": 0
           },
@@ -810,22 +810,22 @@
             "masterGain": 0.16,
             "engine": {
               "active": true,
-              "frequency": 50.86604521600026,
-              "gain": 0.01049926407157926
+              "frequency": 48.910237869456225,
+              "gain": 0.00818317642435606
             },
             "activeSplash": 1,
             "error": null,
             "disposed": false
           },
           "boat": {
-            "x": -32.17588465883223,
-            "z": 43.28540452241379,
-            "speed": 0.524963203578963,
-            "heading": 1.1062455313160284,
+            "x": -32.399734275465036,
+            "z": 43.93133076471771,
+            "speed": 0.40915882121780295,
+            "heading": 1.0767904044573462,
             "headingVelocity": 0,
             "velocity": {
-              "x": 0.46932913036586255,
-              "z": 0.2351946693739272
+              "x": 0.36023999440071985,
+              "z": 0.1940053798597125
             },
             "boostProgress": 0,
             "effectiveMaxSpeed": 4.5,
@@ -847,18 +847,18 @@
               "buffer": 1,
               "source": 1
             },
-            "freqWrites": 1459,
-            "gainWrites": 1467,
+            "freqWrites": 734,
+            "gainWrites": 739,
             "started": 2,
             "lastFreq": {
-              "at": 20650,
+              "at": 21240.9,
               "node": 1,
-              "value": 50.86604521600026
+              "value": 48.910237869456225
             },
             "lastGain": {
-              "at": 20650,
+              "at": 21240.9,
               "node": 2,
-              "value": 0.01049926407157926
+              "value": 0.00818317642435606
             },
             "resumeCalls": 0
           },
@@ -900,10 +900,10 @@
           "disposed": false
         },
         "boat": {
-          "x": -37.81909540061448,
-          "z": 36.31338006425234,
+          "x": -37.819431010320656,
+          "z": 36.34908142173756,
           "speed": 0,
-          "heading": 1.5091002661472739,
+          "heading": 1.4825767570153336,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -929,16 +929,16 @@
             "buffer": 1,
             "source": 2
           },
-          "freqWrites": 1831,
-          "gainWrites": 1840,
+          "freqWrites": 937,
+          "gainWrites": 943,
           "started": 3,
           "lastFreq": {
-            "at": 24029.1,
+            "at": 24622.6,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 24029.1,
+            "at": 24622.6,
             "node": 2,
             "value": 0
           },
@@ -985,7 +985,7 @@
           "x": 1,
           "z": 14.5,
           "speed": 0,
-          "heading": 1.5091002661472739,
+          "heading": 1.4825767570153336,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -1006,21 +1006,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2400,
-          "gainWrites": 2410,
-          "started": 7,
+          "freqWrites": 2403,
+          "gainWrites": 2414,
+          "started": 11,
           "lastFreq": {
-            "at": 28766.6,
+            "at": 49061.1,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 28766.7,
+            "at": 49061.1,
             "node": 2,
             "value": 0
           },
@@ -1053,8 +1053,8 @@
           },
           {
             "id": 1,
-            "alert": 0,
-            "flee": 3
+            "alert": 1,
+            "flee": 2
           },
           {
             "id": 2,
@@ -1109,7 +1109,7 @@
           "x": 1,
           "z": 14.5,
           "speed": 0,
-          "heading": 1.5091002661472739,
+          "heading": 1.4825767570153336,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -1130,21 +1130,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2402,
-          "gainWrites": 2500,
-          "started": 7,
+          "freqWrites": 2404,
+          "gainWrites": 2460,
+          "started": 11,
           "lastFreq": {
-            "at": 28784,
+            "at": 49078.7,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 29483.6,
+            "at": 49788.6,
             "node": 2,
             "value": 0
           },
@@ -1189,10 +1189,10 @@
           "disposed": false
         },
         "boat": {
-          "x": -37.78194516198734,
-          "z": 35.822391488321294,
+          "x": -37.77734801316845,
+          "z": 35.85465668479154,
           "speed": 0,
-          "heading": 1.9148395931652804,
+          "heading": 1.888415263157356,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -1213,21 +1213,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2402,
-          "gainWrites": 2726,
-          "started": 7,
+          "freqWrites": 2404,
+          "gainWrites": 2572,
+          "started": 11,
           "lastFreq": {
-            "at": 28784,
+            "at": 49078.7,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 31368.3,
+            "at": 51660.3,
             "node": 2,
             "value": 0
           },
@@ -1269,7 +1269,7 @@
           "x": 1,
           "z": 14.5,
           "speed": 0,
-          "heading": 1.5091002661472739,
+          "heading": 1.4825767570153336,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -1290,21 +1290,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2402,
-          "gainWrites": 2500,
-          "started": 7,
+          "freqWrites": 2404,
+          "gainWrites": 2460,
+          "started": 11,
           "lastFreq": {
-            "at": 28784,
+            "at": 49078.7,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 29483.6,
+            "at": 49788.6,
             "node": 2,
             "value": 0
           },
@@ -1340,7 +1340,7 @@
           "masterGain": 0,
           "engine": {
             "active": false,
-            "frequency": 79.61776923627126,
+            "frequency": 79.33928245456892,
             "gain": 0
           },
           "activeSplash": 1,
@@ -1348,14 +1348,14 @@
           "disposed": false
         },
         "boat": {
-          "x": -36.60914385705913,
-          "z": 35.02377455537189,
-          "speed": 2.227367915305535,
-          "heading": 2.3394322833869103,
-          "headingVelocity": 0.4504726545155513,
+          "x": -36.534652048178614,
+          "z": 35.05573005079647,
+          "speed": 2.2108785663889483,
+          "heading": 2.316085820292274,
+          "headingVelocity": 0.4379352142339726,
           "velocity": {
-            "x": 1.601164719827354,
-            "z": -1.5483666781846979
+            "x": 1.624756094025724,
+            "z": -1.4993837634989662
           },
           "boostProgress": 0,
           "effectiveMaxSpeed": 4.5,
@@ -1372,21 +1372,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2592,
-          "gainWrites": 2926,
-          "started": 7,
+          "freqWrites": 2500,
+          "gainWrites": 2673,
+          "started": 11,
           "lastFreq": {
-            "at": 32961.1,
+            "at": 53277.8,
             "node": 1,
-            "value": 79.61776923627126
+            "value": 79.33928245456892
           },
           "lastGain": {
-            "at": 32972.1,
+            "at": 53283.2,
             "node": 2,
             "value": 0
           },
@@ -1423,22 +1423,22 @@
           "masterGain": 0.16,
           "engine": {
             "active": true,
-            "frequency": 45.12959711758813,
-            "gain": 0.0037061018497754196
+            "frequency": 44.02058899571331,
+            "gain": 0.0023928027580815527
           },
           "activeSplash": 1,
           "error": null,
           "disposed": false
         },
         "boat": {
-          "x": -35.94829603338345,
-          "z": 34.26262388097319,
-          "speed": 0.185305092488771,
-          "heading": 2.478490191752678,
+          "x": -35.86127142960188,
+          "z": 34.321337544276275,
+          "speed": 0.11964013790407765,
+          "heading": 2.447347531330934,
           "headingVelocity": 0,
           "velocity": {
-            "x": 0.11406729554833245,
-            "z": -0.14603639747871536
+            "x": 0.07654641472048755,
+            "z": -0.09194786017709083
           },
           "boostProgress": 0,
           "effectiveMaxSpeed": 4.5,
@@ -1455,23 +1455,23 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2694,
-          "gainWrites": 3034,
-          "started": 7,
+          "freqWrites": 2552,
+          "gainWrites": 2728,
+          "started": 11,
           "lastFreq": {
-            "at": 34583,
+            "at": 54907.5,
             "node": 1,
-            "value": 45.12959711758813
+            "value": 44.02058899571331
           },
           "lastGain": {
-            "at": 34583.1,
+            "at": 54907.5,
             "node": 2,
-            "value": 0.0037061018497754196
+            "value": 0.0023928027580815527
           },
           "resumeCalls": 0
         },
@@ -1530,7 +1530,7 @@
         "observation": {
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6170000000000001,
+          "progress": 0.617300000000003,
           "mode": "freeRoam",
           "announced": false
         },
@@ -1538,21 +1538,21 @@
           "contexts": 1,
           "created": {
             "osc": 4,
-            "gain": 8,
-            "filter": 4,
+            "gain": 12,
+            "filter": 8,
             "buffer": 1,
-            "source": 3
+            "source": 7
           },
-          "freqWrites": 2768,
-          "gainWrites": 3112,
-          "started": 7,
+          "freqWrites": 2589,
+          "gainWrites": 2767,
+          "started": 11,
           "lastFreq": {
-            "at": 35199.7,
+            "at": 55524.7,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 35199.7,
+            "at": 55524.8,
             "node": 2,
             "value": 0
           },
@@ -1584,22 +1584,22 @@
             "masterGain": 0.16,
             "engine": {
               "active": true,
-              "frequency": 45.12959711758813,
-              "gain": 0.0037061018497754196
+              "frequency": 44.02058899571331,
+              "gain": 0.0023928027580815527
             },
             "activeSplash": 1,
             "error": null,
             "disposed": false
           },
           "boat": {
-            "x": -35.94829603338345,
-            "z": 34.26262388097319,
-            "speed": 0.185305092488771,
-            "heading": 2.478490191752678,
+            "x": -35.86127142960188,
+            "z": 34.321337544276275,
+            "speed": 0.11964013790407765,
+            "heading": 2.447347531330934,
             "headingVelocity": 0,
             "velocity": {
-              "x": 0.11406729554833245,
-              "z": -0.14603639747871536
+              "x": 0.07654641472048755,
+              "z": -0.09194786017709083
             },
             "boostProgress": 0,
             "effectiveMaxSpeed": 4.5,
@@ -1616,23 +1616,23 @@
             "contexts": 1,
             "created": {
               "osc": 4,
-              "gain": 8,
-              "filter": 4,
+              "gain": 12,
+              "filter": 8,
               "buffer": 1,
-              "source": 3
+              "source": 7
             },
-            "freqWrites": 2694,
-            "gainWrites": 3034,
-            "started": 7,
+            "freqWrites": 2552,
+            "gainWrites": 2728,
+            "started": 11,
             "lastFreq": {
-              "at": 34583,
+              "at": 54907.5,
               "node": 1,
-              "value": 45.12959711758813
+              "value": 44.02058899571331
             },
             "lastGain": {
-              "at": 34583.1,
+              "at": 54907.5,
               "node": 2,
-              "value": 0.0037061018497754196
+              "value": 0.0023928027580815527
             },
             "resumeCalls": 0
           },
@@ -1848,11 +1848,11 @@
             "source": 0
           },
           "freqWrites": 0,
-          "gainWrites": 3,
+          "gainWrites": 2,
           "started": 0,
           "lastFreq": null,
           "lastGain": {
-            "at": 2972.6,
+            "at": 2987.2,
             "node": 1,
             "value": 0
           },
@@ -1945,14 +1945,14 @@
       }
     },
     {
-      "name": "16-challenge-result-cue",
+      "name": "16-muted-start-stays-muted-then-enable",
       "ok": true,
       "errors": [],
       "state": {
         "session": {
           "state": "challenge",
           "mode": "challenge",
-          "remaining": 178.4653,
+          "remaining": 177.6344,
           "score": 0,
           "discovered": 0
         },
@@ -1985,11 +1985,11 @@
           "boosting": false
         },
         "observation": {
-          "targetSchoolId": 0,
-          "targetSpeciesId": "silver",
-          "progress": 1.5347000000000002,
+          "targetSchoolId": null,
+          "targetSpeciesId": null,
+          "progress": 0,
           "mode": "challenge",
-          "announced": false
+          "announced": true
         },
         "spy": {
           "contexts": 1,
@@ -2000,25 +2000,25 @@
             "buffer": 0,
             "source": 0
           },
-          "freqWrites": 185,
-          "gainWrites": 194,
+          "freqWrites": 51,
+          "gainWrites": 57,
           "started": 1,
           "lastFreq": {
-            "at": 5661.1,
+            "at": 6492.6,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 5661.1,
+            "at": 6492.6,
             "node": 2,
             "value": 0
           },
           "resumeCalls": 0
         },
         "soundButton": {
-          "text": "声音：关",
-          "pressed": "false",
-          "muted": "true"
+          "text": "声音：开",
+          "pressed": "true",
+          "muted": "false"
         },
         "storage": {
           "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
@@ -2026,21 +2026,155 @@
         }
       },
       "result": {
-        "trace": {
-          "enabled": true,
-          "contextCreated": true,
-          "contextState": "running",
-          "disposed": false,
-          "error": null,
-          "engine": {
-            "active": true,
-            "frequency": 42,
-            "gain": 0
+        "muted": {
+          "session": {
+            "state": "challenge",
+            "mode": "challenge",
+            "remaining": 178.4683,
+            "score": 0,
+            "discovered": 0
           },
-          "activeSplash": 0,
-          "masterGain": 0.16,
-          "herdPlayed": false,
-          "challengeResultPlayed": null
+          "audio": {
+            "enabled": false,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0,
+            "engine": {
+              "active": false,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": 0,
+            "targetSpeciesId": "silver",
+            "progress": 1.5316999999999998,
+            "mode": "challenge",
+            "announced": false
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 0,
+              "gain": 1,
+              "filter": 0,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 0,
+            "gainWrites": 4,
+            "started": 0,
+            "lastFreq": null,
+            "lastGain": {
+              "at": 4138.3,
+              "node": 1,
+              "value": 0
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：关",
+            "pressed": "false",
+            "muted": "true"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":false}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+          }
+        },
+        "enabled": {
+          "session": {
+            "state": "challenge",
+            "mode": "challenge",
+            "remaining": 177.6344,
+            "score": 0,
+            "discovered": 0
+          },
+          "audio": {
+            "enabled": true,
+            "contextCreated": true,
+            "contextState": "running",
+            "masterGain": 0.16,
+            "engine": {
+              "active": true,
+              "frequency": 42,
+              "gain": 0
+            },
+            "activeSplash": 0,
+            "error": null,
+            "disposed": false
+          },
+          "boat": {
+            "x": -30,
+            "z": 35,
+            "speed": 0,
+            "heading": 3.141592653589793,
+            "headingVelocity": 0,
+            "velocity": {
+              "x": 0,
+              "z": 0
+            },
+            "boostProgress": 0,
+            "effectiveMaxSpeed": 4.5,
+            "boosting": false
+          },
+          "observation": {
+            "targetSchoolId": null,
+            "targetSpeciesId": null,
+            "progress": 0,
+            "mode": "challenge",
+            "announced": true
+          },
+          "spy": {
+            "contexts": 1,
+            "created": {
+              "osc": 1,
+              "gain": 2,
+              "filter": 1,
+              "buffer": 0,
+              "source": 0
+            },
+            "freqWrites": 51,
+            "gainWrites": 57,
+            "started": 1,
+            "lastFreq": {
+              "at": 6492.6,
+              "node": 1,
+              "value": 42
+            },
+            "lastGain": {
+              "at": 6492.6,
+              "node": 2,
+              "value": 0
+            },
+            "resumeCalls": 0
+          },
+          "soundButton": {
+            "text": "声音：开",
+            "pressed": "true",
+            "muted": "false"
+          },
+          "storage": {
+            "haidao.audio.v1": "{\"version\":1,\"enabled\":true}",
+            "haidao.codex.v1": "{\"version\":1,\"discovered\":[\"pink\"]}"
+          }
         }
       }
     }
@@ -2120,7 +2254,7 @@
     },
     "freeRoam": {
       "file": "r6b-04-free-roam.png",
-      "bytes": 1023599,
+      "bytes": 1023388,
       "width": 1440,
       "height": 900,
       "state": {
@@ -2138,8 +2272,8 @@
           "masterGain": 0.16,
           "engine": {
             "active": true,
-            "frequency": 53.37633028817476,
-            "gain": 0.013471970078101692
+            "frequency": 54.06400037523703,
+            "gain": 0.014286316233833325
           },
           "activeSplash": 0,
           "error": null,
@@ -2147,13 +2281,13 @@
         },
         "boat": {
           "x": -30,
-          "z": 31.09399860477544,
-          "speed": 0.6735985039050846,
+          "z": 31.145059724443655,
+          "speed": 0.7143158116916662,
           "heading": 3.141592653589793,
           "headingVelocity": 0,
           "velocity": {
-            "x": 8.249202517178078e-17,
-            "z": -0.6735985039050846
+            "x": 8.747845723685426e-17,
+            "z": -0.7143158116916662
           },
           "boostProgress": 0,
           "effectiveMaxSpeed": 4.5,
@@ -2162,7 +2296,7 @@
         "observation": {
           "targetSchoolId": 0,
           "targetSpeciesId": "silver",
-          "progress": 0.6500000000000002,
+          "progress": 0.5815,
           "mode": "freeRoam",
           "announced": false
         },
@@ -2175,18 +2309,18 @@
             "buffer": 0,
             "source": 0
           },
-          "freqWrites": 305,
-          "gainWrites": 312,
+          "freqWrites": 146,
+          "gainWrites": 150,
           "started": 1,
           "lastFreq": {
-            "at": 10880.6,
+            "at": 11441,
             "node": 1,
-            "value": 53.37633028817476
+            "value": 54.06400037523703
           },
           "lastGain": {
-            "at": 10880.6,
+            "at": 11441,
             "node": 2,
-            "value": 0.013471970078101692
+            "value": 0.014286316233833325
           },
           "resumeCalls": 0
         },
@@ -2202,7 +2336,7 @@
     },
     "idle": {
       "file": "r6b-06-engine-idle.png",
-      "bytes": 978086,
+      "bytes": 971053,
       "width": 1440,
       "height": 900,
       "state": {
@@ -2228,10 +2362,10 @@
           "disposed": false
         },
         "boat": {
-          "x": -32.12928037139898,
-          "z": 43.308759305369044,
+          "x": -32.37197810761489,
+          "z": 43.94627870489901,
           "speed": 0,
-          "heading": 1.1062455313160284,
+          "heading": 1.0767904044573462,
           "headingVelocity": 0,
           "velocity": {
             "x": 0,
@@ -2257,16 +2391,16 @@
             "buffer": 1,
             "source": 1
           },
-          "freqWrites": 1521,
-          "gainWrites": 1529,
+          "freqWrites": 776,
+          "gainWrites": 781,
           "started": 2,
           "lastFreq": {
-            "at": 21288.1,
+            "at": 21938.6,
             "node": 1,
             "value": 42
           },
           "lastGain": {
-            "at": 21288.1,
+            "at": 21938.6,
             "node": 2,
             "value": 0
           },

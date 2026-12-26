@@ -35,6 +35,9 @@ test('main.js wires audio into boat, fish splash, observation, herd and settleme
   const herd = sliceBetween(main, 'function updateHerd(dt) {', 'function activeCodex()');
   assert.match(herd, /session\.state === 'challenge'\) \{[\s\S]{0,160}recordHerdSuccess/, 'challenge herd success is recorded, not played directly');
   assert.match(herd, /audio\?\.playHerdSuccess\(\)/, 'free-roam herd success plays the success chord');
+  const beginHerd = sliceBetween(main, 'function beginHerd() {', 'function cancelHerd()');
+  assert.match(beginHerd, /audio\?\.resetHerdCue\?\.\(\)/, 'a new herd attempt re-arms the one-shot success cue');
+  assert.match(beginHerd, /startHerd\(target\)/, 'beginHerd drives the same herd state as the HUD button');
 
   const settle = sliceBetween(main, 'function settleChallenge() {', 'return result;');
   assert.match(settle, /if \(settledRunId === runId\) return lastSettlementResult;/, 'settlement is idempotent');
