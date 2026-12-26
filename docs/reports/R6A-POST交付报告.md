@@ -282,4 +282,4 @@
 - **合并方式**：`feature/r6a-acceptance-fixes` → `main` **ff-only 快进**（`67b50cc..9dad927`），无 merge commit、无冲突、无 force push。
 - **推送**：`git push origin main`（`67b50cc..9dad927  main -> main`）与 `git push origin feature/r6a-acceptance-fixes`（新分支）。
 - **合并后在 `main` 复跑**：`npm test` 342/342、`npm run build` 成功（`index-Bku2AIlC.js` 180.53 kB、`index-D4jJowB-.css` 10.54 kB）。
-- **最终 `main` = `origin/main` = `9dad9275961ce4717f7f300915530f220ec06e47`**，工作区干净；阶段结束，未启动 R6-B / R6-C。
+- **合并与推送时的 `main` = `origin/main` = `9dad9275961ce4717f7f300915530f220ec06e47`**；随后追加的 `e21830e`（docs(report)：填齐本报告的提交链、最终抽查与合并推送核对）只改本文档，不改代码/测试/证据；当前 `origin/main` 含该文档提交，工作区干净。阶段结束，未启动 R6-B / R6-C。
