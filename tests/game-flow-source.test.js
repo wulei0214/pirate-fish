@@ -116,6 +116,9 @@ test('P and Escape both pause in either mode, and Escape closes the codex before
   // 暂停期间挑战计时冻结：倒计时只认 challenge 状态。
   const clock = sliceBetween(main, 'function stepChallengeClock(realSeconds) {', '\n}');
   assert.match(clock, /if \(session\.state !== 'challenge'\) return;/, 'the countdown does not advance while paused');
+  // 结算同样关门禁：结算面板期间驾驶按键不会进入按键集合。
+  const settle = sliceBetween(main, 'function settleChallenge() {', 'return result;}');
+  assert.match(settle, /applyInputGate\(\);/, 'settling closes the input gate');
   // 暂停 / 继续走同一对会话函数，与模式无关：暂停清输入并关门禁，继续按恢复的模式重新开门禁。
   const pauseRun = sliceBetween(main, 'function pauseRun() {', '\n}');
   assert.match(pauseRun, /if \(!pauseSession\(session\)\) return false;/, 'pausing is decided by the session');
@@ -149,6 +152,8 @@ test('a new run resets observation progress but never the permanent codex', () =
   assert.match(startRun, /startFreeRoam\(session\);/, 'free roam is still started by the session');
   for (const name of ['pauseRun', 'resumeRun']) {
     const body = sliceBetween(main, `function ${name}() {`, '\n}');
+    // 片段为空时下面的否定断言会无声通过，所以先确认确实切到了函数体。
+    assert.ok(body.length > 0, `${name} body must be found in main.js`);
     assert.doesNotMatch(body, /resetCodexObservation|clearCodexState/, `${name} must not reset observation: it continues the current run`);
   }
   // 回菜单与重新开始都经过 startRun：旧观察进度不会跨局累计。
@@ -156,9 +161,11 @@ test('a new run resets observation progress but never the permanent codex', () =
   assert.match(returnToFreeRoam, /startRun\('freeRoam'\)/);
   const restartRun = sliceBetween(main, 'function restartRun() {', '\n}');
   assert.match(restartRun, /return startRun\(mode\);/);
-  // 永久图鉴只在玩家确认“清空记录”时才清空；新一局复位不得借用它。
+  // 统一复位 resetRun() 与 startRun() 保持一致：同样只清观察运行状态。返回菜单与复位都不清永久图鉴。
   const resetFn = sliceBetween(main, 'function resetRun() {', '\n}');
   const returnToMenu = sliceBetween(main, 'function returnToMenu() {', '\n}');
+  assert.ok(resetFn.length > 0 && returnToMenu.length > 0, 'resetRun and returnToMenu bodies must be found in main.js');
+  assert.match(resetFn, /resetCodexObservation\(codex\);/, 'the full reset also clears the previous observation state');
   for (const body of [resetFn, returnToMenu]) {
     assert.doesNotMatch(body, /clearCodexState/, 'returning to the menu or resetting the world must not clear the permanent codex');
   }

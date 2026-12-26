@@ -351,6 +351,7 @@ function resetRun() {
   Object.assign(herd, createHerdState());
   Object.assign(challengeHerd, createHerdState());
   runCodex = createRunCodex();
+  resetCodexObservation(codex);
   manualCameraDistance = DEFAULT_CAMERA_DISTANCE;
   boostCameraOffset = 0;
   projectedCamera = null;
@@ -400,7 +401,8 @@ function settleChallenge() {
   gameUI?.hideMenu();
   gameUI?.showResult(result, challengeBest);
   gameUI?.update(session, challengeBest);
-  clearInputAndTargets();
+  // 结算面板期间同样不接受驾驶输入：关门禁时会一并清空按键与自动航行目标。
+  applyInputGate();
   return result;
 }
 

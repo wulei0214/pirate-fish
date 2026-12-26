@@ -30,7 +30,8 @@ body { background: #4fc7d2; }
 .hud-button:focus-visible, .panel-button:focus-visible { outline: 3px solid #ffe48d; outline-offset: 2px; }
 .hud-button[disabled] { opacity: .55; cursor: default; }
 .herd-status { padding: 6px 10px; border-radius: 8px; background: #0f4b42d9; color: #fff4cf; font: 700 13px var(--font-sans); white-space: nowrap; }
-.codex-panel { position: fixed; z-index: 7; top: calc(clamp(12px, 2vh, 24px) + 190px); right: clamp(12px, 2vw, 28px); width: min(268px, calc(100vw - 24px)); max-height: min(46vh, 340px); overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0f4b42f2; color: #fff; box-shadow: 0 6px 22px #073f3b4d; }
+/* 图鉴面板开在暂停按钮下方（暂停按钮在赶鱼状态条之下），三者同一列互不遮挡。 */
+.codex-panel { position: fixed; z-index: 7; top: calc(clamp(12px, 2vh, 24px) + 244px); right: clamp(12px, 2vw, 28px); width: min(268px, calc(100vw - 24px)); max-height: min(46vh, 340px); overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0f4b42f2; color: #fff; box-shadow: 0 6px 22px #073f3b4d; }
 .codex-panel h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .06em; }
 .codex-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
 .codex-entry { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #0a3a3373; color: #c8e6db; font-size: 14px; }
@@ -96,7 +97,7 @@ body { background: #4fc7d2; }
   .reset-button { padding: 10px 16px; font-size: 14px; }
   .hud-codex { top: calc(clamp(12px, 2vh, 24px) + 50px); right: 12px; gap: 6px; }
   .hud-button { padding: 9px 13px; font-size: 13px; min-width: 84px; }
-  .codex-panel { top: calc(clamp(12px, 2vh, 24px) + 172px); right: 12px; width: min(232px, calc(100vw - 24px)); max-height: min(42vh, 300px); padding: 12px 13px; }
+  .codex-panel { top: calc(clamp(12px, 2vh, 24px) + 238px); right: 12px; width: min(232px, calc(100vw - 24px)); max-height: min(42vh, 300px); padding: 12px 13px; }
   .toast { top: auto; bottom: calc(18px + 96px); font-size: 13px; padding: 8px 14px; }
   .touch-controls { opacity: 1; pointer-events: auto; bottom: 18px; left: 12px; }
 }
@@ -143,8 +144,8 @@ body { background: #4fc7d2; }
 .challenge-goals .goal { padding: 2px 8px; border-radius: 999px; background: #0f4b42cc; color: #c8e6db; font-size: 11px; }
 .challenge-goals .goal.is-done { background: #1d7565; color: #fff; }
 .challenge-hint { max-width: 620px; margin: 0 auto; padding: 6px 10px; border-radius: 8px; background: #0a3a33b3; color: #cdeee1; font-size: 11px; line-height: 1.45; text-align: center; }
-/* 暂停按钮放在右侧图鉴/赶鱼按钮下方，不压住中央驾驶区与浅湾。 */
-.pause-button { position: fixed; z-index: 6; right: clamp(12px, 2vw, 28px); top: calc(clamp(12px, 2vh, 24px) + 156px); min-width: 92px; }
+/* 暂停按钮放在右侧图鉴/赶鱼按钮与“入湾 n/15”状态条的下方：不压住状态条、图鉴面板、中央驾驶区与浅湾。 */
+.pause-button { position: fixed; z-index: 6; right: clamp(12px, 2vw, 28px); top: calc(clamp(12px, 2vh, 24px) + 192px); min-width: 92px; }
 .pause-button[hidden] { display: none; }
 .challenge-timer { color: #fff; font: 800 20px var(--font-sans); letter-spacing: .04em; }
 #challenge-timer.is-low { color: #ffb39d; }
