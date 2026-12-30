@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#082b40" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>海岛惊鱼 · 海上探索</title>
+</head>
+<body>
+  <main id="app" aria-label="海岛惊鱼海上探索游戏" inert>
+    <canvas id="game-canvas" tabindex="-1" aria-label="海上驾驶"></canvas>
+    <div id="game-hud">
+      <section class="hud hud-top" aria-live="polite">
+        <div class="level-card"><strong>海岛惊鱼</strong><small id="eco-clock" aria-hidden="true">第1日 · 09:30 · 昼</small></div>
+        <div class="hud-top-actions">
+          <button id="sound-toggle" class="reset-button sound-button" type="button" aria-pressed="false" data-muted="true" data-runtime="off">声音：关</button>
+          <button id="reset-camera" class="reset-button" type="button" aria-label="回船">回船</button>
+        </div>
+      </section>
+      <section class="hud hud-codex" aria-label="图鉴、赶鱼与暂停">
+        <button id="codex-toggle" class="hud-button" type="button" aria-expanded="false" aria-controls="codex-panel">图鉴 0/5</button>
+        <button id="herd-toggle" class="hud-button" type="button">赶鱼</button>
+        <button id="exit-trail" class="hud-button" type="button" hidden>结束寻踪</button>
+        <button id="pause-button" class="hud-button pause-button" type="button" hidden>暂停</button>
+        <span id="eco-event-status" class="eco-event-status" role="status" hidden></span>
+        <span id="herd-status" class="herd-status" hidden></span>
+        <div id="voyage-activities-dock"></div>
+      </section>
+      <aside id="codex-panel" class="codex-panel" aria-label="鱼群图鉴" hidden>
+        <h2>鱼群图鉴</h2>
+        <ul id="codex-list" class="codex-list"></ul>
+        <div class="codex-actions">
+          <button id="codex-clear" class="panel-button" type="button">清空记录</button>
+          <button id="codex-clear-confirm" class="panel-button is-danger" type="button" hidden>确认清空</button>
+          <button id="codex-clear-cancel" class="panel-button" type="button" hidden>取消</button>
+        </div>
+      </aside>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <div id="trail-beacon" aria-hidden="true" hidden></div>
+      <div class="camera-zoom" role="group" aria-label="游戏镜头缩放" hidden>
+        <button id="camera-closer" class="hud-button" type="button" aria-label="放大镜头">＋</button>
+        <button id="camera-farther" class="hud-button" type="button" aria-label="缩小镜头">−</button>
+      </div>
+      <button id="camera-boat-arrow" class="hud-button" type="button" aria-label="回到船只" hidden><span aria-hidden="true">↑</span> <output></output></button>
+      <div class="hud-dock">
+        <section id="trail-hud" aria-label="寻踪海图" hidden>
+          <svg id="trail-chart" viewBox="-77 -45 128 94" aria-hidden="true">
+            <defs><pattern id="squares" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H10" stroke="#95e1ce" stroke-width=".5" opacity=".34" fill="none"/></pattern></defs>
+            <rect x="-250" y="-250" width="500" height="500" fill="url(#squares)"/>
+            <g id="chart-islands" fill="#80bd8b" stroke="#efd795" stroke-width="1.6"></g>
+            <polyline id="chart-course" stroke="#fff2b4" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/>
+            <g id="chart-target" stroke="#ffe08a" fill="none"><circle r="10" stroke-dasharray="2 2"/><circle r="3" fill="#ffe08a"/></g>
+            <path id="chart-boat" d="M0 -5L3.8 4L0 2.4L-3.8 4Z" fill="white" stroke="#063c45" stroke-width="1"/>
+          </svg>
+          <div class="trail-info">
+            <div class="trail-head"><span id="trail-route"></span><span id="trail-clock"></span></div>
+            <strong id="trail-name" role="status"></strong>
+            <span id="trail-hint"></span>
+            <div id="trail-stamps" aria-label="静海印"></div>
+            <button id="trail-pilot" class="panel-button" type="button">停止领航</button>
+            <button id="trail-again" class="panel-button is-primary" type="button" hidden>再航一次</button>
+          </div>
+        </section>
+        <section id="challenge-hud" class="hud hud-challenge" aria-label="惊鱼挑战" hidden>
+          <div class="challenge-bar">
+            <span class="challenge-timer" id="challenge-timer">3:00</span>
+            <span>得分 <strong id="challenge-score">0</strong></span>
+            <span>已发现 <strong id="challenge-species">0</strong>/5</span>
+            <span id="challenge-herd">赶鱼未完成</span>
+            <span id="challenge-goals" class="challenge-goals"></span>
+          </div>
+          <div id="challenge-hint" class="challenge-hint">靠近鱼群，降低船速，保持安静观察；发现鱼群后启动赶鱼，把它们引导至浅湾。</div>
+        </section>
+        <section class="touch-controls" aria-label="触控驾驶">
+          <button data-key="left" aria-label="向左转">◀</button><button data-key="up" aria-label="前进">▲</button><button data-key="down" aria-label="减速">▼</button><button data-key="right" aria-label="向右转">▶</button>
+        </section>
+      </div>
+    </div>
+    <section id="main-menu" class="overlay main-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title" tabindex="-1">
+      <div class="menu-panel">
+        <p class="menu-kicker">PIRATE-FISH</p>
+        <h1 id="menu-title">海岛惊鱼</h1>
+        <p class="menu-tagline">看海放松是底色，惊鱼是玩法。</p>
+        <a id="menu-career" class="menu-mode is-primary career-entry" href="/career.html">
+          <strong>远洋生涯</strong><span>整备机帆船，带船员出海作业，靠港结算。</span>
+        </a>
+        <details id="menu-classic" class="menu-classic">
+          <summary id="menu-classic-toggle" class="menu-mode"><strong>经典模式</strong></summary>
+          <div class="menu-modes">
+            <button id="menu-free" class="menu-mode" type="button">
+              <strong>自由远航</strong>
+              <span>没有倒计时，慢慢探索海岛、观察鱼群、随时赶鱼。</span>
+            </button>
+            <button id="menu-offshore-loop" class="menu-mode offshore-entry" type="button">
+              <strong>远海捕鱼</strong>
+              <span>带上两只蟹笼，选择渔场、观察远海鱼群，再带着收获返港。</span>
+            </button>
+          </div>
+        </details>
+        <dl class="menu-controls">
+          <dt>WASD / 方向键</dt><dd>驾驶</dd>
+          <dt>鼠标点击水域</dt><dd>自动航行</dd>
+          <dt>Shift</dt><dd>加速</dd>
+          <dt>滚轮</dt><dd>缩放镜头</dd>
+          <dt>右键拖动 / C</dt><dd>看海 / 回船</dd>
+          <dt>B</dt><dd>打开图鉴</dd>
+          <dt>P</dt><dd>暂停 / 继续</dd>
+        </dl>
+        <button id="menu-sound" class="menu-mode menu-sound" type="button" aria-pressed="false" data-muted="true" data-runtime="off">声音：关</button>
+      </div>
+    </section>
+    <section id="pause-panel" class="overlay pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1" hidden>
+      <div class="panel">
+        <h2 id="pause-title">已暂停</h2>
+        <p>船只、鱼群、昼夜与计时都已停住。</p>
+        <div class="panel-actions">
+          <button id="pause-resume" class="panel-button is-primary" type="button">继续游戏</button>
+          <button id="pause-restart" class="panel-button" type="button">重新开始</button>
+          <button id="pause-menu" class="panel-button" type="button">返回主菜单</button>
+          <button id="pause-sound" class="panel-button" type="button" aria-pressed="false" data-muted="true" data-runtime="off">声音：关</button>
+        </div>
+        <details id="voyage-activities" class="trail-menu" hidden>
+          <summary>远航活动</summary>
+          <p>活动会重新出航。想继续当前航行，请收起这里并选择继续游戏。</p>
+          <button id="menu-challenge" class="menu-mode" type="button">
+            <strong>3 分钟惊鱼挑战</strong><span>观察鱼群，再把鱼赶进浅湾。</span><small id="menu-best"></small>
+          </button>
+          <button id="menu-coast" class="menu-mode" type="button">
+            <strong>港湾晨巡</strong><span>从银光鱼出发，穿过主港水道。</span><small id="best-coast"></small>
+          </button>
+          <button id="menu-offshore" class="menu-mode" type="button">
+            <strong>外礁追光</strong><span>暮色中绕过环礁，远航至北海。</span><small id="best-offshore"></small>
+          </button>
+        </details>
+      </div>
+    </section>
+    <section id="result-panel" class="overlay result-panel" role="dialog" aria-modal="true" aria-labelledby="result-title" tabindex="-1" hidden>
+      <div class="panel">
+        <h2 id="result-title">挑战结束</h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+        <p class="result-score"><span id="result-score">0</span><small>分</small></p>
+        <p id="result-stars" class="result-stars" aria-label="星级"></p>
+        <dl id="result-detail" class="result-detail"></dl>
+        <p id="challenge-best" class="challenge-best"></p>
+        <div class="panel-actions">
+          <button id="result-again" class="panel-button is-primary" type="button">再来一局</button>
+          <button id="result-free" class="panel-button" type="button">返回自由远航</button>
+          <button id="result-sound" class="panel-button" type="button" aria-pressed="false" data-muted="true" data-runtime="off">声音：关</button>
+        </div>
+      </div>
+    </section>
+    <section id="offshore-preparation" class="offshore-overlay" role="dialog" aria-modal="true" aria-labelledby="offshore-preparation-title" tabindex="-1" hidden>
+      <div class="offshore-panel">
+        <p class="offshore-kicker">港口任务板 · 远海捕鱼</p>
+        <h2 id="offshore-preparation-title">这一趟，去远海作业</h2>
+        <p>选择渔场投笼，浸泡期间航行或观察，再回到浮标起笼分拣。最后驾驶返港交付。</p>
+        <div id="offshore-ground-cards" class="offshore-grounds"></div>
+        <p class="offshore-provisions">两只蟹笼 · 初始燃油 130 · 浸泡 45 模拟秒</p>
+        <p>浸泡时可以离开：前往另一渔场，或在远海鱼群旁收油，保持安静观察。</p>
+        <p class="offshore-note">WASD / 方向键驾驶，Shift 加速。到作业点或浮标附近减速，按 E 或点击作业按钮。海图仅提供方位和距离，请自行掌舵。</p>
+        <p class="offshore-note">捕获权重与留取条件是游戏化设计，不代表现实捕捞概率或法规。</p>
+        <div class="offshore-actions">
+          <button id="offshore-start" class="offshore-button offshore-primary" type="button">开始航次</button>
+          <button id="offshore-preparation-menu" class="offshore-button" type="button">返回主菜单</button>
+        </div>
+      </div>
+    </section>
+    <section id="offshore-hud" class="offshore-hud" aria-label="远海航次" hidden>
+      <div class="offshore-summary"><strong>远海试捕</strong><span id="offshore-clock"></span><span id="offshore-fuel"></span></div>
+      <p id="offshore-fuel-warning" class="offshore-warning" role="status" hidden></p>
+      <details id="offshore-chart-details" class="offshore-chart-details">
+        <summary>海图与目标</summary>
+        <div class="offshore-chart-layout">
+          <svg id="offshore-chart" class="offshore-chart" viewBox="-170 -170 340 340" role="img" aria-label="远海海图，北方在上，展示群岛、港口、渔场、鱼群和船位">
+            <path d="M-170 0H170M0-170V170" class="offshore-grid"/>
+            <text x="-163" y="-150" class="offshore-chart-text">北 ↑</text>
+            <g id="offshore-chart-islands" class="offshore-chart-islands"></g>
+            <g id="offshore-chart-markers"></g>
+            <g id="offshore-chart-pots"></g>
+            <path id="offshore-chart-boat" d="M0 -7L5 5L0 2L-5 5Z" class="offshore-chart-boat"/>
+          </svg>
+          <div class="offshore-navigation"><label for="offshore-target">查看目标方位</label><select id="offshore-target" class="offshore-select"></select><p id="offshore-bearing"></p><small>仅指引，不自动领航</small></div>
+        </div>
+      </details>
+      <ul id="offshore-pots" class="offshore-pots" aria-label="两只蟹笼状态"></ul>
+      <p id="offshore-observation" class="offshore-observation"></p>
+      <div class="offshore-interaction"><button id="offshore-interact" class="offshore-button offshore-primary" type="button" aria-describedby="offshore-interact-reason">E · 作业</button><span id="offshore-interact-reason" role="status"></span></div>
+      <div id="offshore-net-tools" class="offshore-interaction" hidden>
+        <button id="offshore-net" class="offshore-button" type="button" aria-describedby="offshore-net-detail">预览围网</button>
+        <button id="offshore-net-cancel" class="offshore-button" type="button" hidden>放弃围网</button>
+        <span id="offshore-net-detail" role="status"></span>
+      </div>
+      <section id="offshore-sort-panel" class="offshore-sort-panel" aria-labelledby="offshore-sort-title" hidden><strong id="offshore-sort-title">活体分拣</strong><p id="offshore-sort-result"></p><button id="offshore-sort" class="offshore-button offshore-primary" type="button">确认分拣</button></section>
+      <p class="offshore-hint">浸泡期间可去另一渔场，或靠近鱼群慢行观察。</p>
+      <pre id="offshore-audit" hidden aria-hidden="true"></pre>
+    </section>
+    <section id="offshore-report" class="offshore-overlay" role="dialog" aria-modal="true" aria-labelledby="offshore-report-title" tabindex="-1" hidden>
+      <div class="offshore-panel">
+        <p class="offshore-kicker">本次航次 · 返港记录</p><h2 id="offshore-report-title">航次报告</h2>
+        <dl id="offshore-report-summary" class="offshore-report-summary"></dl>
+        <h3>逐笼作业记录</h3><ul id="offshore-report-pots" class="offshore-report-pots"></ul>
+        <p class="offshore-note">仅记录这一次出海。捕获结果与留取条件为游戏化设计，不代表现实法规。</p>
+        <div class="offshore-actions"><button id="offshore-again" class="offshore-button offshore-primary" type="button">再航一次</button><button id="offshore-report-menu" class="offshore-button" type="button">返回主菜单</button></div>
+      </div>
+    </section>
+  </main>
+  <div id="loading" class="loading" role="status"><div class="loading-card"><div class="spinner"></div><strong>正在展开海图</strong><span>船、潮汐与鱼群即将就位</span></div></div>
+  <div id="startup-error" class="loading" hidden>
+    <div class="loading-card" role="alert">
+      <strong>海图打开失败</strong>
+      <span id="startup-advice">请检查网络，或使用支持 WebGL 2 并启用硬件加速的浏览器。</span>
+      <button type="button" class="panel-button is-primary" id="startup-retry" aria-describedby="startup-advice">重新加载</button>
+    </div>
+  </div>
+  <div id="save-warning" class="toast" role="alert" hidden>本次更改未能保存，刷新后可能丢失。</div>
+  <script type="module" src="/src/boot.js"></script>
+</body>
+</html>

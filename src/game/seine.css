@@ -1,0 +1,137 @@
+/* 试场只占上下两条操作带。中间直接命中画布，边距由 UI 按两条带的实际位置量取。 */
+#seine-hud {
+  --edge: clamp(12px, 2vw, 24px);
+  --sea: #0c493ff2;
+  --foam: #d5f5e9;
+  --sun: #ffe08a;
+  --key: 48px;
+  position: fixed; inset: 0; z-index: 8; pointer-events: none;
+  padding: calc(var(--safe-top) + var(--edge)) calc(var(--safe-right) + var(--edge))
+           calc(var(--safe-bottom) + var(--edge)) calc(var(--safe-left) + var(--edge));
+  display: grid; grid-template: auto 1fr auto / minmax(0, 1fr);
+  color: white; font: 600 14px/1.4 var(--font-sans); font-variant-numeric: tabular-nums;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+#seine-hud [hidden], #seine-hud #seine-drift[hidden] { display: none; }
+#seine-hud [inert] { visibility: hidden; }
+#seine-hud :is(button, select) {
+  min-width: 44px; min-height: 44px; padding: 0 16px;
+  background: var(--sea); border: 1px solid #ffffff36; border-radius: 10px;
+  color: white; font: 700 14px var(--font-sans); white-space: nowrap;
+  cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+#seine-hud :is(button, select):focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+#seine-hud button:disabled { cursor: default; }
+#seine-hud button:enabled:active { transform: translateY(1px); }
+@media (hover: hover) {
+  #seine-hud :is(button:enabled, select):hover { filter: brightness(1.13); }
+}
+#seine-head {
+  display: grid; grid-template-columns: max-content max-content 1fr; align-items: center;
+}
+#seine-brand, #seine-stats, #seine-hud #seine-drift {
+  display: flex; align-items: center; height: 52px; padding: 0 16px;
+  background: var(--sea); border-radius: 0 12px 12px 0; border: none;
+  color: var(--foam); white-space: nowrap; pointer-events: auto; touch-action: none;
+}
+#seine-brand { gap: 10px; color: white; border-radius: 12px 0 0 12px; padding-right: 12px; }
+#seine-brand::before {
+  content: ''; width: 28px; height: 28px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23ffe08a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.1'%3E%3Cpath d='M13 15V3l10 3-10 3M6 18l4-4h12l4 4-2 6H8z'/%3E%3Cpath d='M3 25q3-3 6 0t6 0 6 0 7 0M5 19h21' stroke='%23d5f5e9'/%3E%3C/svg%3E");
+}
+#seine-title { font-size: 18px; letter-spacing: .06em; }
+#seine-phase { font-weight: 800; color: var(--sun); }
+#seine-stats, #seine-hud #seine-drift { padding-left: 12px; border-left: 1px solid #ffffff29; }
+#seine-hud #seine-drift { display: block; padding-right: 8px; }
+#seine-drift option { background: var(--ui-green-deep); }
+#seine-commands, #seine-gear, #seine-choices { display: flex; align-items: stretch; gap: 8px; pointer-events: auto; }
+#seine-commands { justify-self: end; }
+#seine-dock {
+  grid-row: 3; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+}
+#seine-coach {
+  display: grid; gap: 3px; justify-self: start; padding: 12px 18px;
+  background: var(--sea); border-left: 4px solid var(--sun); border-radius: 10px;
+  pointer-events: auto; touch-action: none;
+}
+#seine-tip { font-size: 17px; font-weight: 800; }
+#seine-clue { font-size: 13px; color: var(--foam); }
+#seine-gear { flex-direction: row-reverse; }
+#seine-gear button, #seine-choices button { min-height: 52px; padding: 0 20px; }
+#seine-hud :is(#seine-action:enabled, #seine-retry, #seine-choices #seine-pause) {
+  background: var(--sun); color: #123f36; font-size: 16px; font-weight: 800; border-color: #fff1bd;
+  box-shadow: 0 3px 0 #bf893a, 0 5px 12px #073f3b29;
+}
+#seine-action:enabled::after, #seine-retry::after {
+  display: inline-block; content: 'E'; font: 800 12px/18px var(--font-sans); min-width: 18px;
+  border: 1px solid #123f3673; border-radius: 4px; margin-left: 10px; vertical-align: 1px;
+}
+#seine-hud #seine-action:disabled {
+  min-width: 128px; color: var(--foam);
+  background: linear-gradient(to right, #1b7565 var(--progress, 0%), var(--sea) 0);
+}
+#seine-pad { display: none; }
+#seine-shade {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: inherit;
+  background: #04242f70; pointer-events: auto; touch-action: none;
+}
+#seine-report {
+  display: grid; gap: 12px; justify-items: center; max-width: 100%; padding: 26px 32px;
+  background: #0b443dfc; border-radius: 16px; border: 1px solid #ffffff45; text-align: center;
+  box-shadow: 0 14px 40px #04242f4d;
+}
+#seine-summary { font-size: clamp(17px, 3vw, 24px); color: var(--sun); }
+#seine-reason { color: var(--foam); }
+#seine-choices { margin-top: 6px; }
+
+@media (pointer: coarse), (max-width: 760px), (max-height: 520px) {
+  #seine-hud { --edge: 10px; }
+  #seine-brand, #seine-stats, #seine-hud #seine-drift { height: 44px; padding: 0 10px; }
+  #seine-title { font-size: 15px; }
+  #seine-brand { gap: 6px; }
+  #seine-brand::before { width: 22px; height: 22px; }
+  #seine-hud button { padding: 0 10px; }
+  #seine-dock { grid-template-columns: auto 1fr auto; gap: 8px; align-items: end; }
+  #seine-pad {
+    display: grid; grid-template-columns: repeat(3, var(--key)); grid-template-rows: repeat(2, var(--key));
+    gap: 5px; pointer-events: auto; touch-action: none;
+  }
+  #seine-pad button { padding: 0; font: 800 24px/1 var(--font-sans); border-color: #ffffff87; }
+  #seine-pad [data-code='ArrowUp'] { grid-area: 1 / 2; }
+  #seine-pad [data-code='ArrowLeft'] { grid-area: 2 / 1; }
+  #seine-pad [data-code='ArrowDown'] { grid-area: 2 / 2; }
+  #seine-pad [data-code='ArrowRight'] { grid-area: 2 / 3; }
+  #seine-pad button[data-held='true'] { color: #123f36; background: var(--sun); }
+  #seine-pad button:disabled { opacity: .58; }
+  #seine-coach { justify-self: center; align-self: end; padding: 8px 12px; }
+  #seine-tip { font-size: 15px; }
+  #seine-clue { font-size: 12px; }
+  #seine-gear { flex-direction: column-reverse; gap: 6px; width: 122px; }
+  #seine-gear button, #seine-choices button { min-height: 44px; padding: 0 12px; }
+  #seine-gear #seine-action, #seine-hud #seine-action:disabled { min-width: 0; min-height: 50px; }
+  #seine-action:enabled::after, #seine-retry::after { display: none; }
+}
+@media (max-width: 640px) {
+  #seine-head { grid-template-columns: auto max-content 1fr; }
+  #seine-hud:not([data-phase='idle']) #seine-head { grid-template-columns: 1fr auto; row-gap: 6px; }
+  #seine-hud:not([data-phase='idle']) #seine-brand { border-radius: 10px; justify-self: start; }
+  #seine-stats {
+    grid-area: 2 / 1 / 3 / -1; justify-self: center; border: 0; height: 30px; font-size: 13px; border-radius: 8px;
+  }
+  #seine-dock { grid-template-columns: 1fr auto; }
+  #seine-coach { grid-area: 1 / 1 / 2 / -1; padding: 8px 12px; text-align: center; width: 100%; }
+  #seine-commands { gap: 6px; }
+  #seine-report { padding: 20px 12px; width: min(100%, 360px); gap: 8px; }
+  #seine-summary { font-size: 16px; }
+  #seine-reason { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  #seine-hud { --edge: 8px; --key: 44px; }
+  #seine-brand, #seine-hud #seine-drift { padding: 0 6px; font-size: 13px; }
+  #seine-title { font-size: 14px; letter-spacing: 0; }
+  #seine-commands button { padding: 0 6px; font-size: 13px; }
+  #seine-stats { font-size: 12px; }
+  #seine-gear { width: 112px; }
+  #seine-report { padding-inline: 8px; }
+  #seine-summary { font-size: 15px; }
+}

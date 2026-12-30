@@ -1,0 +1,314 @@
+:root {
+  --font-sans: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  --ui-green: #1f614f;
+  --ui-green-deep: #174f41;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --hud-top: calc(var(--safe-top) + clamp(12px, 2vh, 24px));
+  --hud-right: calc(var(--safe-right) + clamp(12px, 2vw, 28px));
+  font-family: var(--font-sans);
+  color: #ffffff;
+  background: #4fc7d2;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+}
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #4fc7d2; }
+#game-canvas { display: block; width: 100%; height: 100%; touch-action: pinch-zoom; }
+#game-canvas:focus-visible { outline: 3px solid #ffe48d; outline-offset: -3px; }
+.camera-zoom { position: fixed; z-index: 5; right: var(--hud-right); bottom: max(12px, var(--safe-bottom)); display: flex; gap: 6px; pointer-events: auto; }
+.camera-zoom .hud-button { min-width: 44px; min-height: 44px; padding: 0 10px; }
+.camera-zoom .hud-button:disabled { opacity: .52; cursor: default; }
+#game-hud > .camera-zoom, #game-hud > #camera-boat-arrow { pointer-events: auto; }
+#camera-boat-arrow { position: fixed; z-index: 5; min-width: 44px; min-height: 44px; pointer-events: auto; transform: translate(-50%, -50%); white-space: nowrap; }
+#camera-boat-arrow span { display: inline-block; transform: rotate(var(--boat-arrow-angle, 0rad)); }
+#camera-boat-arrow[hidden], .camera-zoom[hidden] { display: none; }
+.hud { position: fixed; z-index: 4; pointer-events: none; user-select: none; }
+.hud-top { left: calc(var(--safe-left) + clamp(12px, 2vw, 28px)); right: var(--hud-right); top: var(--hud-top); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.level-card { min-width: 148px; padding: 13px 20px; border: 0; border-radius: 10px; background: var(--ui-green); box-shadow: none; color: #fff; text-align: center; }
+.level-card strong { display: block; font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: .07em; }
+.level-card small { display: flex; align-items: center; gap: 6px; margin-top: 3px; color: #d8f3e8; font-size: 10px; font-weight: 600; opacity: .92; }
+.hud-top-actions { display: flex; align-items: flex-start; gap: 8px; pointer-events: auto; }
+.sound-button { min-width: 104px; font-size: 14px; padding: 13px 14px; }
+.sound-button.is-on { background: #1d7565; box-shadow: inset 0 0 0 2px #ffe08a99; }
+.level-dot { width: 4px; height: 4px; border-radius: 50%; background: #f5d26b; }
+.reset-button { pointer-events: auto; padding: 13px 22px; border: 0; border-radius: 10px; background: var(--ui-green); color: #fff; box-shadow: none; font: 700 16px var(--font-sans); cursor: pointer; }
+.reset-button:hover { background: var(--ui-green-deep); transform: translateY(-1px); }
+.reset-button:active { transform: translateY(1px); }
+.reset-button:focus-visible, .touch-controls button:focus-visible { outline: 3px solid #ffe48d; outline-offset: 2px; }
+.hud-codex { position: fixed; z-index: 6; top: calc(var(--hud-top) + 56px); right: var(--hud-right); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.hud-codex button { pointer-events: auto; }
+.hud-button { padding: 11px 16px; border: 0; border-radius: 10px; background: #145d50e6; color: #fff; font: 700 14px var(--font-sans); cursor: pointer; min-width: 92px; }
+.hud-button:hover { background: var(--ui-green-deep); }
+.hud-button:active { transform: translateY(1px); }
+.hud-button:focus-visible, .panel-button:focus-visible, .menu-mode:focus-visible { outline: 3px solid #ffe48d; outline-offset: 2px; }
+.hud-button[disabled] { opacity: .55; cursor: default; }
+.herd-status { padding: 6px 10px; border-radius: 8px; background: #0f4b42d9; color: #fff4cf; font: 700 13px var(--font-sans); white-space: nowrap; }
+.eco-event-status { padding: 6px 10px; border-radius: 8px; background: #145d50e6; color: #ffe9a3; font: 700 13px var(--font-sans); white-space: nowrap; pointer-events: none; }
+/* 桌面图鉴跟在右侧按钮下方；移动端改为占据上下操作区之间的剩余高度。 */
+.codex-panel { position: fixed; z-index: 7; top: calc(var(--hud-top) + 244px); right: var(--hud-right); width: min(268px, 100%); max-height: min(46vh, 340px, calc(100% - var(--hud-top) - var(--safe-bottom) - 256px)); overflow: auto; padding: 14px 16px; border-radius: 12px; background: #0f4b42f2; color: #fff; box-shadow: 0 6px 22px #073f3b4d; }
+.codex-panel h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .06em; }
+.codex-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.codex-entry { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: #0a3a3373; color: #c8e6db; font-size: 14px; }
+.codex-entry.is-found { background: #1d7565b3; color: #fff; }
+.codex-dot { width: 8px; height: 8px; border-radius: 50%; background: #ffffff45; flex: none; }
+.codex-entry.is-found .codex-dot { background: #ffe08a; }
+.codex-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.panel-button { padding: 8px 12px; border: 1px solid #ffffff59; border-radius: 8px; background: #ffffff14; color: #fff; font: 700 13px var(--font-sans); cursor: pointer; }
+.panel-button:hover { background: #ffffff26; }
+.panel-button.is-danger { background: #c2543ae6; border-color: #ffb39d; }
+.toast { position: fixed; z-index: 8; top: var(--hud-top); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); padding: 10px 18px; border-radius: 999px; background: #0f4b42f2; color: #fff6d8; font: 800 14px var(--font-sans); text-align: center; box-shadow: 0 5px 16px #073f3b40; pointer-events: none; }
+#save-warning { z-index: 12; }
+.touch-controls { display: none; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 44px); gap: 5px; user-select: none; }
+.touch-controls button { border: 1px solid #ffffff8c; border-radius: 12px; background: #145d50d9; color: #fff; font-size: 17px; font-weight: 800; box-shadow: 0 2px 0 #083c3540; touch-action: none; }
+.touch-controls button:active { transform: translateY(2px); box-shadow: 0 1px 0 #083c3540; background: #1d7565; }
+.touch-controls button[data-key="up"] { grid-area: 1 / 2; }
+.touch-controls button[data-key="left"] { grid-area: 2 / 1; }
+.touch-controls button[data-key="down"] { grid-area: 2 / 2; }
+.touch-controls button[data-key="right"] { grid-area: 2 / 3; }
+.loading { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #6fd5d4; }
+.loading[hidden] { display: none; }
+.loading-card { display: grid; justify-items: center; gap: 8px; max-width: min(420px, calc(100vw - 32px)); text-align: center; padding: 22px 28px; border: 1px solid #ffffffad; border-radius: 12px; background: #105348eb; color: #fff; box-shadow: 0 8px 25px #073f3b36; }
+.loading-card strong { font-size: 16px; }
+.loading-card span { font-size: 12px; color: #cdeee1; }
+.spinner { width: 28px; height: 28px; border: 3px solid #f5d26b; border-right-color: #8fe7d5; border-bottom-color: #8fe7d5; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+/* ---------- R6-A：完整一局闭环（开始界面 / 挑战 HUD / 暂停 / 结算） ---------- */
+/* 叠层只占必要区域，不遮挡驾驶海域；延续绿色半透明 HUD 语言，不使用 UI 框架。 */
+.overlay {
+  --gutter: clamp(14px, 3vh, 32px);
+  position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--safe-top) + var(--gutter)) calc(var(--safe-right) + var(--gutter))
+           calc(var(--safe-bottom) + var(--gutter)) calc(var(--safe-left) + var(--gutter));
+  background: #04242f66; backdrop-filter: blur(2px);
+}
+.overlay[hidden] { display: none; }
+.panel, .menu-panel { width: min(560px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: clamp(18px, 3vh, 28px); border: 1px solid #ffffff3d; border-radius: 16px; background: #0f4b42f2; color: #fff; box-shadow: 0 14px 40px #04242f66; }
+.menu-panel { width: min(620px, 100%); }
+.menu-kicker { margin: 0 0 4px; color: #ffe08a; font-size: 11px; font-weight: 800; letter-spacing: .22em; }
+.menu-panel h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); letter-spacing: .08em; }
+.menu-tagline { margin: 6px 0 18px; color: #d8f3e8; font-size: 14px; }
+.menu-classic > summary { display: list-item; min-height: 44px; align-content: center; }
+.menu-modes { display: grid; gap: 8px; margin-top: 8px; padding-inline-start: 14px; }
+.trail-menu { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid #ffffff21; }
+.trail-menu[hidden] { display: none; }
+.trail-menu summary { cursor: pointer; color: #ffe9a3; padding: 8px 0; }
+.trail-menu[open] > :not(summary) { margin-top: 8px; }
+.trail-menu p { margin: 0; color: #cdeee1; font-size: 12px; line-height: 1.5; }
+.trail-menu .menu-mode { padding: 10px 14px; }
+.trail-menu .menu-mode strong { font-size: 15px; }
+.trail-menu .menu-mode small { color: #ffe9a3; }
+#voyage-activities-dock:empty, #voyage-activities-dock:has(> [hidden]) { display: none; }
+#voyage-activities-dock { position: relative; pointer-events: none; }
+#voyage-activities-dock .trail-menu { margin: 0; padding: 0; border: 0; pointer-events: auto; }
+#voyage-activities-dock summary { min-height: 44px; display: grid; place-items: center; padding: 8px 12px; color: #fff; background: #145d50; border-radius: 10px; }
+#voyage-activities-dock details[open] { position: absolute; z-index: 2; right: 0; top: 0; width: min(250px, calc(100vw - 36px)); max-height: 52dvh; overflow: auto; padding: 8px; border-radius: 12px; background: #0f4b42; }
+#voyage-activities-dock details[open] > summary { color: #ffe08a; }
+#voyage-activities-dock { min-height: 44px; min-width: 84px; }
+.menu-mode { display: grid; gap: 4px; width: 100%; padding: 14px 16px; border: 1px solid #ffffff33; border-radius: 12px; background: #0a3a33b3; color: #fff; font: 400 13px var(--font-sans); text-align: left; cursor: pointer; }
+.menu-mode strong { font-size: 17px; }
+.menu-mode span { color: #cdeee1; }
+.menu-mode:hover { border-color: #ffe08a99; background: #145d50; }
+.menu-mode.is-primary { background: #1d7565cc; border-color: #ffe08a66; }
+.menu-controls { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 16px 0 0; color: #cdeee1; font-size: 12px; }
+.menu-controls dt { color: #ffe9a3; font-weight: 700; white-space: nowrap; }
+.menu-controls dd { margin: 0; }
+.menu-best { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #ffffff21; color: #fff4cf; font-size: 13px; }
+.menu-sound { margin-top: 10px; padding: 10px 14px; font-size: 13px; }
+.panel h2 { margin: 0 0 6px; font-size: 22px; letter-spacing: .06em; }
+.panel p { margin: 0 0 10px; color: #cdeee1; font-size: 13px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.panel-button.is-primary { background: #ffe08a; border-color: #ffe08a; color: #123f36; }
+.panel-button.is-primary:hover { background: #fff0b8; }
+.result-subtitle { color: #cdeee1; }
+.result-score { margin: 6px 0; color: #ffe08a; font: 800 40px var(--font-sans); }
+.result-score small { margin-left: 6px; color: #ffe9a3; font-size: 14px; }
+.result-stars { margin: 0 0 10px; color: #ffe08a; font-size: 26px; letter-spacing: .14em; }
+.result-detail { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 10px; font-size: 13px; }
+.result-detail dt { color: #cdeee1; }
+.result-detail dd { margin: 0; color: #fff; font-weight: 700; }
+.challenge-best { margin: 0 0 4px; color: #fff4cf; font-size: 13px; }
+
+.hud-challenge { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(14px + var(--safe-bottom)); display: grid; gap: 4px; width: min(720px, calc(100vw - 24px)); pointer-events: none; }
+.hud-challenge[hidden] { display: none; }
+.challenge-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 7px 12px; border-radius: 12px; background: #0f4b42e0; color: #d8f3e8; font: 600 12px var(--font-sans); }
+.challenge-bar strong { color: #ffe08a; }
+#challenge-herd.is-done { color: #9ff0c8; }
+.challenge-goals { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.challenge-goals .goal { padding: 4px 9px; border-radius: 999px; background: #0f4b42cc; color: #c8e6db; font-size: 11px; }
+.challenge-goals .goal.is-done { background: #1d7565; color: #fff; }
+.challenge-hint { max-width: 620px; margin: 0 auto; padding: 7px 10px; border-radius: 8px; background: #0a3a3399; color: #cdeee1; font-size: 11px; line-height: 1.5; text-align: center; }
+/* 暂停按钮放在右侧图鉴/赶鱼按钮与“入湾 n/15”状态条的下方：不压住状态条、图鉴面板、中央驾驶区与浅湾。 */
+.pause-button { position: fixed; z-index: 6; right: var(--hud-right); top: calc(var(--hud-top) + 194px); min-width: 92px; }
+.pause-button[hidden] { display: none; }
+.challenge-timer { color: #fff; font: 800 20px var(--font-sans); letter-spacing: .04em; }
+#challenge-timer.is-low { color: #ffb39d; }
+.challenge-facts { display: flex; flex-wrap: wrap; gap: 6px; padding: 7px 10px; border-radius: 10px; background: #0f4b42d9; color: #d8f3e8; font-size: 12px; }
+.challenge-facts strong { color: #ffe08a; }
+
+/* ---------- 寻鱼航线：海图与当前鱼群指引 ---------- */
+#trail-beacon { position: fixed; top: 0; left: 0; z-index: 5; width: 0; height: 0; pointer-events: none; color: #ffe08a; filter: drop-shadow(0 2px 4px #063c45); }
+#trail-beacon::before { content: '⌄'; position: absolute; left: 50%; top: -38px; transform: translateX(-50%); font-size: 30px; font-weight: 900; line-height: 1; animation: trail-beacon-bob 1s ease-in-out infinite; }
+@keyframes trail-beacon-bob { 50% { transform: translate(-50%, 5px); } }
+@media (prefers-reduced-motion: reduce) { #trail-beacon::before { animation: none; } }
+#trail-hud { position: fixed; bottom: calc(var(--safe-bottom) + 16px); left: calc(var(--safe-left) + 16px); z-index: 5; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; width: 432px; padding: 10px; border-radius: 12px; background: #0f4b42ed; box-shadow: 0 6px 22px #073f3b4d; pointer-events: auto; }
+#trail-hud[hidden] { display: none; }
+#trail-chart { display: block; width: 100%; height: 100%; min-height: 0; border-radius: 8px; background: #0b5a5c99; }
+.trail-info { display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: center; gap: 5px; min-width: 0; pointer-events: auto; }
+.trail-head, #trail-name, #trail-hint { grid-column: 1 / -1; }
+.trail-head { display: flex; justify-content: space-between; gap: 8px; color: #ffe9a3; font-size: 11px; font-weight: 700; }
+#trail-name { color: #fff; font-size: 15px; }
+#trail-hint { color: #cdeee1; font-size: 12px; line-height: 1.35; }
+#trail-stamps { display: flex; gap: 5px; margin-top: 2px; }
+#trail-stamps span { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid #ffffff55; border-radius: 50%; color: #c8e6db; font-size: 12px; }
+#trail-stamps span.current { border-color: #ffe08a; color: #ffe08a; box-shadow: 0 0 0 2px #ffe08a33; }
+#trail-stamps span.visited { background: #1d7565; color: #fff; }
+#trail-stamps span.quiet { background: #ffe08a; color: #174f41; }
+#trail-stamps span.startled { border-color: #ffb39d; color: #ffb39d; }
+.trail-info .panel-button { min-height: 40px; padding: 6px 10px; }
+
+/* 窄屏和触屏用实际内容撑开上下两块操作区。声效错误、赶鱼状态和挑战目标
+   即使换行，也只压缩中间可滚动的图鉴，不会把方向键盖住。 */
+@media (max-width: 700px), (max-height: 520px), (pointer: coarse) {
+  #game-hud {
+    --edge: 10px;
+    position: fixed; z-index: 4; pointer-events: none;
+    inset: calc(var(--safe-top) + var(--edge)) calc(var(--safe-right) + var(--edge))
+           calc(var(--safe-bottom) + var(--edge)) calc(var(--safe-left) + var(--edge));
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px;
+  }
+  .hud-top { position: static; gap: 6px; }
+  .level-card { flex: none; min-width: 0; padding: 12px; }
+  .level-card strong { font-size: 15px; }
+  .hud-top-actions { min-width: 0; gap: 6px; }
+  .reset-button { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+  #reset-camera { flex: none; }
+  .sound-button { min-width: 0; }
+  .hud-codex { position: static; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; justify-self: end; width: min(100%, 320px); }
+  .hud-button { min-height: 44px; min-width: 0; padding: 8px; font-size: 13px; }
+  .pause-button { position: static; }
+  .herd-status { grid-column: 1 / -1; justify-self: end; white-space: normal; }
+  .eco-event-status { grid-column: 1 / -1; justify-self: end; white-space: normal; }
+  .codex-panel { position: static; grid-area: 3 / 1; place-self: start end; max-height: 100%; padding: 12px; pointer-events: auto; }
+  .toast { top: calc(var(--safe-top) + 120px); font-size: 13px; padding: 8px 14px; }
+  #toast { position: static; grid-area: 3 / 1; place-self: end center; transform: none; max-width: 100%; }
+  .hud-dock { grid-area: 4 / 1; display: grid; gap: 8px; }
+  #trail-hud { position: static; grid-area: 1 / 1; grid-template-columns: 142px minmax(0, 1fr); gap: 8px; width: 100%; padding: 0; background: none; box-shadow: none; pointer-events: none; }
+  /* 航线海图与方向键分行，避免触控键被海图面板吞掉。 */
+  #trail-hud:not([hidden]) ~ .touch-controls { grid-area: 2 / 1; align-self: start; }
+  #trail-chart { grid-area: 2 / 2; height: 95px; background: #0f4b42ed; }
+  .trail-info { grid-area: 1 / 1 / 2 / -1; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 8px 10px; background: #0f4b42ed; border-radius: 10px; }
+  .trail-head, #trail-name, #trail-hint { grid-column: 1; }
+  #trail-name { font-size: 14px; }
+  #trail-stamps { grid-area: 1 / 2; justify-self: center; margin: 0; }
+  #trail-stamps span { width: 19px; height: 19px; font-size: 11px; }
+  .trail-info .panel-button { grid-area: 2 / 2 / 4 / 3; min-height: 44px; }
+  .touch-controls { position: static; display: grid; justify-self: start; margin-bottom: 2px; pointer-events: auto; }
+  .hud-challenge { position: static; transform: none; width: auto; min-width: 0; }
+  .challenge-bar { gap: 4px 10px; padding: 6px 10px; font-size: 12px; }
+  .challenge-hint { display: none; }
+  .menu-panel, .panel { padding: 16px 15px; }
+}
+@media (max-width: 380px) {
+  #game-hud { --edge: 8px; }
+  .level-card { padding: 12px 8px; }
+  .level-card strong { font-size: 14px; }
+  .reset-button { font-size: 13px; padding: 6px 8px; }
+  .hud-codex { width: 100%; }
+  .codex-panel { width: 100%; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .overlay { --gutter: 8px; }
+  .menu-tagline { margin-bottom: 10px; }
+  .menu-mode { padding: 8px 12px; }
+  #game-hud { --edge: 8px; gap: 6px; }
+  /* 短屏横屏顶部卡片紧凑内边距，给第 3 行图鉴面板留出可视高度（按钮热区仍保持 ≥44px）。 */
+  .level-card { padding: 5px 10px; }
+  .level-card small { margin-top: 0; line-height: 1.1; }
+  /* 挑战/自由巡航下方向键与右侧状态条同行左右分列，避免上下叠行挤爆 320px 高度。 */
+  .hud-dock { grid-template-columns: max-content minmax(0, 1fr); align-items: end; gap: 6px 8px; }
+  .touch-controls { grid-area: 1 / 1; margin-bottom: 0; align-self: end; }
+  #trail-hud { grid-column: 1 / -1; grid-template-columns: 120px minmax(72px, 20%) minmax(0, 1fr); }
+  #trail-chart { grid-area: 1 / 2; height: 74px; }
+  .trail-info { grid-area: 1 / 3; min-height: 74px; padding: 4px 8px; gap: 2px 8px; }
+  #trail-name { font-size: 13px; }
+  #trail-hint { font-size: 11px; line-height: 1.2; }
+  .trail-info .panel-button { min-height: 44px; }
+  #trail-hud:not([hidden]) ~ .touch-controls { grid-area: 2 / 1; align-self: start; }
+  .hud-challenge { grid-area: 1 / 2; align-self: center; }
+  .challenge-bar { gap: 4px 8px; padding: 5px 8px; }
+}
+
+/* 远海原型：所有新增规则局限于 offshore 类，不改变旧模式布局。 */
+.offshore-overlay { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; padding: calc(var(--safe-top) + 16px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px) calc(var(--safe-left) + 16px); background: #04242f66; }
+.offshore-overlay[hidden], .offshore-hud[hidden], .offshore-sort-panel[hidden], .offshore-warning[hidden] { display: none; }
+#offshore-net-tools[hidden], #offshore-net-cancel[hidden], #offshore-net[hidden] { display: none; }
+.offshore-panel { width: min(600px, 100%); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 24px; border: 1px solid #fff4cf55; border-radius: 16px; background: #0f4b42fa; color: #fff4cf; box-shadow: 0 12px 32px #04242f55; }
+.offshore-panel h2 { margin: 0 0 12px; font-size: clamp(22px, 4vw, 28px); }
+.offshore-panel h3 { margin: 0 0 8px; font-size: 15px; }
+.offshore-panel p { font-size: 13px; line-height: 1.65; }
+.offshore-kicker { margin: 0 0 8px; color: #ffe08a; font-size: 11px; letter-spacing: .08em; }
+.offshore-grounds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.offshore-ground { min-width: 0; padding: 12px; border-left: 3px solid #ffe08a; background: #082f2a80; }
+.offshore-ground p { margin: 0 0 8px; }
+.offshore-ground small, .offshore-note { color: #cdeee1; font-size: 12px; line-height: 1.6; }
+.offshore-provisions { padding: 10px 12px; border-radius: 8px; background: #1d7565; font-weight: 700; }
+.offshore-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.offshore-button, .offshore-select { min-height: 44px; padding: 10px 12px; border: 1px solid #ffffff66; border-radius: 8px; background: #174f41; color: #fff4cf; font: 700 13px var(--font-sans); cursor: pointer; }
+.offshore-button:hover { background: #1f614f; }
+.offshore-primary { border-color: #ffe08a; background: #ffe08a; color: #123f36; }
+.offshore-primary:hover { background: #fff0b8; }
+.offshore-button:focus-visible, .offshore-select:focus-visible, .offshore-chart-details summary:focus-visible { outline: 3px solid #ffe48d; outline-offset: 2px; }
+.offshore-hud { position: fixed; z-index: 6; bottom: calc(var(--safe-bottom) + 16px); left: calc(var(--safe-left) + 16px); width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 160px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; border-radius: 12px; background: #0f4b42f2; color: #fff4cf; font-size: 12px; line-height: 1.5; pointer-events: auto; }
+.offshore-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.offshore-summary strong { color: #ffe08a; }
+.offshore-chart-details { margin-top: 8px; border-top: 1px solid #ffffff33; }
+.offshore-chart-details summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
+.offshore-chart-layout { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 8px; }
+.offshore-chart { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; background: #0b3c40; }
+.offshore-grid { fill: none; stroke: #95e1ce33; stroke-width: 1; }
+.offshore-chart-islands { fill: #80bd8b; stroke: #efd795; stroke-width: 2; }
+.offshore-chart-text { fill: #fff4cf; font: 13px var(--font-sans); paint-order: stroke; stroke: #0b3c40; stroke-width: 2px; }
+.offshore-chart-letter { fill: #123f36; font: 700 12px var(--font-sans); }
+.offshore-chart-ground { fill: #ffe08a; }
+.offshore-chart-school { fill: #a3e5df; stroke: #fff4cf; stroke-width: 1; }
+.offshore-chart-port { fill: #fff4cf; }
+.offshore-chart-pot { fill: #ee9e62; stroke: #fff4cf; stroke-width: 2; }
+.offshore-chart-boat { fill: white; stroke: #103f37; stroke-width: 2; }
+.offshore-navigation { min-width: 0; }
+.offshore-navigation label, .offshore-navigation small { display: block; margin-bottom: 4px; color: #cdeee1; }
+.offshore-navigation p { margin: 8px 0; }
+.offshore-select { width: 100%; max-width: 100%; padding: 8px 4px; font-size: 12px; }
+.offshore-pots, .offshore-report-pots { display: grid; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.offshore-pots li { padding: 6px 8px; border-radius: 6px; background: #082f2a99; }
+.offshore-observation { margin: 8px 0; color: #cdeee1; }
+.offshore-interaction { display: grid; gap: 4px; }
+.offshore-interaction span { color: #cdeee1; }
+.offshore-hud[data-net-active="true"] :is(#offshore-chart-details, #offshore-pots, #offshore-observation, .offshore-hint) { display: none; }
+.offshore-hud[data-net-active="true"] #offshore-interact { min-height: 48px; }
+.offshore-hud[data-net-active="true"] #offshore-net-cancel { min-height: 44px; }
+.offshore-sort-panel { margin-top: 8px; padding: 10px; border: 1px solid #ffe08a99; border-radius: 8px; }
+.offshore-sort-panel p { margin: 6px 0 8px; }
+.offshore-hint { margin: 8px 0 0; color: #cdeee1; font-size: 11px; }
+.offshore-warning { margin: 8px 0; color: #ffe08a; font-weight: 700; }
+.offshore-report-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+.offshore-report-summary dt { color: #cdeee1; }
+.offshore-report-summary dd { margin: 0; text-align: right; }
+.offshore-report-pots li { padding: 10px 0; border-top: 1px solid #ffffff33; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+@media (max-width: 700px), (pointer: coarse) {
+  .offshore-hud { bottom: calc(var(--safe-bottom) + 116px); left: calc(var(--safe-left) + 10px); width: min(320px, calc(100vw - 20px)); max-height: min(46dvh, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 270px)); padding: 8px 10px; }
+  .offshore-hint { display: none; }
+  .offshore-panel { padding: 16px; }
+  .offshore-grounds { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
+  .offshore-chart-layout { grid-template-columns: minmax(100px, 1fr) minmax(0, 1fr); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .offshore-hud { bottom: calc(var(--safe-bottom) + 8px); left: calc(var(--safe-left) + 158px); width: min(320px, calc(100vw - 310px)); max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 140px); }
+  .offshore-overlay { padding: 8px; }
+  .offshore-grounds { grid-template-columns: 1fr 1fr; }
+}
+.career-entry { display: block; text-decoration: none; margin: 0 0 10px; }

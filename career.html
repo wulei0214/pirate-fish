@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c31">
+  <link rel="icon" href="/favicon.svg">
+  <title>海岛惊鱼 · 远洋生涯</title>
+</head>
+<body>
+  <header class="masthead">
+    <div><small>海岛惊鱼</small><h1>远洋生涯</h1></div>
+    <p id="career-summary"></p>
+    <a href="/">经典模式</a>
+  </header>
+  <main id="career-app" aria-busy="true">
+    <section class="chart" aria-label="航行视图">
+      <canvas id="career-sea" tabindex="0" aria-label="机帆船驾驶区"></canvas>
+      <div class="chart-note"><p id="career-location"></p><p id="career-guide"></p></div>
+    </section>
+    <aside class="console" aria-label="航次控制">
+      <section id="career-port" hidden>
+        <h2>港内整备</h2>
+        <p id="career-market"></p>
+        <form id="career-supplies">
+          <div id="career-supply-inputs" class="supplies"></div>
+          <p id="career-order"></p>
+          <button type="submit" class="primary" id="career-depart">确认补给并出港</button>
+          <button type="button" id="career-service">维修与治疗</button>
+        </form>
+        <div id="career-last-receipt"></div>
+      </section>
+      <section id="career-navigation" hidden>
+        <h2>航行与作业</h2>
+        <p id="career-inventory"></p>
+        <div class="controls">
+          <label>推进方式<select id="career-mode"><option value="engine">燃油机</option><option value="hybrid" selected>机帆混合</option><option value="sail">风帆</option></select></label>
+          <label>船员安排<select id="career-duty"><option value="watch">值班</option><option value="rest">轮休</option><option value="work">甲板作业</option></select></label>
+        </div>
+        <div class="actions">
+          <button id="career-cross" type="button">进入跨区航道</button>
+          <button id="career-dock" type="button">靠港结算</button>
+          <button id="career-maintain" type="button">应急维护</button>
+          <button id="career-pause" type="button" aria-pressed="false">暂停</button>
+        </div>
+        <div class="actions" id="career-gear-options">
+          <button type="button" data-gear="rod">抛竿</button><button type="button" data-gear="seine">预览围网</button><button type="button" data-gear="pot">投蟹笼</button>
+        </div>
+        <p id="career-gear-description"></p>
+        <div class="actions" id="career-active-gear" hidden>
+          <button id="career-gear-act" type="button">确认作业</button><button id="career-gear-cancel" type="button">结束作业</button>
+        </div>
+      </section>
+      <section id="career-arrived" hidden>
+        <h2>靠港结算</h2><div id="career-quote"></div>
+        <label class="toggle"><input id="career-repair" type="checkbox" checked>维修船体</label>
+        <label class="toggle"><input id="career-upgrade" type="checkbox">购买节油改装</label>
+        <button type="button" class="primary" id="career-settle">确认结算</button>
+      </section>
+      <p id="career-status" role="status" aria-live="polite"></p>
+      <details id="career-crew"><summary>船员 · 10 人</summary><ul id="career-crew-list"></ul></details>
+      <details id="career-events"><summary>航次日志</summary><ul id="career-event-list"></ul></details>
+    </aside>
+  </main>
+  <script type="module" src="/src/career/app.js"></script>
+</body>
+</html>
