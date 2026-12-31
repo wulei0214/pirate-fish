@@ -19,17 +19,42 @@ const SILHOUETTE_RANGE = 220;
 const clamp01 = x => Math.max(0, Math.min(1, x));
 
 const VIEW_BEARING = Math.PI / 5, VIEW_PITCH = 48 * Math.PI / 180;
+export const CAREER_CAMERA_LAG_LIMIT = 1.5;
 // 页面在画布层翻转水平轴，使航海世界的北 +Z、东 +X 对应正常左右舵；HUD/海图不翻转。
 const viewRightX = Math.cos(VIEW_BEARING), viewRightZ = -Math.sin(VIEW_BEARING);
 const viewUpX = Math.sin(VIEW_BEARING) * Math.sin(VIEW_PITCH), viewUpZ = Math.cos(VIEW_BEARING) * Math.sin(VIEW_PITCH);
 
 export function getCareerCameraPose({ x, z }, width, height) {
   // 固定看向一个世界方向，只平移跟住船；船艏与操作坐标不变。
-  // 矮画布上下各留一条导航带，船首外 30 格仍在净视野内。
-  const back = 45, halfHeight = Math.max(36, 25 / (1 - 276 / Math.max(480, height)));
+  // 导航带的 30 格净空还要计入镜头滞后在画面纵轴上的投影。
+  const clearHeight = 25 + CAREER_CAMERA_LAG_LIMIT * Math.sin(VIEW_PITCH);
+  const back = 45, halfHeight = Math.max(36, clearHeight / (1 - 276 / Math.max(480, height)));
   const target = [x, 0, z];
   const eye = [x - Math.sin(VIEW_BEARING) * back, back * Math.tan(VIEW_PITCH), z - Math.cos(VIEW_BEARING) * back];
   return { eye, target, halfHeight, halfWidth: halfHeight * width / height };
+}
+
+export function createCareerCameraFollow() {
+  let x, z, lastX, lastZ, lastClock, lastDock;
+  // 以游戏时间缓追位置，不过滤船舵。滞后上限保证船头净视野，跳位置时不拖着海面扫过去。
+  const jump = 8, timeConstant = .16;
+  return ({ boat, clock, docked }, width, height) => {
+    if (lastClock === undefined || docked !== lastDock || clock < lastClock
+        || Math.hypot(boat.x - lastX, boat.z - lastZ) > jump) {
+      ({ x, z } = boat);
+    } else if (clock > lastClock) {
+      const alpha = -Math.expm1(-(clock - lastClock) * HOUR_SECONDS / timeConstant);
+      x += (boat.x - x) * alpha;
+      z += (boat.z - z) * alpha;
+      const dx = x - boat.x, dz = z - boat.z, lag = Math.hypot(dx, dz);
+      if (lag > CAREER_CAMERA_LAG_LIMIT) {
+        x = boat.x + dx * CAREER_CAMERA_LAG_LIMIT / lag;
+        z = boat.z + dz * CAREER_CAMERA_LAG_LIMIT / lag;
+      }
+    }
+    lastClock = clock; lastDock = docked; lastX = boat.x; lastZ = boat.z;
+    return getCareerCameraPose({ x, z }, width, height);
+  };
 }
 
 export function projectCareerGround({ target, halfWidth, halfHeight }, { x, z }, elevation = 0) {
@@ -395,13 +420,16 @@ export async function createCareerV2View(canvas) {
   shipLamp.position.set(0, 2.2, .75);
   boat.add(shipLamp);
   let width = 0, height = 0, pixelRatio = 0, disposed = false;
+  const follow = createCareerCameraFollow();
+  let cameraPose;
 
   function draw(state, _realSeconds, water = {}) {
     if (disposed) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const { eye, target, halfWidth, halfHeight } = getCareerCameraPose(state.boat, w, h);
+    cameraPose = follow(state, w, h);
+    const { eye, target, halfWidth, halfHeight } = cameraPose;
     if (w !== width || h !== height || dpr !== pixelRatio) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, h, false);
@@ -506,5 +534,5 @@ export async function createCareerV2View(canvas) {
     renderer.dispose();
   }
 
-  return { draw, dispose };
+  return { draw, dispose, get cameraPose() { return cameraPose; } };
 }

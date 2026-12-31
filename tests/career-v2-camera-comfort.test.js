@@ -43,3 +43,34 @@ test('D 右舵向屏幕右侧转，A 左舵反之，视角仍固定', () => {
   assert.ok(bowX(after(1)) > bowX(start));
   assert.ok(bowX(after(-1)) < bowX(start));
 });
+
+test('跟随点在近距离位移时缓追，暂停时不追赶，靠泊或救援立即复位', () => {
+  const follow = view.createCareerCameraFollow();
+  const pose = (x, z, seconds, docked = null) => follow({ boat: { x, z }, clock: seconds / 30, docked }, 960, 600);
+  assert.deepEqual(pose(10, 8, 0).target, [10, 0, 8]);
+  const started = pose(11, 8, .0167);
+  assert.ok(started.target[0] > 10 && started.target[0] < 11);
+  assert.deepEqual(pose(11, 8, .0167).target, started.target, '同一游戏时刻不得追赶');
+  const followed = pose(11, 8, .5);
+  assert.ok(followed.target[0] > started.target[0] && followed.target[0] <= 11);
+  assert.deepEqual(pose(13, 8, .5, 'coral').target, [13, 0, 8]);
+  assert.deepEqual(pose(-30, 40, 1).target, [-30, 0, 40]);
+});
+
+test('急转与连续快航时，跟随滞后不超出三画布的 30 格净视野', () => {
+  for (const [width, height] of [[960, 600], [1440, 900], [1920, 1000]]) {
+    const follow = view.createCareerCameraFollow();
+    follow({ boat: { x: 0, z: 0 }, clock: 0, docked: null }, width, height);
+    for (let i = 1; i < 120; i++) {
+      const boat = { x: i * .15, z: 0 };
+      const pose = follow({ boat, clock: i / 1800, docked: null }, width, height);
+      const lag = Math.hypot(boat.x - pose.target[0], boat.z - pose.target[2]);
+      assert.ok(lag <= 1.500001);
+      for (let angle = 0; angle < 360; angle += 5) {
+        const h = angle * Math.PI / 180;
+        const p = view.projectCareerGround(pose, { x: boat.x + Math.sin(h) * 32.6542, z: boat.z + Math.cos(h) * 32.6542 });
+        assert.ok(Math.abs(p.x) < .9 && Math.abs(p.y) < .78, `${width}×${height} ${angle}°`);
+      }
+    }
+  }
+});

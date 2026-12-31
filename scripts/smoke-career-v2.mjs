@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { WORLD } from '../src/career-v2/world.js';
-import { getCareerCameraPose, projectCareerGround } from '../src/career-v2/sea-view.js';
+import { CAREER_CAMERA_LAG_LIMIT, getCareerCameraPose, projectCareerGround } from '../src/career-v2/sea-view.js';
 import { BOAT_LENGTH } from '../src/game/boat.js';
 import { startClassicMode } from './smoke-classic-menu.mjs';
 
 // 同一隔离存档在此脚本拥有的服务间重启；不会用正式槽或改动用户浏览器。
 const id = `smoke-${randomUUID()}`, out = resolve('.draft/current/v4试玩取证', id);
 await mkdir(out, { recursive: true });
-const report = { id, steps: [], errors: [], notices: [], sizes: [] };
+const report = { id, steps: [], errors: [], notices: [], sizes: [], steering: [] };
 const chrome = process.env.CHROME_PATH || resolve(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe');
 const base = 'http://127.0.0.1:5422', address = `${base}/career.html?view=follow`;
 let server, browser;
@@ -45,9 +45,12 @@ const shot = async name => {
     home: document.querySelector('#v4-home').innerText, arrow: document.querySelector('#v4-home-arrow').getAttribute('transform'),
     lights: [...document.querySelectorAll('#v4-lights title')].map(e => e.textContent),
     edges: [...document.querySelectorAll('.follow-light')].map(e => e.innerText),
+    edgeIds: [...document.querySelectorAll('#v4-markers [data-tower]')].map(e => e.dataset.tower),
+    compassIds: [...document.querySelectorAll('#v4-lights [data-tower]')].map(e => e.dataset.tower),
     prompt: document.querySelector('.follow-guide').innerText, notice: document.querySelector('#v4-notice').innerText,
   }));
   assert.equal(evidence.lights.length, evidence.edges.length);
+  assert.deepEqual(evidence.edgeIds, evidence.compassIds);
   (report.frames ??= {})[name] = evidence;
   await page.screenshot({path:resolve(out,`${name}.png`)});
 };
@@ -62,13 +65,19 @@ async function checkLayout(name, docked = false) {
     for(const b of rects.slice(n+1)) assert.ok(a.left>=b.right || a.right<=b.left || a.top>=b.bottom || a.bottom<=b.top,`${name} 相交 ${a.id} / ${b.id}`);
   }
   const pose = getCareerCameraPose({x:0,z:0},width,height);
+  // 用实拍的 HUD 矩形验证所有合法镜头滞后，不只验证镜头恰好在船位的瞬间。
+  const east = projectCareerGround(pose, {x:1,z:0}), north = projectCareerGround(pose, {x:0,z:1});
+  const lag = docked ? 0 : CAREER_CAMERA_LAG_LIMIT;
+  const lagX = lag * width / 2 * Math.hypot(east.x, north.x);
+  const lagY = lag * height / 2 * Math.hypot(east.y, north.y);
   const headings = docked ? [(await numbers(page.locator('#v4-heading')))[0]] : Array.from({length:360},(_,i)=>i);
   for(const deg of headings) {
     const rad = deg*Math.PI/180;
     const p = projectCareerGround(pose,{x:Math.sin(rad),z:Math.cos(rad)});
     for(let i=0;i<=310;i++) {
       const d=BOAT_LENGTH/2+i/10, x=width*(1+p.x*d)/2, y=height*(1-p.y*d)/2;
-      const obstruction=rects.find(r=>x>=r.left && x<=r.right && y>=r.top && y<=r.bottom);
+      assert.ok(x>=lagX && x<=width-lagX && y>=lagY && y<=height-lagY, `${name} ${deg}° 前 ${i/10} 格在画布外`);
+      const obstruction=rects.find(r=>x>=r.left-lagX && x<=r.right+lagX && y>=r.top-lagY && y<=r.bottom+lagY);
       if(obstruction) assert.fail(`${name} ${deg}° 前 ${i/10} 格被 ${obstruction.id} 遮挡`);
     }
   }
@@ -92,12 +101,47 @@ async function launchPage() {
   });
   const response = await page.goto(address);
   assert.equal(response.status(), 200, '需实际加载 v4 入口页面');
+  const entry = (await response.text()).match(/<script[^>]+src="([^"]+)"/)[1];
+  const js = await page.request.get(new URL(entry, address).href);
+  assert.equal(js.status(), 200);
+  const bundle = { entry, sha256: createHash('sha256').update(await js.body()).digest('hex') };
+  if (report.bundle) assert.deepEqual(bundle, report.bundle, '重启应继续验证同一个生产包');
+  report.bundle = bundle;
   await page.locator('#v4-canvas').waitFor({ timeout: 15000 });
   await page.locator('#v4-loading').waitFor({ state: 'hidden', timeout: 15000 });
 }
 const pause = async () => { await page.keyboard.press('m'); await page.locator('#v4-chart-position').waitFor(); };
 const resume = async () => { await page.keyboard.press('m'); await page.locator('#v4-canvas').focus(); };
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
+async function checkSteering() {
+  const heading = async () => (await numbers(page.locator('#v4-heading')))[0];
+  const sequence = [];
+  for (const key of ['a', 'd', 'a', 'd']) {
+    const before = await heading(), sign = key === 'd' ? 1 : -1;
+    await page.keyboard.down(key);
+    try {
+      await page.waitForFunction(({ before, sign }) => {
+        const after = Number(document.querySelector('#v4-heading').textContent.match(/(\d+)°/)[1]);
+        return ((after - before + 540) % 360 - 180) * sign >= 5;
+      }, { before, sign }, { timeout: 3500 });
+    } finally { await page.keyboard.up(key); }
+    const after = await heading();
+    assert.ok(((after - before + 540) % 360 - 180) * sign >= 5, `${key} 舵向应与罗盘同向`);
+    sequence.push({ key, before, after });
+  }
+  await pause();
+  const chartPosition = await page.locator('#v4-chart-position').textContent();
+  const pausedHeading = await heading();
+  const clock = await page.locator('#v4-clock').textContent();
+  await page.keyboard.down('d');
+  try { await page.waitForTimeout(1200); } finally { await page.keyboard.up('d'); }
+  assert.equal(await page.locator('#v4-chart-position').textContent(), chartPosition);
+  assert.equal(await page.locator('#v4-clock').textContent(), clock);
+  assert.equal(await heading(), pausedHeading);
+  await resume();
+  report.steering.push({ ...page.viewportSize(), sequence, pauseHeld: true });
+}
+
 async function position() {
   await pause();
   const [x, z] = await numbers(page.locator('#v4-chart-position'));
@@ -220,6 +264,13 @@ try {
   await page.waitForTimeout(600); await page.keyboard.up('a');
   await shot('手动接管');
   assert.notEqual(report.frames['手动接管'].heading,report.frames['海图-A-未发现'].heading);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await checkSteering();
+    await shot(`连续左右舵-${width}×${height}`);
+  }
+  await page.setViewportSize({width:1440,height:900});
+  visit('三种画布实测 A/D/A/D 与打开海图后暂停');
   await page.keyboard.press('x');
   const fish = WORLD.routes[0].sites.find(p => p.kind === 'fish');
   await navigate(fish);
@@ -250,7 +301,9 @@ try {
   await page.keyboard.press('r');
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height}); await page.waitForTimeout(200);
-    await checkLayout(`实航-${width}×${height}`);
+    const frame = `实航-${width}×${height}`;
+    await checkLayout(frame);
+    assert.deepEqual(report.frames[frame].edgeIds, ['home'], '未建交环礁不应暴露灯点');
   }
   await page.keyboard.press('r'); await page.setViewportSize({width:1440,height:900});
   await navigate({ id: '环礁泊位西侧', x: 329, z: coral.berth.z },{passage:true,pilot:true});
@@ -264,7 +317,9 @@ try {
   await page.getByRole('button', { name: '交付物资并点灯' }).click();
   await page.getByText(/建交完成/).last().waitFor();
   await page.locator('#v4-close').click(); await chartStage('C-建交点灯',0,2);
-  await page.waitForTimeout(200); await shot('环礁塔入镜'); await page.keyboard.press('e');
+  await page.waitForTimeout(200); await shot('环礁塔入镜');
+  assert.ok(!report.frames['环礁塔入镜'].edgeIds.includes('coral'), '环礁灯室入镜后撤下屏边及罗盘灯标');
+  await page.keyboard.press('e');
   await page.getByRole('button', { name: '取蓝贝壳' }).click();
   await page.getByText('已取得蓝贝壳', { exact: true }).waitFor();
   await page.screenshot({ path: resolve(out, '02-点灯取贝.png') });
@@ -279,6 +334,10 @@ try {
   await page.getByRole('button', { name: '继续航行' }).click();
   await page.locator('#v4-dialog').waitFor({ state:'hidden' });
   await navigate({ id: '返航绕开浅礁', x: 250, z: 104 }, { passage: true });
+  await page.locator('#v4-markers [data-tower=coral]').waitFor({ timeout: 4000 });
+  await shot('建交后离开环礁灯标恢复');
+  assert.ok(report.frames['建交后离开环礁灯标恢复'].edgeIds.includes('coral'));
+  visit('未建交无环礁灯标、灯室入镜撤下、离开后屏边与罗盘灯标同时恢复');
   await navigate({ id: '近港礁东侧转入主航道', x: 113, z: home.berth.z - 1 }, { passage: true });
   await navigate({ id: '母港东侧对准泊位', x: home.berth.x + 45, z: home.berth.z }, { passage: true });
   await navigate({ ...home.berth, id: home.id });

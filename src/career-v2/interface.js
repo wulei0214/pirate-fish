@@ -82,9 +82,8 @@ export function continuousHeading(previous, next) {
 }
 
 const towers = WORLD.islands.map(i => ({ id: i.id, name: i.name, pos: getCareerLighthousePosition(i) }));
-export function navigationFor(s, width, height) {
+export function navigationFor(s, width, height, pose = getCareerCameraPose(s.boat, width, height)) {
   const { boat } = s, heading = degrees(boat.heading);
-  const pose = getCareerCameraPose(boat, width, height);
   function direction(point) {
     const angle = degrees(bearing(boat, point));
     return { angle, relative: continuousHeading(heading, angle) - heading, distance: Math.hypot(point.x-boat.x,point.z-boat.z) };
@@ -360,9 +359,10 @@ export function mountInterface(actions) {
   const hold = bin('hold','鱼舱'), token = bin('wish','心愿物');
   const dots = new Map();
   let lastHeading;
-  function navigate(s) {
+  function navigate(s, pose) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    const {heading,home,markers} = navigationFor(s,w,h);
+    if (!w || !h) return;
+    const {heading,home,markers} = navigationFor(s,w,h,pose);
     setText(byId('heading'),`${compassPoint(heading)} ${headingText(heading)}`);
     lastHeading = continuousHeading(lastHeading ?? heading,heading);
     if (lastHeading < -180 || lastHeading > 540) lastHeading = heading;

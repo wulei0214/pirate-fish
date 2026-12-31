@@ -65,6 +65,30 @@ test('进入镜头后灯室接替屏边与罗盘标记，离开后两者恢复',
   assert.ok(nav(0).home); assert.equal(nav(100).markers.length,1);
 });
 
+test('缓动镜头跨过灯室屏边时按实际画面切换，距离和方位仍按船位', () => {
+  const pos = view.getCareerLighthousePosition(home);
+  const bearing = Math.PI / 5;
+  for (const [width, height] of [[960, 600], [1440, 900], [1920, 1000]]) {
+    const rightOfTower = distance => ({ x: pos.x + Math.cos(bearing) * distance, z: pos.z - Math.sin(bearing) * distance });
+    const edge = view.getCareerCameraPose(pos, width, height).halfWidth;
+    for (const sign of [-1, 1]) {
+      const boat = rightOfTower(edge + sign * .45);
+      const s = at(sail(), boat);
+      const rendered = view.getCareerCameraPose(rightOfTower(edge - sign * .45), width, height);
+      const centered = hud.navigationFor(s, width, height);
+      const actual = hud.navigationFor(s, width, height, rendered);
+      assert.deepEqual(actual.home, centered.home);
+      assert.equal(centered.markers.some(m => m.id === 'home'), sign > 0);
+      const marker = actual.markers.find(m => m.id === 'home');
+      assert.equal(Boolean(marker), sign < 0, `${width}×${height} ${sign}`);
+      if (marker) {
+        near(marker.distance, edge - .45);
+        assert.deepEqual(marker.screen, view.projectCareerGround(rendered, pos, view.LAMP_HEIGHT));
+      }
+    }
+  }
+});
+
 test('固定相机下右舵在船首正对屏幕上方时也向右转，与罗盘手性一致', () => {
   const v=Math.PI/5, b={...sail().boat,x:200,z:-200,heading:v,gear:2,speed:4,fuel:30};
   const p=view.getCareerCameraPose(b,960,600);
@@ -75,10 +99,11 @@ test('固定相机下右舵在船首正对屏幕上方时也向右转，与罗�
 
 test('灯点避开顶部罗盘与左下告警，不侵入任一方向的 30 格视野', () => {
   for (const [width,height] of [[960,600],[1440,900],[1920,1000]]) {
-    for (const boat of [{x:-110,z:-115,heading:0},{x:20,z:120,heading:0}]) {
-      const s=at(sail(),boat);
-      const [m]=hud.navigationFor(s,width,height).markers;
-      const {x,y}=hud.edgePosition(m.screen,width,height,[]);
+    // 固定灯室在屏外的两个方位；世界坐标随取景变宽可能入镜，不再代表边缘灯牌用例。
+    for (const screen of [{x:0,y:1.1},{x:-.60,y:-1.1}]) {
+      const boat={x:0,z:0};
+      const {x,y}=hud.edgePosition(screen,width,height,[]);
+      if (screen.y < 0) assert.deepEqual({x,y}, {x:58,y:height-180});
       const p=view.getCareerCameraPose(boat,width,height);
       assert.ok(y>=122 && y<=height-122);
       for(let i=0;i<360;i++) {
@@ -88,6 +113,18 @@ test('灯点避开顶部罗盘与左下告警，不侵入任一方向的 30 格�
         assert.ok(Math.abs(px-x)>51 || Math.abs(py-y)>13.5);
       }
     }
+  }
+});
+
+test('船向画面上方高速直行时，最大镜头滞后也不让顶部灯牌遮住船首前 30 格', () => {
+  const heading = Math.PI / 5, dx = Math.sin(heading), dz = Math.cos(heading);
+  const range = BOAT_LENGTH / 2 + 30;
+  for (const [width, height] of [[960, 600], [1440, 900], [1920, 1000]]) {
+    const lag = view.CAREER_CAMERA_LAG_LIMIT;
+    const pose = view.getCareerCameraPose({ x: -dx * lag, z: -dz * lag }, width, height);
+    const nose = view.projectCareerGround(pose, { x: dx * range, z: dz * range });
+    const light = hud.edgePosition({ x: 0, y: 2 }, width, height, []);
+    assert.ok((1 - nose.y) * height / 2 > light.y + 13.5, `${width}×${height} 顶部灯牌遮挡`);
   }
 });
 

@@ -98,8 +98,8 @@ function frame(now) {
   const state = session.state, weather = weatherFor(state);
   if (state.event !== lastEvent && (session.canAdvance || !session.busy)) feedback({ ok: true });
   if (!document.hidden && shouldDraw(now)) {
-    view?.draw(state, now / 1000, weather);
-    ui.navigate(state);
+    view.draw(state, now / 1000, weather);
+    ui.navigate(state, view.cameraPose);
   }
   if (now - lastPaint >= 90 || state.rod) {
     lastPaint = now;
@@ -120,7 +120,9 @@ async function boot() {
     session = createSession({ initial, revision: loaded.revision });
     view = await createCareerV2View(ui.canvas);
     lastEvent = initial.event;
-    bindKeys(); ui.navigate(initial); ui.hud(initial, weatherFor(initial)); ui.ready();
+    const weather = weatherFor(initial);
+    view.draw(initial, 0, weather);
+    bindKeys(); ui.navigate(initial, view.cameraPose); ui.hud(initial, weather); ui.ready();
     if (loaded.recovered) ui.notify('已从上一份有效备份继续。');
     if (initial.docked) ui.open('dock');
     else ui.canvas.focus();
