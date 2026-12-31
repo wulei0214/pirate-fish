@@ -189,7 +189,8 @@ async function navigate(dest, { passage = false, pilot = false } = {}) {
     if (gap < 28 && speed > 4.5 && Math.abs(angle(h - p.h)) < .38) {
       await page.keyboard.press('s');
       await page.waitForTimeout(1150);
-    } else if (gap <= 15 && speed > 2 && Math.abs(angle(h - p.h)) < .38) {
+    } else if (!passage && gap <= 15 && speed > 2) {
+      // 泊位附近艏向偏开时也先减速，避免脚本以巡航速度不断绕过 5 格靠泊窗口。
       await slowTo(.8);
     } else {
       if (/空挡/.test(await page.locator('#v4-helm').textContent())) await page.keyboard.press('w');
