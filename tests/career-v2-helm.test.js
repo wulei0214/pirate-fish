@@ -68,3 +68,23 @@ test('定向舵在前方 60 格遇障或手动打舵时解除', async () => {
   assert.equal(check(s.z + bow + 60).pilot, null);
   assert.equal(stepHelm(s, { rudder: -1 }, calm, .01).pilot, null);
 });
+
+test('倒车耗尽燃油后不再倒车，已有张帆可借顺风前进', async () => {
+  const { driveFor, stepHelm } = await helmModule();
+  const env = { ...calm, windFrom: Math.PI };
+  const s = boat({ gear: -1, fuel: 0, sail: true });
+  assert.deepEqual(driveFor(s, env), { speed: 4, fuelRate: 0 });
+  const next = stepHelm(s, {}, env, .05);
+  assert.ok(next.z > s.z);
+  near(next.fuel, 0);
+  assert.deepEqual(driveFor({ ...s, sail: false }, env), { speed: 0, fuelRate: 0 });
+});
+
+test('帧中途耗尽燃油时，余下时间按断机后的惯性计算', async () => {
+  const { stepHelm } = await helmModule();
+  const s = boat({ speed: 7, gear: 2, fuel: .001875 }); // 纯机动只够 0.025 秒。
+  const next = stepHelm(s, {}, calm, .05);
+  near(next.fuel, 0);
+  near(next.speed, 6.98125, 1e-8);
+  near(next.z + 300, .349765625, 1e-8);
+});

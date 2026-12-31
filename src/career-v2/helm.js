@@ -19,9 +19,9 @@ export function shiftGear(gear, direction) { return clamp(gear + Math.sign(direc
 export function driveFor(boat, { windFrom = 0 } = {}) {
   const angle = Math.abs(turnAngle(windFrom - boat.heading));
   const band = angle < Math.PI / 4 - 1e-12 ? 0 : angle <= Math.PI / 2 + 1e-12 ? 1 : 2;
-  if (boat.gear === -1 && boat.fuel > 0) return { speed: -HELM.reverseSpeed, fuelRate: HELM.engineFuel };
   if (boat.gear <= 0 || boat.fuel <= 0) {
-    return { speed: boat.sail && boat.gear !== -1 ? HELM.bareSail[band] : 0, fuelRate: 0 };
+    if (boat.gear === -1 && boat.fuel > 0) return { speed: -HELM.reverseSpeed, fuelRate: HELM.engineFuel };
+    return { speed: boat.sail ? HELM.bareSail[band] : 0, fuelRate: 0 };
   }
   return { speed: (boat.sail ? HELM.speeds[band] + (boat.sailBonus ?? 0) : HELM.engineSpeed) * (boat.gear === 1 ? HELM.lowGear : 1),
     fuelRate: boat.sail ? HELM.sailFuel : HELM.engineFuel };
@@ -57,9 +57,21 @@ function touchesWorld(boat) {
 export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards = pilotHazards } = {}) {
   if (!(dt > 0) || !Number.isFinite(dt)) return boat;
   const { speed: target, fuelRate } = driveFor(boat, env);
-  const powered = fuelRate > 0 ? Math.min(dt, boat.fuel * HOUR_SECONDS / fuelRate) : dt;
+  const powered = fuelRate > 0 ? boat.fuel * HOUR_SECONDS / fuelRate : dt;
+  if (powered < dt) {
+    const first = stepPhase(boat, rudder, env, powered, hazards, target, fuelRate);
+    const exhausted = { ...first, fuel: 0 };
+    const { speed } = driveFor(exhausted, env);
+    const last = stepPhase(exhausted, rudder, env, dt - powered, hazards, speed, 0);
+    return { ...last, actualSpeed: Math.hypot(last.x - boat.x, last.z - boat.z) / dt,
+      hit: first.hit || last.hit, pilotReleased: first.pilotReleased || last.pilotReleased };
+  }
+  return stepPhase(boat, rudder, env, dt, hazards, target, fuelRate);
+}
+
+function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate) {
   const boost = boat.speed > 0 && target < 0 ? 7 ** 2 / (2 * HELM.stopLength) : HELM.acceleration;
-  const speed = approach(boat.speed, target, (target === 0 ? HELM.idleDeceleration : boost) * powered);
+  const speed = approach(boat.speed, target, (target === 0 ? HELM.idleDeceleration : boost) * dt);
   const pilot = boat.pilot != null && (rudder !== 0 || obstacleAhead(boat, hazards)) ? null : boat.pilot;
   const meanSpeed = (boat.speed + speed) / 2;
   const load = boat.holdKg > 0 ? clamp(boat.cargoKg / boat.holdKg, 0, 1) : 0;
@@ -71,7 +83,7 @@ export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards = pi
   const x = boat.x + Math.sin(midpoint) * meanSpeed * dt + (env.flowX ?? 0) * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
   const z = boat.z + Math.cos(midpoint) * meanSpeed * dt + (env.flowZ ?? 0) * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));
   const next = { ...boat, x, z, heading, speed, pilot,
-    fuel: Math.max(0, boat.fuel - fuelRate * powered / HOUR_SECONDS), actualSpeed: Math.hypot(x - boat.x, z - boat.z) / dt,
+    fuel: Math.max(0, boat.fuel - fuelRate * dt / HOUR_SECONDS), actualSpeed: Math.hypot(x - boat.x, z - boat.z) / dt,
     pilotReleased: boat.pilot != null && pilot == null };
   if (touchesWorld(next)) {
     const time = (boat.contactSeconds ?? 2);
