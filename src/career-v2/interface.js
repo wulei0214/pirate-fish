@@ -35,6 +35,7 @@ export const ERRORS = {
   'no-treatment': '当前没有可用的药，或无人需要用药。', unneeded: '目前不需要这项服务。',
   'no-wish-here': '这次的心愿物还不在这里。', 'no-upgrade': '尚未开放这项升级。',
   'wish-needs-friend': '先交付一条鱼、与渔婆建交，才能取蓝贝壳。',
+  'not-near': '还没进入可互动范围，请查看航行提示。',
 };
 
 export const statusFor = r => ({
@@ -82,6 +83,14 @@ export function continuousHeading(previous, next) {
 }
 
 const towers = WORLD.islands.map(i => ({ id: i.id, name: i.name, pos: getCareerLighthousePosition(i) }));
+const homeBerth = WORLD.islands[0].berth;
+const distanceTo = (boat, point) => Math.hypot(point.x - boat.x, point.z - boat.z);
+const closeToHomeBerth = boat => distanceTo(boat, homeBerth) <= 48;
+const relativeTo = (boat, point) => {
+  const delta = bearing(boat, point) - boat.heading;
+  return Math.atan2(Math.sin(delta), Math.cos(delta));
+};
+const targetSide = (boat, point) => ['正前', '右前', '右侧', '右后', '正后', '左后', '左侧', '左前'][Math.round(degrees(relativeTo(boat, point)) / 45) % 8];
 export function navigationFor(s, width, height, pose = getCareerCameraPose(s.boat, width, height)) {
   const { boat } = s, heading = degrees(boat.heading);
   function direction(point) {
@@ -97,7 +106,8 @@ export function navigationFor(s, width, height, pose = getCareerCameraPose(s.boa
     const screen = projectCareerGround(pose, pos, LAMP_HEIGHT);
     if (Math.max(Math.abs(screen.x), Math.abs(screen.y)) > 1) markers.push({ id, name, screen, ...course });
   }
-  return { heading, home: direction(WORLD.islands[0]), markers };
+  const approachingBerth = !s.docked && closeToHomeBerth(boat);
+  return { heading, home: { ...direction(approachingBerth ? homeBerth : WORLD.islands[0]), ...(approachingBerth && { approachingBerth }) }, markers };
 }
 
 export function edgePosition(screen, w, h, used) {
@@ -118,15 +128,32 @@ export function edgePosition(screen, w, h, used) {
   return {x,y};
 }
 
-export const helmText = boat => `${gearLabel[boat.gear + 1]} · ${boat.actualSpeed.toFixed(1)} 格/秒 · ${boat.sail ? '已张帆' : '已收帆'} · 定向${boat.pilot != null ? '开' : '关'}`;
+function speedText(actual) {
+  const rounded = actual.toFixed(1);
+  const limit = [RULES.fishingSpeed, RULES.dockingSpeed].find(value => actual > value && Number(rounded) === value);
+  return limit == null ? rounded : `>${limit.toFixed(1)}`;
+}
+export const helmText = boat => `${gearLabel[boat.gear + 1]} · ${speedText(boat.actualSpeed)} 格/秒 · ${boat.sail ? '已张帆' : '已收帆'} · 定向${boat.pilot != null ? '开' : '关'}`;
 const low = (s, key) => s.stocks[key] < SUPPLIES[key].max * RULES.warningFrac;
-export function warningsFor(s) {
+export function warningsFor(s, env) {
   const warnings = [];
   if (s.health.some(h => h < RULES.fitHealth)) warnings.push(canTreat(s) ? '船员伤病 · H 用药' : '船员伤病 · 缺药，请补给');
   if (!s.docked) {
     if (low(s,'fuel')) warnings.push(`${s.stocks.fuel <= 0 ? '燃油耗尽' : '燃油偏低'} · 张帆或呼救`);
     if (low(s,'food')) warnings.push('食物偏低');
     if (low(s,'water')) warnings.push('淡水偏低');
+    const { boat } = s;
+    if (boat.contact && boat.actualSpeed < .8) warnings.unshift(s.stocks.fuel <= 0
+      ? '船身贴障且无油 · 借顺风驶离或呼救'
+      : boat.gear === -1 ? '船身贴障 · 保持倒车，轻打舵驶离' : '船身贴障 · 按 S 降档至倒车，离开再进');
+    else if (env && s.stocks.fuel > 0 && !s.rod && !arrivalReminder(s) && !closeToHomeBerth(boat)) {
+      const powered = { ...boat, fuel: s.stocks.fuel, sailBonus: UPGRADES.sail.values[s.upgrades.sail] };
+      const engine = driveFor({ ...powered, gear: 2, sail: false }, env).speed;
+      const top = driveFor({ ...powered, gear: 2 }, env).speed;
+      if (boat.gear === 1) warnings.push(`W 升档 · 前进二约 ${top.toFixed(1)} 格/秒`);
+      else if (boat.gear === 2 && boat.sail && top < engine) warnings.push(`${top <= HELM.speeds[0] + powered.sailBonus ? '顶风' : '逆风'} · R 收帆，纯机动约 ${engine.toFixed(1)} 格/秒`);
+      else if (boat.gear === 2 && boat.speed >= 0 && boat.speed < top - .5) warnings.push('按住 Shift 更快达到巡航速度');
+    }
   }
   return warnings.join(' · ');
 }
@@ -143,11 +170,24 @@ export function interactionFor(s) {
   }
   if (fish) {
     const reason = castBlock(s,fish.id);
-    if (reason) return hint(ERRORS[reason]);
+    if (reason) return hint(reason === 'fish-speed' ? `鱼点 · ${s.boat.sail ? 'R 收帆、' : ''}X 空挡，减到 ${RULES.fishingSpeed} 格/秒再抛竿` : ERRORS[reason]);
     return { text:`E 抛竿 · 今日剩 ${fishLeft(s,fish.id)} 条`, action:{type:'cast',site:fish.id} };
   }
   if (find) return { text:`E 查看${{reef:'礁石',float:'漂流物',wreck:'沉船'}[find.kind]}`, action:{type:'discover',site:find.id} };
-  return hint(arrivalReminder(s));
+  const arrival = arrivalReminder(s);
+  if (arrival) return hint(arrival);
+  if (closeToHomeBerth(s.boat) && (s.boat.contact || distanceTo(s.boat, homeBerth) <= 18 || Math.abs(relativeTo(s.boat, homeBerth)) < Math.PI / 2)) {
+    return hint(`母港泊位 ${Math.round(distanceTo(s.boat, homeBerth))} 格 · ${targetSide(s.boat, homeBerth)} · 绕过栈桥，慢速靠近`);
+  }
+  let nearbyFish, nearest = Math.max(26, RULES.fishRange + (s.boat.speed ** 2 - RULES.fishingSpeed ** 2) / (2 * HELM.idleDeceleration));
+  for (const point of WORLD.sites) {
+    if (point.kind !== 'fish') continue;
+    const range = distanceTo(s.boat, point);
+    if (range < nearest) { nearest = range; nearbyFish = point; }
+  }
+  if (!nearbyFish) return hint('');
+  const brake = s.boat.actualSpeed > RULES.fishingSpeed ? `${s.boat.sail ? 'R 收帆、' : ''}X 空挡 · ` : '';
+  return hint(`鱼点 ${Math.round(nearest)} 格 · ${targetSide(s.boat, nearbyFish)} · ${brake}${RULES.fishRange} 格内、≤${RULES.fishingSpeed} 格/秒可抛竿`);
 }
 
 function byId(id) { return document.getElementById(`v4-${id}`); }
@@ -246,10 +286,10 @@ export function mountInterface(actions) {
       }
       if (!s.homeTurn) {
         nodes.push(line('阿澜：风向会变，留够回来的油。慢到 1 格/秒才好抛线，靠岸也要提前收速。'));
-        const bare = s.stocks.fuel < 1 || s.stocks.bait < 1;
-        if (bare) nodes.push(line('船上的燃油或鱼饵不足。先整备，再出港。'));
-        nodes.push(button('开启补给与修船', () => open('supplies'), false, bare));
       }
+      const bare = s.stocks.fuel < 1 || s.stocks.bait < 1;
+      if (bare) nodes.push(line('船上的燃油或鱼饵不足。先整备，再出港。'));
+      nodes.push(button('开启补给与修船', () => open('supplies'), false, bare));
     } else {
       const gift = GIFTS[id];
       if (s.friends.includes(id)) nodes.push(line(`${name}的灯已经点亮了。夜里可沿它认方向。`));
@@ -291,12 +331,13 @@ export function mountInterface(actions) {
   }
   function show(s) {
     if (!page) return;
+    shopPreferences.stopHold?.();
     dialog.dataset.page = page;
     dialog.dataset.berth = s.docked ?? '';
     const settings = page === 'menu' || page === 'rescue';
     const active = document.activeElement?.textContent;
     const activeKey = document.activeElement?.dataset.supplyFocus ?? shopPreferences.restoreFocus;
-    byId('dialog-title').textContent = ({ menu: '航行暂停', chart: '已知海图', dock: island(s.docked)?.name ?? '靠泊', supplies: '港口补给', rescue: '呼叫救援' })[page];
+    byId('dialog-title').textContent = ({ menu: '航行暂停', chart: '已知海图', dock: island(s.docked)?.name ?? '靠泊', supplies: '补给商店', rescue: '呼叫救援' })[page];
     const content = byId('sheet-content');
     let nodes = [];
     switch (page) {
@@ -312,7 +353,7 @@ export function mountInterface(actions) {
         const back = tag('a', '返回试玩入口'); back.href = '/?view=follow';
         nodes = [line(actions.blocked() ? '当前窗口暂停，未确认的操作没有覆盖现有存档。' : '船与时间均已暂停。关闭后继续。'),
           line(actions.lastSaved() ? `最近保存：${new Date(actions.lastSaved()).toLocaleTimeString('zh-CN')}` : '本页尚无新写入。')];
-        nodes.push(line('W/S 换档 · A/D 打舵 · X 空挡 · R 帆 · F 定向舵 · E 交互 · 空格收线 · H 用药 · M 海图'));
+        nodes.push(line('W/S 换档 · A/D 打舵 · Shift 二档提速 · X 空挡 · R 帆 · F 定向舵 · E 交互 · 空格收线 · H 用药 · M 海图'));
         if (!actions.blocked()) nodes.push(button('继续', close, actions.pending(), true), button('呼叫救援', () => open('rescue'), !s.trip || actions.pending()));
         nodes.push(button('重新读取存档', () => location.reload()), back);
         break;
@@ -325,7 +366,7 @@ export function mountInterface(actions) {
     byId('sheet-status').textContent = message;
     let nextFocus;
     if (page === 'supplies' && activeKey && !shopPreferences.busy) {
-      nextFocus = [...content.querySelectorAll('button:not(:disabled)')].find(b => b.dataset.supplyFocus === activeKey)
+      nextFocus = [...content.querySelectorAll('button:not(:disabled),input:not(:disabled)')].find(b => b.dataset.supplyFocus === activeKey)
         ?? content.querySelector('.supply-choose[aria-pressed="true"]');
       shopPreferences.restoreFocus = null;
     } else nextFocus = [...content.querySelectorAll('button,a')].find(b => b.textContent === active && !b.disabled);
@@ -339,6 +380,7 @@ export function mountInterface(actions) {
     actions.clearKeys();
   }
   function close() {
+    shopPreferences.stopHold?.();
     if (dialog.open) dialog.close();
     page = null;
     canvas.focus();
@@ -368,7 +410,7 @@ export function mountInterface(actions) {
     if (lastHeading < -180 || lastHeading > 540) lastHeading = heading;
     tape.setAttribute('transform',`translate(${216-lastHeading*1.2} 0)`);
     byId('home-arrow').setAttribute('transform',`rotate(${home.relative} 24 24)`);
-    setText(byId('home'),`母港 ${headingText(home.angle)} · ${Math.round(home.distance)} 格`);
+    setText(byId('home'),`${home.approachingBerth ? '母港泊位' : '母港'} ${headingText(home.angle)} · ${Math.round(home.distance)} 格`);
     setText(byId('helm'),helmText(s.boat));
     for (const [id,{edge,mark}] of dots) if (!markers.some(m=>m.id===id)) {
       edge.remove(); mark.remove(); dots.delete(id);
@@ -408,7 +450,7 @@ export function mountInterface(actions) {
     const goal = island(currentWish(s)?.at), carried = s.wish.taken;
     setText(byId('course'),s.docked ? '已靠泊' : !carried && goal
       ? `心愿线索 · ${compassPoint(degrees(bearing(s.boat,goal)))}` : '箭头相对船首');
-    setText(byId('warning'),warningsFor(s));
+    setText(byId('warning'),warningsFor(s, env));
     for (const [key, el] of bins) {
       setText(el.lastChild,gauge(s.stocks[key]));
       const alert = ['fuel','food','water'].includes(key) && low(s,key);

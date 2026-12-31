@@ -6,7 +6,7 @@ export const HOUR_SECONDS = 30;
 export const HELM = Object.freeze({
   speeds: [4, 7, 8], bareSail: [0, 2, 4], engineSpeed: 7, reverseSpeed: 2.5,
   engineFuel: 2.25, sailFuel: .9, lowGear: .6, stopLength: 3 * BOAT_LENGTH,
-  acceleration: 1.7, idleDeceleration: .75, turnRate: .8, propWash: .14,
+  acceleration: 1.7, cruiseAcceleration: 3.4, idleDeceleration: .75, turnRate: .8, propWash: .14,
   obstacleAhead: 60, obstacleSide: 6, reefRadius: 1.9,
 });
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -102,24 +102,25 @@ function slideAlong(boat, rounds = 5) {
   return touchesWorld({ x, z, heading: boat.heading }) ? null : { x, z };
 }
 
-export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards } = {}) {
+export function stepHelm(boat, { rudder = 0, boost = false } = {}, env = {}, dt, { hazards } = {}) {
   if (!(dt > 0) || !Number.isFinite(dt)) return boat;
   const { speed: target, fuelRate } = driveFor(boat, env);
   const powered = fuelRate > 0 ? boat.fuel * HOUR_SECONDS / fuelRate : dt;
   if (powered < dt) {
-    const first = stepPhase(boat, rudder, env, powered, hazards, target, fuelRate);
+    const first = stepPhase(boat, rudder, env, powered, hazards, target, fuelRate, boost);
     const exhausted = { ...first, fuel: 0 };
     const { speed } = driveFor(exhausted, env);
     const last = stepPhase(exhausted, rudder, env, dt - powered, hazards, speed, 0);
     return { ...last, actualSpeed: Math.hypot(last.x - boat.x, last.z - boat.z) / dt,
       hit: first.hit || last.hit, pilotReleased: first.pilotReleased || last.pilotReleased };
   }
-  return stepPhase(boat, rudder, env, dt, hazards, target, fuelRate);
+  return stepPhase(boat, rudder, env, dt, hazards, target, fuelRate, boost);
 }
 
-function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate) {
-  const boost = boat.speed > 0 && target < 0 ? 7 ** 2 / (2 * HELM.stopLength) : HELM.acceleration;
-  const speed = approach(boat.speed, target, (target === 0 ? HELM.idleDeceleration : boost) * dt);
+function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate, boost = false) {
+  const accelerating = boost && boat.gear === 2 && fuelRate > 0 && !boat.contact && boat.speed >= 0 && boat.speed < target;
+  const rate = boat.speed > 0 && target < 0 ? 7 ** 2 / (2 * HELM.stopLength) : accelerating ? HELM.cruiseAcceleration : HELM.acceleration;
+  const speed = approach(boat.speed, target, (target === 0 ? HELM.idleDeceleration : rate) * dt);
   const pilot = boat.pilot != null && (rudder !== 0 || obstacleAhead(boat, hazards)) ? null : boat.pilot;
   const meanSpeed = (boat.speed + speed) / 2;
   const load = boat.holdKg > 0 ? clamp(boat.cargoKg / boat.holdKg, 0, 1) : 0;

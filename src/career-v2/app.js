@@ -8,7 +8,7 @@ import { weatherFor } from './weather.js';
 import { createOceanFramePacer } from '../career/frame-pacer.js';
 
 const keys = new Set();
-const motionKeys = new Set(['KeyA', 'KeyD', 'Space']);
+const motionKeys = new Set(['KeyA', 'KeyD', 'Space', 'ShiftLeft', 'ShiftRight']);
 let session, view, lastEvent = 0, lastPaint = 0, autosaveTime = 0;
 const ui = mountInterface({
   state: () => session?.state, pending: () => !!session?.pending && !session?.canAdvance, clearKeys: () => keys.clear(),
@@ -86,7 +86,8 @@ function frame(now) {
   lastFrame = now;
   if (!ui.page && !document.hidden && session.canAdvance) {
     const before = session.state;
-    const autoRescue = session.advance({ rudder: Number(keys.has('KeyD')) - Number(keys.has('KeyA')), pull: keys.has('Space') }, dt);
+    const autoRescue = session.advance({ rudder: Number(keys.has('KeyD')) - Number(keys.has('KeyA')), pull: keys.has('Space'),
+      boost: keys.has('ShiftLeft') || keys.has('ShiftRight') }, dt);
     if (before.trip) autosaveTime += dt;
     if (autoRescue) {
       autoRescue.then(result => { feedback(result); if (result.ok) ui.open('dock'); else ui.open('menu'); });
