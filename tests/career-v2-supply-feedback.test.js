@@ -77,3 +77,18 @@ test('按住按钮连续调整，松开、取消、失焦和换页都停止；�
   control.dispatchEvent(Object.assign(new Event('click'), { detail: 0 }));
   assert.equal(calls, released + 1);
 });
+
+test('按住后换页主动释放指针捕获，不依赖鼠标仍在窗口', () => {
+  const control = new EventTarget(), window = new EventTarget();
+  control.ownerDocument = { defaultView: window };
+  let captured;
+  control.setPointerCapture = id => { captured = id; };
+  control.hasPointerCapture = id => captured === id;
+  control.releasePointerCapture = () => { captured = undefined; };
+  const stop = shop.bindSupplyRepeat(control, () => true);
+  control.dispatchEvent(pointer('pointerdown', 7));
+  const whileHeld = captured;
+  stop();
+  assert.equal(whileHeld, 7);
+  assert.equal(captured, undefined);
+});

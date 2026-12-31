@@ -32,7 +32,9 @@ export function bindSupplyRepeat(control, step) {
   const finish = event => { if (event.pointerId === pointerId) stop(); };
   function stop() {
     clearTimeout(timer);
+    const id = pointerId;
     pointerId = undefined;
+    if (id !== undefined && control.hasPointerCapture?.(id)) control.releasePointerCapture(id);
     win.removeEventListener('pointerup', finish, true);
     win.removeEventListener('pointercancel', finish, true);
     win.removeEventListener('blur', stop);
@@ -43,10 +45,12 @@ export function bindSupplyRepeat(control, step) {
     stop();
     if (!step()) return;
     pointerId = event.pointerId;
+    try { control.setPointerCapture?.(pointerId); }
+    catch (error) { if (error.name !== 'NotFoundError') throw error; }
     win.addEventListener('pointerup', finish, true);
     win.addEventListener('pointercancel', finish, true);
     win.addEventListener('blur', stop);
-    // 窗口端监听松开；触屏用隐式捕获，鼠标离开按钮仍能正常停止。
+    // 捕获保证鼠标离开按钮或移出窗口仍可释放；窗口同时监听原生取消。
     timer = setTimeout(repeat, 360);
   });
   control.addEventListener('lostpointercapture', finish);
