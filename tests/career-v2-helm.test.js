@@ -88,3 +88,23 @@ test('帧中途耗尽燃油时，余下时间按断机后的惯性计算', async
   near(next.speed, 6.98125, 1e-8);
   near(next.z + 300, .349765625, 1e-8);
 });
+
+test('环礁回归：贴栈桥外缘时不让向内的水流抵消驶离栈桥的推进', async () => {
+  const { stepHelm } = await helmModule();
+  // 冻结版 Day 7 作废试航，从隔离档读取的事发坐标和艏向。
+  const s = boat({ x: 347.4210859937753, z: 151.83387624742838, heading: -.8591423078772804,
+    gear: 1, contact: true, contactSeconds: 15.7584, fuel: 24.6847725, condition: 92.4994599 });
+  const flow = { ...calm, flowX: .1482815741675228, flowZ: .11284780316100033 };
+  let forward = s;
+  for (let i = 0; i < 120; i++) forward = stepHelm(forward, {}, flow, .05);
+  assert.ok(Math.hypot(forward.x - s.x, forward.z - s.z) > 5, '前进一档必须能驶离');
+  near(forward.condition, s.condition);
+  assert.equal(forward.contact, false);
+
+  let intoDock = { ...s, gear: -1 };
+  for (let i = 0; i < 120; i++) intoDock = stepHelm(intoDock, {}, flow, .05);
+  assert.equal(intoDock.contact, true);
+  // 倒车角度可以沿胶囊边缘移动一点，碰到栈桥仍须停下，不能从另一侧穿出。
+  near(intoDock.speed, 0);
+  assert.ok(Math.hypot(intoDock.x - s.x, intoDock.z - s.z) < 2.5);
+});

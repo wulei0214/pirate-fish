@@ -80,13 +80,20 @@ function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate) {
   const reverse = meanSpeed < 0;
   const heading = turnAngle(boat.heading + (steer * HELM.turnRate * (reverse ? -.35 : 1) - (reverse ? .04 : 0)) * authority * dt);
   const midpoint = boat.heading + turnAngle(heading - boat.heading) / 2, pivot = BOAT_LENGTH / 6;
-  const x = boat.x + Math.sin(midpoint) * meanSpeed * dt + (env.flowX ?? 0) * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
-  const z = boat.z + Math.cos(midpoint) * meanSpeed * dt + (env.flowZ ?? 0) * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));
+  const propelledX = boat.x + Math.sin(midpoint) * meanSpeed * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
+  const propelledZ = boat.z + Math.cos(midpoint) * meanSpeed * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));
+  const x = propelledX + (env.flowX ?? 0) * dt, z = propelledZ + (env.flowZ ?? 0) * dt;
   const next = { ...boat, x, z, heading, speed, pilot,
     fuel: Math.max(0, boat.fuel - fuelRate * dt / HOUR_SECONDS), actualSpeed: Math.hypot(x - boat.x, z - boat.z) / dt,
     pilotReleased: boat.pilot != null && pilot == null };
   if (touchesWorld(next)) {
     const time = (boat.contactSeconds ?? 2);
+    if (boat.contact && (x !== propelledX || z !== propelledZ) && (propelledX !== boat.x || propelledZ !== boat.z)) {
+      // 贴障后先排除把船压向障碍的水流；只有操船本身能通过同一碰撞检查才让船动。
+      const away = { ...next, x: propelledX, z: propelledZ };
+      if (!touchesWorld(away)) return { ...away, actualSpeed: Math.hypot(away.x - boat.x, away.z - boat.z) / dt,
+        contact: true, contactSeconds: time + dt, hit: false };
+    }
     const damaging = next.actualSpeed > 3 && !boat.contact && time >= 2;
     return { ...next, x: boat.x, z: boat.z, heading: boat.heading, actualSpeed: 0, speed: 0, contact: true,
       contactSeconds: damaging ? 0 : time + dt,
