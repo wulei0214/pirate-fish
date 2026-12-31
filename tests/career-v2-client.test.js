@@ -39,6 +39,62 @@ test('定时保存撤竿只作用于落盘，不打断正在进行的收线', as
   assert.equal(session.state.rod.stage, 'hooked');
 });
 
+test('定时保存等待回执时仍能打舵和收线，回执不回滚其间钓获的鱼', async () => {
+  const { createSession } = await modules();
+  const initial = createVoyage(42);
+  const cast = {
+    ...initial, docked: null, trips: 1, trip: { id: 1, start: 6 },
+    boat: { ...initial.boat, x: 58, z: 56, actualSpeed: 0 }, stocks: { ...initial.stocks, fuel: 12 },
+    rod: { stage: 'hooked', site: 'coral-fish-1', species: 'silver', time: 1, tension: .3, danger: 0, reel: 3.98 },
+  };
+  const requests = [];
+  let acknowledge;
+  const session = createSession({ initial: cast, revision: 0, write: req => {
+    requests.push(req);
+    return new Promise(resolve => { acknowledge = () => resolve({ ok: true, state: req.state, revision: req.revision + 1 }); });
+  } });
+  const save = session.autosave();
+  assert.equal(requests[0].state.rod, null);
+  assert.equal(session.canAdvance, true);
+  assert.equal((await session.perform({ type: 'gear', direction: 1 })).ok, true);
+  session.advance({ pull: true, rudder: 1 }, .05);
+  assert.equal(session.state.rod, null);
+  assert.equal(session.state.catch.length, 1);
+  assert.ok(session.state.boat.heading !== cast.boat.heading);
+  acknowledge();
+  assert.equal((await save).ok, true);
+  assert.equal(session.state.catch.length, 1);
+  assert.equal(session.state.boat.gear, 1);
+  const laterSave = session.autosave();
+  assert.equal(requests[1].revision, 1);
+  assert.equal(requests[1].state.catch.length, 1);
+  acknowledge();
+  await laterSave;
+});
+
+test('靠泊写入等定时快照完成，使用刚确认的新修订号', async () => {
+  const { createSession } = await modules();
+  const initial = { ...createVoyage(7), docked: null, trips: 1, trip: { id: 1, start: 6 } };
+  let confirm;
+  const requests = [];
+  const session = createSession({ initial, revision: 0, write: req => {
+    requests.push(req);
+    if (requests.length === 1) {
+      return new Promise(resolve => { confirm = () => resolve({ ok: true, revision: 1, state: req.state }); });
+    }
+    return Promise.resolve({ ok: true, revision: 2, state: req.state });
+  } });
+  const autosave = session.autosave();
+  const docking = session.perform({ type: 'dock', island: 'home' });
+  assert.equal(requests.length, 1);
+  assert.equal(session.state.docked, null);
+  confirm();
+  await autosave;
+  assert.equal((await docking).ok, true);
+  assert.equal(requests[1].revision, 1);
+  assert.equal(session.state.docked, 'home');
+});
+
 test('自动救援写失败不先扣费或回港，重算成功后才换状态', async () => {
   const { createSession } = await modules();
   const initial = { ...createVoyage(42), docked: null, clock: 126 - .001, trips: 1, trip: { start: 6, id: 1 } };

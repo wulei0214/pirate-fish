@@ -15,7 +15,9 @@ const saveProgress = body => exchange({ method: 'PUT', headers: { 'content-type'
 
 export function createSession({ initial, revision, write = saveProgress }) {
   let state = initial;
-  let busy = false, pending = null, dirty = false, lastSaved = null, blocked = null;
+  let busy = false, pending = null, dirty = false, lastSaved = null, blocked = null, background = null;
+  const canAdvance = () => !blocked && (!pending || (pending.autosave && busy));
+  const isHelm = action => ['gear', 'sail', 'pilot'].includes(action?.type);
 
   async function flush() {
     if (blocked || !pending || busy) return { ok: false, code: blocked ?? 'busy' };
@@ -27,8 +29,12 @@ export function createSession({ initial, revision, write = saveProgress }) {
     finally { busy = false; }
     if (result.ok) {
       revision = result.revision;
-      state = result.replayed && !result.latest ? result.state : entry.candidate;
-      lastSaved = Date.now(); dirty = false; pending = null;
+      const newerSave = result.replayed && !result.latest;
+      if (newerSave) state = result.state;
+      else if (!entry.autosave) state = entry.candidate;
+      // 定时落盘保存的是发出时的快照，不会覆盖写盘期间的操船、鱼线或渔获。
+      dirty = !!entry.autosave && !newerSave && state !== entry.candidate;
+      lastSaved = Date.now(); pending = null;
     } else if (['stale', 'unsupported-version', 'corrupt'].includes(result.code)) {
       pending = null; blocked = result.code;
     } else if (['invalid', 'id-reused', 'write-failed'].includes(result.code)) {
@@ -38,17 +44,20 @@ export function createSession({ initial, revision, write = saveProgress }) {
     return result;
   }
 
-  function submit(candidate) {
-    pending = { candidate, payload: { revision, operationId: crypto.randomUUID(), state: saveSnapshot(candidate) } };
+  function submit(candidate, autosave = false) {
+    pending = { candidate, autosave, payload: { revision, operationId: crypto.randomUUID(), state: saveSnapshot(candidate) } };
     return flush();
   }
 
   return {
     get state() { return state; }, get revision() { return revision; }, get busy() { return busy; },
-    get pending() { return !!pending; }, get blocked() { return blocked; }, get lastSaved() { return lastSaved; },
+    get pending() { return !!pending; }, get canAdvance() { return canAdvance(); },
+    get blocked() { return blocked; }, get lastSaved() { return lastSaved; },
     async perform(action) {
+      // 港口、交易等写操作仍串行；小舵、车钟和帆不必等待定时写盘。
+      if (background && !isHelm(action)) await background;
       if (blocked) return { ok: false, code: blocked };
-      if (pending || busy) return { ok: false, code: 'retry-pending' };
+      if (!(isHelm(action) ? canAdvance() : !pending && !busy)) return { ok: false, code: 'retry-pending' };
       const result = act(state, action);
       if (!result.ok) return result;
       if (result.save) return submit(result.state);
@@ -56,17 +65,20 @@ export function createSession({ initial, revision, write = saveProgress }) {
       return result;
     },
     advance(input, dt) {
-      if (blocked || pending || busy) return;
+      if (!canAdvance()) return;
       const next = stepVoyage(state, input, dt);
       if (state !== next) {
-        if (state.trip && !next.trip && next.lastReceipt?.kind === 'rescue') return submit(next);
+        if (state.trip && !next.trip && next.lastReceipt?.kind === 'rescue') return background ? undefined : submit(next);
         state = next; dirty = true;
       }
     },
     async autosave() {
       if (blocked) return { ok: false, code: blocked };
       if (pending || busy) return { ok: false, code: 'retry-pending' };
-      return dirty || revision === 0 ? submit(state) : { ok: true };
+      if (!dirty && revision !== 0) return { ok: true };
+      background = submit(state, true);
+      try { return await background; }
+      finally { background = null; }
     },
     retry: flush,
   };

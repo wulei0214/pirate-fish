@@ -10,7 +10,7 @@ const keys = new Set();
 const motionKeys = new Set(['KeyA', 'KeyD', 'Space']);
 let session, view, lastEvent = 0, lastPaint = 0, autosaveTime = 0, pendingNotice = '';
 const ui = mountInterface({
-  state: () => session?.state, pending: () => !!session?.pending, clearKeys: () => keys.clear(),
+  state: () => session?.state, pending: () => !!session?.pending && !session?.canAdvance, clearKeys: () => keys.clear(),
   lastSaved: () => session?.lastSaved, blocked: () => session?.blocked,
   hasBeaconInView({ x, z }) {
     const boat = session.state.boat, { halfWidth, halfHeight, target } = getCareerCameraPose(boat, ui.canvas.clientWidth, ui.canvas.clientHeight);
@@ -35,7 +35,7 @@ function feedback(result) {
   }
 }
 async function onAction(action) {
-  if (!session || session.busy) return;
+  if (!session || (session.busy && !session.canAdvance)) return;
   const result = await session.perform(action);
   feedback(result);
   if (result.ok && ['depart', 'cast'].includes(action.type)) ui.close();
@@ -53,7 +53,7 @@ async function onRetry() {
   ui.refresh(session.state);
 }
 function interact() {
-  if (!session || session.busy || session.pending || session.blocked || ui.page) return;
+  if (!session?.canAdvance || ui.page) return;
   const s = session.state;
   if (s.docked) return ui.open('dock');
   const { dock, fish, find } = activityFor(s);
@@ -91,19 +91,19 @@ const shouldDraw = createOceanFramePacer();
 function frame(now) {
   const dt = lastFrame == null ? 0 : Math.min(.05, (now - lastFrame) / 1000);
   lastFrame = now;
-  if (!ui.page && !document.hidden && !session.busy && !session.pending && !session.blocked) {
+  if (!ui.page && !document.hidden && session.canAdvance) {
     const before = session.state;
     const autoRescue = session.advance({ rudder: Number(keys.has('KeyD')) - Number(keys.has('KeyA')), pull: keys.has('Space') }, dt);
     if (before.trip) autosaveTime += dt;
     if (autoRescue) {
       autoRescue.then(result => { feedback(result); if (result.ok) ui.open('dock'); else ui.open('menu'); });
-    } else if (autosaveTime >= 30) {
+    } else if (autosaveTime >= 30 && !session.busy) {
       autosaveTime %= 30;
       session.autosave().then(result => { if (!result.ok) feedback(result); });
     }
   }
   const state = session.state, weather = weatherFor(state);
-  if (state.event !== lastEvent && !session.busy) feedback({ ok: true });
+  if (state.event !== lastEvent && (session.canAdvance || !session.busy)) feedback({ ok: true });
   if (now - lastPaint >= 90) {
     lastPaint = now;
     ui.hud(state, weather);
