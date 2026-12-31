@@ -1,13 +1,12 @@
 import { createIslandOutline, ISLAND_SHORE } from '../game/scene-art.js';
 import { currentWish } from './voyage.js';
-import { WORLD } from './world.js';
+import { bearing, compassPoint, degrees, directions as DIRECTIONS, WORLD } from './world.js';
 import { GIFTS, SUPPLIES } from './rules-config.js';
 
 const WIDTH = 640, HEIGHT = 384, SCALE = .069;
-const DIRECTIONS = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
 const EDGE_SLOTS = [[320, 58], [554, 58], [554, 186], [554, 313], [320, 319], [85, 269], [85, 186], [85, 58]];
 const SERVICES = { home: '母港·补给修船', coral: '食物·淡水', rock: '舱容·船壳', sand: '船灯·帆' };
-const SITE_NAMES = { reef: '礁石', float: '漂流点', wreck: '沉船' };
+const SITE_NAMES = { fish: '鱼点', reef: '礁石', float: '漂流点', wreck: '沉船' };
 const PALETTES = {
   port: ['#d7b981', '#829461', '#4b7455', '#a2ae69'],
   coral: ['#e0c38b', '#a4bd76', '#6d9e77', '#b5c986'],
@@ -15,9 +14,8 @@ const PALETTES = {
   sand: ['#e4c98d', '#b9b774', '#889c65', '#d5cc86'],
 };
 const rounded = n => Math.round(n * 100) / 100;
-const project = ({ x, z }) => ({ x: rounded(320 + x * SCALE), y: rounded(185 - z * SCALE) });
-const headingDegrees = heading => ((heading * 180 / Math.PI) % 360 + 360) % 360;
-const compassPoint = degrees => DIRECTIONS[Math.round(degrees / 45) % 8];
+export const giftText = id => Object.entries(GIFTS[id]).map(([key, n]) =>
+  key === 'kg' ? `鱼 ${n} 千克` : `${SUPPLIES[key].name} ${n}`).join('、');
 const outline = (island, band) => `M${createIslandOutline(island.radius * band, island.seed, 48, island.type)
   // 世界比例下岛屿只有几像素；岛符同倍率放大，不移动岛心、不冒充精准海岸线。
   .map(({ x, z }) => `${rounded(x * SCALE * 8.7)} ${rounded(-z * SCALE * 8.7)}`).join('L')}Z`;
@@ -31,22 +29,26 @@ export function islandChartStatus(state, island) {
 export function buildVisualChart(state) {
   const { boat, found } = state;
   const visible = i => islandChartStatus(state, i);
-  const islands = WORLD.islands.filter(visible).map(i => {
+  const known = WORLD.islands.filter(visible);
+  const places = WORLD.sites.filter(p => p.kind === 'fish' ? state.fishDays[p.id] : p.discovery && found.includes(p.id));
+  // 只按已知点选比例，避免从缩放反推出未知岛的坐标。
+  const extent = [boat, ...known, ...places];
+  const scale = [.32, .16, SCALE].find(k => extent.every(p => Math.abs(p.x*k) <= 175 && Math.abs(p.z*k) <= 112)) ?? SCALE;
+  const project = ({x,z}) => ({ x: rounded(320+x*scale), y: rounded(185-z*scale) });
+  const islands = known.map(i => {
     const light = visible(i) === 'official';
-    const base = { ...project(i), shore: outline(i, ISLAND_SHORE.shoreBeach), side: i.x < 0 ? -1 : 1 };
-    if (!light) {
-      const requirement = Object.entries(GIFTS[i.id] ?? {}).map(([key, units]) => key === 'kg' ? `鱼 ${units} 千克` : `${SUPPLIES[key].name} ${units}`).join('、');
-      return { ...base, kind: 'temporary', name: '临时岛位', service: `交付：${requirement}`, light };
-    }
+    const base = { ...project(i), shore: outline(i, ISLAND_SHORE.shoreBeach), side: i.x < 0 ? -1 : 1,
+      distance: Math.round(Math.hypot(boat.x-i.x,boat.z-i.z)) };
+    if (!light) return { ...base, kind: 'temporary', name: '临时岛位', light, service: `交付：${giftText(i.id)}` };
     return {
       ...base, kind: 'official', name: i.name, service: SERVICES[i.id], light, palette: PALETTES[i.type],
       layers: [1.48, 1.24, ISLAND_SHORE.shoreWet, ISLAND_SHORE.shoreInner, ISLAND_SHORE.shoreMeadow].map(band => outline(i, band)),
     };
   });
-  const sites = WORLD.sites.filter(p => p.discovery && found.includes(p.id)).map(p => ({ ...project(p), kind: p.kind }));
+  const sites = places.map(p => ({ ...project(p), kind: p.kind }));
   const target = WORLD.islands.find(i => i.id === currentWish(state)?.at && !visible(i));
-  const clue = target ? compassPoint(headingDegrees(Math.atan2(target.x - boat.x, target.z - boat.z))) : null;
-  return { islands, sites, boat: { ...project(boat), heading: headingDegrees(boat.heading) }, clue };
+  const clue = target ? compassPoint(degrees(bearing(boat, target))) : null;
+  return { islands, sites, scale, boat: { ...project(boat), heading: degrees(boat.heading) }, clue };
 }
 
 const translate = (x, y) => `translate(${rounded(x)} ${rounded(y)})`;
@@ -85,12 +87,15 @@ function compassRose() {
   </g>`;
 }
 
-const scaleLength = 1000 * SCALE;
-const scaleBar = `<g transform="translate(41 302)">
+function scaleBar(scale) {
+  const units = scale === SCALE ? 1000 : scale === .16 ? 500 : 250;
+  const scaleLength = scale * units;
+  return `<g transform="translate(41 302)">
   ${text('比例尺', 0, -2, { size: 11, color: '#bfd1c4' })}
   <path d="M0 5H${scaleLength}V11H0Z" fill="#103340" stroke="#dbc18d"/><path d="M0 5H${scaleLength / 2}V11H0Z" fill="#dbc18d"/>
-  ${text('0', 0, 25, { size: 11 })}${text('1000 格', scaleLength + 3, 25, { size: 11, anchor: 'end' })}
+  ${text('0', 0, 25, { size: 11 })}${text(`${units} 格`, scaleLength + 3, 25, { size: 11, anchor: 'end' })}
 </g>`;
+}
 
 function background(id) {
   return `<defs>
@@ -112,7 +117,7 @@ function background(id) {
   ${compassRose()}`;
 }
 
-function drawIsland({ x, y, shore, layers, palette, name, service, side, light }) {
+function drawIsland({ x, y, shore, layers, palette, name, service, side, light, distance }) {
   const [sand, outer, green, meadow] = palette ?? [];
   const [swell, shoal, wet, inner, high] = layers ?? [];
   const body = light ? `
@@ -131,11 +136,13 @@ function drawIsland({ x, y, shore, layers, palette, name, service, side, light }
       <path d="M-3 5L-2-2 0-4 2-2 3 5Z" fill="#fff0ba" stroke="#513c2c" stroke-width=".8"/><path d="M-1-1H1" stroke="#b3723c" stroke-width="1.4"/>
     </g>` : ''}
     ${text(name, labelOffset, -10, { size: 16, color: light ? '#fff1c9' : '#e2e9e5', anchor, weight: 700, halo: true })}
-    ${text(service ?? '尚未建交', labelOffset, 5, { size: 11.5, color: light ? '#e4c999' : '#d6e0dc', anchor, halo: true })}
+    ${text(service, labelOffset, 6, { size: 12, color: light ? '#e4c999' : '#d6e0dc', anchor, halo: true })}
+    ${text(`${light ? '' : '待交付 · '}${distance} 格`, labelOffset, 21, { size: 12, anchor, halo: true })}
   </g>`;
 }
 
 const siteGlyph = {
+  fish: '<path d="M-5 0Q-2-5 3-1L6-3V3L3 1Q-2 5-5 0Z" fill="#7ae1de"/><circle cx="-2" cy="-.5" r=".8"/>',
   reef: '<path d="M-4 3L-2-2 0-1 2-4 4 3ZM-5 5H5" fill="#dbac82" stroke="#ffe0aa" stroke-width=".75"/>',
   float: '<path d="M0-4L4 0 0 4-4 0Z" fill="#86d7c5" stroke="#e0fff1" stroke-width=".75"/><circle r="1.1" fill="#18414b"/>',
   wreck: '<path d="M-5 0H5L3 3H-2ZM0 0V-4L3-2" fill="#e7c78f" stroke="#ffe8b9" stroke-width=".75"/>',
@@ -171,19 +178,19 @@ function edgeClue(direction) {
 function legend() {
   const entries = [[41, '本船航向', shipGlyph], [143, '建交·灯已亮', '<path d="M-4 4L-3-3 0-6 3-3 4 4Z" fill="#f3d695"/><path d="M-8-2H-5M5-2H8" stroke="#f3d695"/>'],
     [268, '临时岛位', '<path d="M-6-2L-2-5 5-4 6 2 2 4-5 3Z" fill="#829397" stroke="#c4d0ce" stroke-dasharray="2 1"/>'],
-    [375, '礁石', siteGlyph.reef], [443, '沉船', siteGlyph.wreck], [511, '漂流点', siteGlyph.float]];
+    [361, '鱼点', siteGlyph.fish], [421, '礁石', siteGlyph.reef], [480, '沉船', siteGlyph.wreck], [542, '漂流点', siteGlyph.float]];
   return `<path d="M21 341H619V363H21Z" fill="#15343e" fill-opacity=".65"/>
     ${entries.map(([x, label, symbol]) => `<g transform="${translate(x, 355)}">${symbol}${text(label, 12, 4, { size: 12, color: '#e9d9b7', weight: 600 })}</g>`).join('')}`;
 }
 
 function drawChart(state, id) {
-  const { islands, sites, boat, clue } = buildVisualChart(state);
+  const { islands, sites, boat, clue, scale } = buildVisualChart(state);
   const reads = ['已知海图，北向上', `本船朝${compassPoint(boat.heading)}`,
-    ...islands.map(i => i.light ? `${i.name}，${i.service}，灯已点亮` : '临时岛位，尚未建交'),
+    ...islands.map(i => i.light ? `${i.name}，${i.service}，灯已点亮` : `临时岛位，尚未建交，需交付${i.service}`),
     ...new Set(sites.map(p => SITE_NAMES[p.kind])), ...(clue ? [`${clue}方线索`] : [])];
   return `<svg xmlns="http://www.w3.org/2000/svg" class="visual-chart" viewBox="0 0 ${WIDTH} ${HEIGHT}"
     role="img" aria-label="${reads.join('；')}" font-family="'Microsoft YaHei UI', 'PingFang SC', sans-serif">
-    ${background(id)}${scaleBar}${edgeClue(clue)}${islands.map(drawIsland).join('')}${drawSites(sites, islands, boat)}
+    ${background(id)}${scaleBar(scale)}${edgeClue(clue)}${islands.map(drawIsland).join('')}${drawSites(sites, islands, boat)}
     <g data-chart-boat transform="${translate(boat.x, boat.y)} rotate(${rounded(boat.heading)})"><title>本船航向</title>${shipGlyph}</g>
     ${legend()}
   </svg>`;

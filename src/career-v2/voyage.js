@@ -83,6 +83,14 @@ export function fishLeft(s, id) {
   const day = Math.floor(s.clock / 24), last = s.fishDays[id];
   return R.fishLimit - (last?.day === day ? last.count : 0);
 }
+export function castBlock(s, id) {
+  if (s.boat.actualSpeed > R.fishingSpeed) return 'fish-speed';
+  if (weatherFor(s).wave > R.fishingWave) return 'wave';
+  if (fishLeft(s, id) <= 0) return 'fish-empty';
+  if (totalCatch(s) + R.fishKg > limit(s)) return 'hold-full';
+  return s.stocks.bait < 1 ? 'bait' : null;
+}
+export const canTreat = s => s.stocks.medicine >= 1 && s.health.some(h => h < R.fitHealth);
 export function activityFor(s) {
   let dock = null, fish = null, find = null;
   if (!s.docked) {
@@ -166,7 +174,7 @@ export function act(s, action) {
     }
     case 'treat': {
       const who = s.health.indexOf(Math.min(...s.health));
-      if (s.health[who] >= R.fitHealth || s.stocks.medicine < 1) return reject('no-treatment');
+      if (!canTreat(s)) return reject('no-treatment');
       n.stocks.medicine--;
       n.health[who] = Math.min(100, s.health[who] + R.medicineEffect);
       receipt(n, 'treat', { crew: who });
@@ -202,11 +210,8 @@ export function act(s, action) {
     case 'cast': {
       const at = sites.get(action.site);
       if (dock || s.rod || at?.kind !== 'fish' || distance(s.boat, at) > R.fishRange) return reject('not-near');
-      if (s.boat.actualSpeed > R.fishingSpeed) return reject('fish-speed');
-      if (weatherFor(s).wave > R.fishingWave) return reject('wave');
-      if (fishLeft(s, at.id) <= 0) return reject('fish-empty');
-      if (totalCatch(s) + R.fishKg > limit(s)) return reject('hold-full');
-      if (s.stocks.bait < 1) return reject('bait');
+      const reason = castBlock(s, at.id);
+      if (reason) return reject(reason);
       n.stocks.bait--;
       n.rod = { stage: 'waiting', site: at.id, species: speciesAt(s.seed, at.id), wait: 3 + 5 * seededValue(s.seed, s.castCount, 9),
         time: 0, tension: 0, danger: 0, reel: 0 };
@@ -337,8 +342,11 @@ export function stepVoyage(s, input = {}, dt) {
     const stormDamage = env.storm && boat.sail ? R.stormSailDamage * elapsed * damageFactor * (env.sheltered ? R.shelterFactor : 1) : 0;
     n.condition = Math.max(0, condition - stormDamage);
     advanceRod(n, dt, !!input.pull, weatherFor(n).wave);
-    if (boat.pilotReleased) receipt(n, 'pilot-released');
-    if (boat.hit) receipt(n, 'collision');
+    // 进入可抛竿范围即记入原有鱼点日表；不消耗名额，也不计作一次发现物奖励。
+    const spot = WORLD.sites.find(p => p.kind === 'fish' && !n.fishDays[p.id] && distance(boat, p) <= R.fishRange);
+    if (spot) n.fishDays = { ...n.fishDays, [spot.id]: { day: Math.floor(n.clock / 24), count: 0 } };
+    if (boat.pilotReleased) receipt(n, 'pilot-released', { cause: input.rudder ? 'rudder' : 'obstacle', hit: boat.hit });
+    else if (boat.hit) receipt(n, 'collision');
   }
   if (n.trip && n.clock - n.trip.start >= R.tripLimit - 1e-9) rescue(n, 'timeout');
   else if (n.trip && n.condition <= 0) rescue(n, 'hull');

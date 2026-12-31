@@ -1,22 +1,18 @@
 import './follow.css';
 import './supply-shop.css';
-import { createCareerV2View, getCareerCameraPose, projectCareerGround } from './sea-view.js';
-import { mountInterface, ERRORS, statusFor } from './interface.js';
+import { createCareerV2View } from './sea-view.js';
+import { mountInterface, ERRORS, statusFor, interactionFor } from './interface.js';
 import { createSession, loadProgress } from './session.js';
-import { activityFor, createVoyage } from './voyage.js';
+import { canTreat, createVoyage } from './voyage.js';
 import { weatherFor } from './weather.js';
 import { createOceanFramePacer } from '../career/frame-pacer.js';
 
 const keys = new Set();
 const motionKeys = new Set(['KeyA', 'KeyD', 'Space']);
-let session, view, lastEvent = 0, lastPaint = 0, autosaveTime = 0, pendingNotice = '';
+let session, view, lastEvent = 0, lastPaint = 0, autosaveTime = 0;
 const ui = mountInterface({
   state: () => session?.state, pending: () => !!session?.pending && !session?.canAdvance, clearKeys: () => keys.clear(),
   lastSaved: () => session?.lastSaved, blocked: () => session?.blocked,
-  beaconOnScreen(point) {
-    const pose = getCareerCameraPose(session.state.boat, ui.canvas.clientWidth, ui.canvas.clientHeight);
-    return projectCareerGround(pose, point);
-  },
   act: onAction, retry: onRetry, interact,
 });
 
@@ -31,7 +27,7 @@ function feedback(result) {
   if (s.event !== lastEvent) {
     lastEvent = s.event;
     if (detail) ui.notify(detail);
-    else ui.notify(session.lastSaved ? `已保存 · ${new Date(session.lastSaved).toLocaleTimeString('zh-CN')}` : '');
+    else ui.notify('');
   }
 }
 async function onAction(action) {
@@ -54,12 +50,9 @@ async function onRetry() {
 }
 function interact() {
   if (!session?.canAdvance || ui.page) return;
-  const s = session.state;
-  if (s.docked) return ui.open('dock');
-  const { dock, fish, find } = activityFor(s);
-  if (dock) return onAction({ type: 'dock', island: dock.id });
-  if (fish && !s.rod) return onAction({ type: 'cast', site: fish.id });
-  if (find) return onAction({ type: 'discover', site: find.id });
+  const { action } = interactionFor(session.state);
+  if (action?.type === 'open-dock') return ui.open('dock');
+  if (action) return onAction(action);
 }
 
 function bindKeys() {
@@ -77,7 +70,7 @@ function bindKeys() {
       case 'KeyX': onAction({ type: 'gear', direction: 0 }); break;
       case 'KeyR': onAction({ type: 'sail' }); break;
       case 'KeyF': onAction({ type: 'pilot' }); break;
-      case 'KeyH': onAction({ type: 'treat' }); break;
+      case 'KeyH': if (canTreat(session.state)) onAction({ type: 'treat' }); break;
     }
   });
   window.addEventListener('keyup', e => keys.delete(e.code));
@@ -104,15 +97,14 @@ function frame(now) {
   }
   const state = session.state, weather = weatherFor(state);
   if (state.event !== lastEvent && (session.canAdvance || !session.busy)) feedback({ ok: true });
-  if (now - lastPaint >= 90) {
+  if (!document.hidden && shouldDraw(now)) {
+    view?.draw(state, now / 1000, weather);
+    ui.navigate(state);
+  }
+  if (now - lastPaint >= 90 || state.rod) {
     lastPaint = now;
     ui.hud(state, weather);
-    const warnings = !state.docked && [state.stocks.fuel < 8 && (state.stocks.fuel <= 0 ? '燃油耗尽，可张帆或呼救' : '燃油低于 8，可张帆省油'),
-      state.stocks.food < 4 && '食物偏低', state.stocks.water < 6.4 && '淡水偏低'].filter(Boolean).join(' · ');
-    if (warnings && pendingNotice !== warnings) ui.notify(warnings);
-    pendingNotice = warnings;
   }
-  if (!document.hidden && shouldDraw(now)) view?.draw(state, now / 1000, weather);
   requestAnimationFrame(frame);
 }
 
@@ -128,7 +120,7 @@ async function boot() {
     session = createSession({ initial, revision: loaded.revision });
     view = await createCareerV2View(ui.canvas);
     lastEvent = initial.event;
-    bindKeys(); ui.hud(initial, weatherFor(initial)); ui.ready();
+    bindKeys(); ui.navigate(initial); ui.hud(initial, weatherFor(initial)); ui.ready();
     if (loaded.recovered) ui.notify('已从上一份有效备份继续。');
     if (initial.docked) ui.open('dock');
     else ui.canvas.focus();

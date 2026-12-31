@@ -1,35 +1,113 @@
-:root{font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;color:#f2ede0;background:#123c46;font-synthesis:none;--panel:rgba(11,40,50,.88);--edge:rgba(227,178,92,.42);--amber:#e3b25c;--muted:#a8c6bf}
-*{box-sizing:border-box}body.follow-mode{margin:0;overflow:hidden}button,input{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
-.follow-game{position:relative;width:100vw;height:100dvh;min-height:340px;isolation:isolate;overflow:hidden;background:#123c46}
-#v4-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scaleX(-1)}#v4-canvas:focus{outline:none}
-.follow-brand,.follow-compass,.follow-weather{position:absolute;top:15px;z-index:1;pointer-events:none;background:var(--panel);border:1px solid var(--edge);border-radius:12px;box-shadow:0 4px 14px rgba(3,16,21,.35);padding:7px 11px;display:grid;gap:3px;line-height:1.3}
-.follow-brand{left:15px}.follow-brand span{letter-spacing:.16em;font-weight:700}.follow-brand small{font-size:11px;color:var(--muted)}
-.follow-compass{top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;text-align:center;min-width:240px}.follow-compass strong{font-size:19px;color:#fdf6df;font-variant-numeric:tabular-nums}#v4-dial{width:36px;height:36px;flex:none}
-.follow-compass span,.follow-weather span{font-size:12px;color:var(--muted);white-space:nowrap}.follow-weather{right:15px;text-align:right}.follow-weather strong{font-size:16px}
-.follow-tape{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(420px,60vw);height:34px;z-index:1;pointer-events:none;background:var(--panel);border:1px solid var(--edge);border-radius:8px;box-shadow:0 4px 14px rgba(3,16,21,.35)}
-.follow-chart-mini{position:absolute;left:15px;bottom:96px;width:140px;height:140px;z-index:1;pointer-events:none;background:#10333f;border:2px solid rgba(227,178,92,.55);border-radius:50%;overflow:hidden}
-.follow-speed{position:absolute;right:15px;top:76px;z-index:1;pointer-events:none;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:6px 10px}
-.follow-speed-label{font-size:11px;color:var(--muted)}
-.follow-speed-bar{width:92px;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
-#v4-speed-fill{display:block;width:0;height:100%;background:linear-gradient(90deg,#e3b25c,#f0b14e);border-radius:3px}
-#v4-speed-text{font-size:12px;color:#fdf6df;font-variant-numeric:tabular-nums}
-.follow-markers{position:absolute;inset:0;z-index:1;pointer-events:none}.follow-markers>div{position:absolute;display:flex;gap:5px}.follow-markers span{font-size:12px;background:var(--panel);color:#e3b25c;padding:5px 8px;border-radius:8px;white-space:nowrap}.follow-markers .to-right{right:8px;top:31%;flex-direction:column}.follow-markers .to-left{left:8px;top:31%;flex-direction:column}.follow-markers .to-top{top:108px;left:50%;transform:translateX(-50%)}.follow-markers .to-bottom{bottom:157px;left:50%;transform:translateX(-50%)}
-.follow-guide{position:absolute;left:50%;bottom:108px;width:min(80%,640px);transform:translateX(-50%);z-index:1;text-align:center;display:grid;justify-items:center;gap:3px;pointer-events:none;font-size:13px}
-.follow-guide>div:not([hidden]),.follow-guide>p:not(:empty){background:var(--panel);padding:4px 10px;border-radius:8px;margin:0}.follow-guide p:empty{display:none}.follow-guide #v4-rod{display:flex;align-items:center;gap:8px}.follow-guide progress{width:130px;accent-color:#e3b25c}
-.follow-footer{position:absolute;left:15px;right:15px;bottom:12px;z-index:1;display:grid;gap:5px;pointer-events:none}
-.follow-stocks,.follow-controls{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
-.follow-bin{padding:5px 8px;background:var(--panel);border:1px solid var(--edge);color:#f2ede0;border-radius:8px;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
-button.follow-bin{pointer-events:auto}.follow-bin.is-low{color:#ff9d6a;border-color:rgba(255,157,106,.5)}.follow-controls span{background:var(--panel);padding:4px 8px;border-radius:8px;font-size:12px;color:var(--muted)}
-.follow-controls button,.follow-guide button,.follow-sheet button,.follow-loading button{background:rgba(23,52,62,.92);color:#f2ede0;border:1px solid rgba(227,178,92,.4);border-radius:8px;padding:6px 10px;pointer-events:auto;margin:2px;min-height:29px}
-.follow-controls button{font-size:12px}.follow-controls kbd{margin-left:3px;color:#e3b25c;font:inherit}.follow-guide button{background:rgba(23,52,62,.92);color:#f2ede0}
-.follow-game button:hover:not(:disabled){background:rgba(30,66,78,.95);border-color:#f0b14e}.follow-game button:focus-visible,.follow-game a:focus-visible{outline:2px solid #f0b14e;outline-offset:2px}.follow-game button:disabled{opacity:.72;cursor:default}
-.follow-game dialog{border:1px solid rgba(227,178,92,.45);border-radius:14px;width:min(90vw,540px);max-height:calc(100% - 155px);margin:auto auto 110px;background:#0e2f39;color:#f2ede0;padding:0;box-shadow:0 16px 38px rgba(2,14,18,.45)}
-.follow-game dialog[data-page="chart"]{width:min(86vw,840px,calc((100dvh - 164px) * 1.6667));margin:auto;max-height:86dvh}
-.follow-game dialog[data-page="chart"] .follow-sheet{padding:10px 14px}
-.follow-game dialog::backdrop{background:rgba(4,16,22,.5)}.follow-sheet{padding:15px 19px}.follow-sheet header{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--edge)}
-.follow-sheet h1{font-size:19px;margin:0 0 7px;color:#e3b25c}.follow-sheet p{margin:8px 0;font-size:14px;line-height:1.55}.follow-sheet p:empty{display:none}.follow-sheet a{color:#e3b25c;display:inline-block;padding:7px 10px}
-.follow-sheet .follow-primary{background:linear-gradient(180deg,#f2b25c,#e08f3a)!important;color:#3a2410;font-weight:700;border-color:#f2b25c!important}.follow-buy-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0}.follow-sheet .visual-chart{display:block;width:100%;height:auto;border-radius:8px}
-.follow-loading{position:absolute;inset:0;z-index:2;display:grid;place-content:center;gap:8px;text-align:center;background:linear-gradient(180deg,#0e3d4a,#082730);color:#f2e7cf;padding:20px}
-.follow-loading.is-error{inset:auto 50% 20%;transform:translateX(50%);width:min(90vw,480px);background:var(--panel);border:1px solid var(--edge);border-radius:12px;box-shadow:0 4px 14px rgba(3,16,21,.35)}
-@media(max-width:1080px){.follow-brand,.follow-compass,.follow-weather{top:9px;padding:5px 7px}.follow-brand{left:8px}.follow-weather{right:8px}.follow-weather span,.follow-compass span{font-size:11px}.follow-compass{min-width:190px;gap:6px}#v4-dial{width:30px;height:30px}.follow-guide{bottom:91px}.follow-game dialog{margin-bottom:89px}.follow-tape{top:9px;width:min(300px,54vw)}.follow-compass{top:46px}.follow-chart-mini{width:110px;height:110px;bottom:82px;left:8px}}
-@media(max-width:720px){.follow-compass{top:54px}.follow-weather span{white-space:normal}.follow-weather{max-width:43vw}.follow-guide{bottom:152px}.follow-game dialog{margin-bottom:118px}.follow-footer{left:5px;right:5px}.follow-tape{top:9px}.follow-chart-mini{width:92px;height:92px;bottom:96px}.follow-speed{right:8px}.follow-speed-bar{width:70px}}
+:root {
+  font-family: "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  font-synthesis: none;
+  color: #fff9eb;
+  background: #123c46;
+  --panel: rgba(8,39,52,.89);
+  --edge: rgba(239,196,121,.62);
+  --amber: #ffd181;
+  --muted: #c6e0df;
+  --warning: #ffb67a;
+  --shadow: 0 3px 9px #04202d42, inset 0 0 0 2px #05273566;
+}
+* { box-sizing: border-box }
+body.follow-mode { margin: 0; overflow: hidden }
+button, input, kbd { font: inherit }
+button { cursor: pointer; color: inherit }
+[hidden] { display: none!important }
+.follow-game { position: relative; width: 100vw; height: 100dvh; isolation: isolate; overflow: hidden; font-size: 14px; font-variant-numeric: tabular-nums }
+#v4-canvas, .follow-markers, .follow-loading { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+#v4-canvas:focus { outline: none }
+#v4-canvas { transform: scaleX(-1) }
+.follow-brand, .follow-compass, .follow-weather, .follow-stocks, .follow-game button, #v4-rod, .follow-alerts p, .follow-light {
+  background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; box-shadow: var(--shadow);
+}
+.follow-brand, .follow-compass, .follow-weather { position: absolute; top: 14px; pointer-events: none; white-space: nowrap }
+.follow-brand { left: 14px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 9px }
+.follow-brand svg { width: 48px; height: 48px }
+.follow-brand strong, #v4-heading, #v4-wallet, #v4-climate, kbd { color: var(--amber) }
+#v4-course { color: var(--muted); margin-top: 3px; font-size: 13px }
+.follow-compass { left: 50%; transform: translateX(-50%); width: clamp(416px,37vw,522px); text-align: center; overflow: hidden; border-radius: 8px 8px 17px 17px }
+.follow-tape { width: 100%; display: block; color: var(--amber); background: linear-gradient(#06303f7a, #22546059); border-bottom: 1px solid #f6c27559 }
+.follow-tape text { font-size: 12px; fill: var(--muted); font-weight: 550 }
+.follow-tape .major { font-size: 16px; fill: #fff4cc; font-weight: 750 }
+.follow-compass div { display: flex; align-items: center; justify-content: center; padding: 4px 0 6px; gap: 14px }
+#v4-heading { min-width: 83px; font-size: 17px; line-height: 21px; border-right: 1px solid var(--edge); padding-right: 12px }
+#v4-lights [data-tower=home] { color: #ffe6a5 }
+#v4-lights [data-tower]:not([data-tower=home]) { color: #ffac55 }
+.follow-weather { right: 14px; display: grid; gap: 2px; padding: 7px 12px; min-width: 201px; line-height: 20px }
+.follow-weather>div { display: flex; justify-content: space-between; gap: 14px; align-items: center }
+#v4-clock { font-size: 16px }
+#v4-clock.dusk { color: var(--warning) }
+#v4-weather { color: var(--muted); justify-content: start; gap: 6px; font-size: 13px }
+#v4-weather:before { content: ''; width: 11px; height: 13px; background: var(--muted); clip-path: polygon(50% 0,100% 100%,50% 72%,0 100%); transform: rotate(var(--wind)) }
+.follow-markers { pointer-events: none }
+.follow-light { position: absolute; display: flex; align-items: center; justify-content: center; transform: translate(-50%,-50%); gap: 10px; width: 102px; height: 27px; border-radius: 16px; color: #ffdf96; font-size: 13px }
+.follow-light i { position: relative; width: 8px; height: 8px; background: #ffeebb; border-radius: 50%; box-shadow: 0 0 5px 2px #ffaf4b,0 0 11px #ffd593 }
+.follow-light i:after { content: ''; position: absolute; left: 12px; top: 0; border: 4px solid transparent; border-left-color: #ffd377 }
+.follow-guide, .follow-alerts { position: absolute; bottom: 71px; display: grid; justify-items: center; gap: 4px; pointer-events: none }
+.follow-guide { left: 50%; transform: translateX(-50%) }
+.follow-alerts { left: 14px; justify-items: start; max-width: min(30vw,400px) }
+.follow-alerts p { margin: 0; padding: 5px 10px; line-height: 20px; color: var(--warning) }
+.follow-alerts p:empty { display: none }
+.follow-game button { padding: 7px 12px; min-height: 32px; border-radius: 7px }
+.follow-game button:disabled { color: #bbcfcd; cursor: default }
+.follow-game button:not(:disabled):hover { background: #245967; border-color: var(--amber) }
+.follow-game :is(button,a):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px }
+#v4-prompt { margin: 0; pointer-events: auto; font-weight: 600; color: var(--amber); padding: 5px 14px }
+#v4-prompt:disabled { color: var(--warning) }
+#v4-rod { display: flex; align-items: center; gap: 10px; padding: 6px 12px }
+#v4-rod progress { width: 134px; accent-color: var(--amber) }
+#v4-rod.danger { color: var(--warning) }
+#v4-rod.danger progress { accent-color: #f2814c }
+.follow-footer { position: absolute; left: 50%; transform: translateX(-50%); bottom: 9px; display: flex; align-items: stretch; gap: 8px; white-space: nowrap }
+.follow-stocks { display: flex; align-items: center; padding: 5px 6px; gap: 0 }
+.follow-footer>button { display: grid; justify-items: center; align-content: center; padding: 4px 13px; gap: 2px }
+kbd { font-weight: 650; font-size: 13px }
+.follow-stocks .follow-bin { display: grid; align-items: center; grid-template-columns: auto 1fr; text-align: left; column-gap: 7px; padding: 0 12px; line-height: 19px; font-size: 13px; color: var(--muted); border: none; background: transparent; box-shadow: none; border-radius: 0 }
+.follow-bin+.follow-bin { border-left: 1px solid #e3bd7c50 }
+.follow-bin svg { width: 26px; height: 26px; grid-row: span 2; filter: drop-shadow(0 2px 1px #041c25) }
+.follow-bin b { color: #fffaee; font-size: 14px; font-weight: 600; min-width: 31px }
+.follow-bin.is-low b, .follow-bin.is-low span { color: var(--warning) }
+.follow-stocks button:enabled { background: #295a52; color: var(--amber); border-radius: 5px }
+.follow-game dialog { position: absolute; inset: 0; margin: auto; padding: 0; width: min(90vw,510px); max-height: calc(100dvh - 228px); border: 1px solid var(--edge); border-radius: 14px; color: inherit; background: #0c2e3bee; box-shadow: 0 12px 34px #011a284d }
+.follow-game dialog::backdrop { background: #04151e66 }
+.follow-game dialog[data-page=dock] { width: min(38vw,440px); margin-right: 15px; margin-left: auto }
+.follow-game dialog[data-page=dock]:is([data-berth=home],[data-berth=sand]) { margin-left: 15px; margin-right: auto }
+.follow-game dialog[data-page=dock]::backdrop { background: #031c271f }
+.follow-game:has(dialog[open]) :is(.follow-guide,.follow-alerts) { display: none }
+.follow-sheet { padding: 14px 17px }
+.follow-sheet header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--edge) }
+.follow-sheet h1 { font-size: 19px; margin: 0; color: var(--amber) }
+.follow-sheet p { margin: 8px 0; line-height: 1.55 }
+.follow-sheet p:empty { display: none }
+.follow-sheet button { margin: 3px 4px 3px 0; background: #184352 }
+.follow-sheet a { color: var(--amber); display: inline-block; padding: 7px }
+.follow-sheet button.follow-primary, .follow-sheet button.follow-primary:hover:not(:disabled) { background: linear-gradient(#ffd081,#e79843); color: #382414; font-weight: 700; border-color: #ffcf78 }
+.follow-sheet button.follow-primary:disabled { background: #485a5d; border-color: #587278; color: #cbdbd9 }
+.follow-buy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 4px 0 }
+.follow-buy-grid button { padding: 5px 3px; margin: 0 }
+.follow-game dialog[data-page=chart] { width: min(86vw,880px,calc((100dvh - 150px)*1.6667)); max-height: 92dvh; margin: auto }
+.follow-game dialog[data-page=chart] .follow-sheet { padding: 10px 14px }
+.visual-chart { display: block; width: 100%; height: auto; border-radius: 8px }
+#v4-dialog[data-page=chart] #v4-sheet-status { display: none }
+.follow-loading { display: grid; place-content: center; z-index: 2; background: #092d3b }
+.follow-loading.is-error { padding: 20px; gap: 10px }
+@media (max-width: 1220px) {
+  .follow-stocks .follow-bin { padding: 0 7px; column-gap: 5px }
+  .follow-bin svg { width: 22px; height: 22px }
+  .follow-footer>button { padding: 3px 8px }
+}
+@media (max-width: 1050px) {
+  .follow-brand,.follow-weather,.follow-compass { top: 9px }
+  .follow-brand { left: 9px }
+  .follow-weather { right: 9px; padding: 6px 8px }
+  .follow-stocks .follow-bin { padding: 0 5px; column-gap: 4px }
+  .follow-footer { gap: 5px }
+  .follow-footer>button { padding: 3px 6px }
+  .follow-alerts { left: 9px }
+}
+@media (max-width: 930px) {
+  .follow-footer { max-width: 99%; overflow-x: auto }
+  .follow-brand,.follow-weather { top: 96px }
+}

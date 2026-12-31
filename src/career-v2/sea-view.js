@@ -12,7 +12,8 @@ const TAU = 2 * Math.PI;
 const SEA_DEEP = '#2286a4';
 const SEA_SHALLOW = '#7fd4c0';
 const SKY_DAY = new THREE.Color('#a9dde0'), SKY_DUSK = new THREE.Color('#e8955f'), SKY_NIGHT = new THREE.Color('#232840');
-const BEAM_RANGE = 80;
+export const BEAM_RANGE = 80;
+export const LAMP_HEIGHT = 4.25;
 const DETAIL_RANGE = 48;
 const SILHOUETTE_RANGE = 220;
 const clamp01 = x => Math.max(0, Math.min(1, x));
@@ -24,16 +25,17 @@ const viewUpX = Math.sin(VIEW_BEARING) * Math.sin(VIEW_PITCH), viewUpZ = Math.co
 
 export function getCareerCameraPose({ x, z }, width, height) {
   // 固定看向一个世界方向，只平移跟住船；船艏与操作坐标不变。
-  const back = 45, halfHeight = 36;
+  // 矮画布上下各留一条导航带，船首外 30 格仍在净视野内。
+  const back = 45, halfHeight = Math.max(36, 25 / (1 - 276 / Math.max(480, height)));
   const target = [x, 0, z];
   const eye = [x - Math.sin(VIEW_BEARING) * back, back * Math.tan(VIEW_PITCH), z - Math.cos(VIEW_BEARING) * back];
   return { eye, target, halfHeight, halfWidth: halfHeight * width / height };
 }
 
-export function projectCareerGround({ target, halfWidth, halfHeight }, { x, z }) {
+export function projectCareerGround({ target, halfWidth, halfHeight }, { x, z }, elevation = 0) {
   const dx = x - target[0], dz = z - target[2];
   return { x: (dx * viewRightX + dz * viewRightZ) / halfWidth,
-    y: (dx * viewUpX + dz * viewUpZ) / halfHeight };
+    y: (dx * viewUpX + dz * viewUpZ + elevation * Math.cos(VIEW_PITCH)) / halfHeight };
 }
 
 export function getCareerLighthousePosition(island) {
@@ -250,11 +252,11 @@ function makeBeacon(island, scene, art) {
   place(group, art.tower, art.darkWood, 0, .35).scale.set(1.14, .82, 1.14);
   place(group, art.tower, art.cream, 0, 2.35).scale.set(.70, 3.5, .70);
   place(group, art.tower, art.red, 0, 3.08).scale.set(.66, .67, .66);
-  place(group, art.tower, art.glow, 0, 4.25).scale.set(.62, .47, .62);
+  place(group, art.tower, art.glow, 0, LAMP_HEIGHT).scale.set(.62, .47, .62);
   place(group, art.peak, art.red, 0, 4.68).scale.set(.72, .58, .72);
 
   const beam = new THREE.BufferGeometry();
-  beam.setAttribute('position', new THREE.Float32BufferAttribute([0, 4.25, 0, -10, .04, BEAM_RANGE, 10, .04, BEAM_RANGE], 3));
+  beam.setAttribute('position', new THREE.Float32BufferAttribute([0, LAMP_HEIGHT, 0, -10, .04, BEAM_RANGE, 10, .04, BEAM_RANGE], 3));
   beam.setAttribute('uv', new THREE.Float32BufferAttribute([.5, 0, 0, 1, 1, 1], 2));
   const material = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,

@@ -1,5 +1,6 @@
 import { BOAT_BEAM, BOAT_LENGTH } from '../game/boat.js';
 import { insideWorld, shorePush, WORLD, WORLD_BOUNDS } from './world.js';
+import { createIslandOutline, ISLAND_SHORE } from '../game/scene-art.js';
 
 export const HOUR_SECONDS = 30;
 export const HELM = Object.freeze({
@@ -12,10 +13,17 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const turnAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 const approach = (x, target, change) => x + clamp(target - x, -change, change);
 const reefs = WORLD.sites.filter(s => s.kind === 'reef').map(s => ({ ...s, radius: HELM.reefRadius }));
-const pilotHazards = [...reefs, ...WORLD.islands.map(s => ({ x: s.x, z: s.z, radius: s.radius }))];
 const HULL_POINTS = [-BOAT_LENGTH / 2, 0, BOAT_LENGTH / 2];
 // 撞障后切向位移至少占本步位移的这一比例，才按「贴着障碍滑过去」处理；更小的按正面顶住、停船处理。
 const SLIDE_MIN = .12;
+// 沿实际岸线和码头取样，避免把凹岸、泊位当成岛心圆；仅在定向且接近岛时检测。
+const shores = WORLD.islands.map(i => {
+  const points = createIslandOutline(i.radius * ISLAND_SHORE.shoreOuter, i.seed, 512, i.type)
+    .map(p => ({ x: i.x + p.x, z: i.z + p.z, radius: .4 }));
+  const d = i.dockBarrier;
+  for (let k = 0; k <= 64; k++) points.push({ x: d.ax + (d.bx-d.ax)*k/64, z: d.az + (d.bz-d.az)*k/64, radius: d.halfWidth + .4 });
+  return { island: i, points };
+});
 
 export function shiftGear(gear, direction) { return clamp(gear + Math.sign(direction), -1, 2); }
 
@@ -32,12 +40,20 @@ export function driveFor(boat, { windFrom = 0 } = {}) {
 
 function obstacleAhead(boat, hazards) {
   const sin = Math.sin(boat.heading), cos = Math.cos(boat.heading);
-  return hazards.some(({ x, z, radius = 0 }) => {
+  const width = HELM.obstacleSide + BOAT_BEAM / 2;
+  const intersects = ({ x, z, radius = 0 }) => {
     const dx = x - boat.x, dz = z - boat.z;
     const ahead = dx * sin + dz * cos - BOAT_LENGTH / 2, side = dx * cos - dz * sin;
-    return ahead + radius >= 0 && ahead - radius <= HELM.obstacleAhead
-      && Math.abs(side) <= HELM.obstacleSide + BOAT_BEAM / 2 + radius;
-  });
+    const du = Math.max(0, -ahead, ahead - HELM.obstacleAhead), dv = Math.max(0, Math.abs(side) - width);
+    return du * du + dv * dv <= radius * radius + 1e-12;
+  };
+  if (hazards) return hazards.some(intersects);
+  const reach = BOAT_LENGTH / 2 + HELM.obstacleAhead;
+  const x = boat.x + reach * sin, z = boat.z + reach * cos;
+  if (x + width*Math.abs(cos) >= WORLD_BOUNDS.maxX || x - width*Math.abs(cos) <= WORLD_BOUNDS.minX
+    || z + width*Math.abs(sin) >= WORLD_BOUNDS.maxZ || z - width*Math.abs(sin) <= WORLD_BOUNDS.minZ) return true;
+  return reefs.some(intersects) || shores.some(({island, points}) =>
+    Math.hypot(island.x-boat.x,island.z-boat.z) < reach + width + 2*island.radius && points.some(intersects));
 }
 
 // 船身取艏、中、艉三点。某点压在障碍里时，返回把它推出来的单位法向与压入深度；没压到则返回 null。
@@ -86,7 +102,7 @@ function slideAlong(boat, rounds = 5) {
   return touchesWorld({ x, z, heading: boat.heading }) ? null : { x, z };
 }
 
-export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards = pilotHazards } = {}) {
+export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards } = {}) {
   if (!(dt > 0) || !Number.isFinite(dt)) return boat;
   const { speed: target, fuelRate } = driveFor(boat, env);
   const powered = fuelRate > 0 ? boat.fuel * HOUR_SECONDS / fuelRate : dt;
@@ -110,7 +126,8 @@ function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate) {
   const steer = pilot != null ? clamp(turnAngle(pilot - boat.heading) * 2, -1, 1) : clamp(rudder, -1, 1);
   const authority = clamp(Math.abs(meanSpeed) / 3, target > 0 && fuelRate ? HELM.propWash : 0, 1) * (1 - .33 * load);
   const reverse = meanSpeed < 0;
-  const heading = turnAngle(boat.heading + (steer * HELM.turnRate * (reverse ? -.35 : 1) - (reverse ? .04 : 0)) * authority * dt);
+  const turn = pilot != null ? steer * HELM.turnRate : steer * HELM.turnRate * (reverse ? -.35 : 1) - (reverse ? .04 : 0);
+  const heading = turnAngle(boat.heading + turn * authority * dt);
   const midpoint = boat.heading + turnAngle(heading - boat.heading) / 2, pivot = BOAT_LENGTH / 6;
   const x = boat.x + Math.sin(midpoint) * meanSpeed * dt + (env.flowX ?? 0) * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
   const z = boat.z + Math.cos(midpoint) * meanSpeed * dt + (env.flowZ ?? 0) * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));

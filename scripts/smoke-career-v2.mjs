@@ -5,6 +5,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { WORLD } from '../src/career-v2/world.js';
+import { getCareerCameraPose, projectCareerGround } from '../src/career-v2/sea-view.js';
+import { BOAT_LENGTH } from '../src/game/boat.js';
+import { startClassicMode } from './smoke-classic-menu.mjs';
 
 // 同一隔离存档在此脚本拥有的服务间重启；不会用正式槽或改动用户浏览器。
 const id = `smoke-${randomUUID()}`, out = resolve('.draft/current/v4试玩取证', id);
@@ -35,6 +38,51 @@ async function stop() {
 }
 const numbers = async el => (await el.textContent()).match(/-?[\d.]+/g).map(Number);
 let page;
+const sizes = [[960,600],[1440,900],[1920,1000]];
+const shot = async name => {
+  const evidence = await page.evaluate(() => ({
+    helm: document.querySelector('#v4-helm').innerText, heading: document.querySelector('#v4-heading').innerText,
+    home: document.querySelector('#v4-home').innerText, arrow: document.querySelector('#v4-home-arrow').getAttribute('transform'),
+    lights: [...document.querySelectorAll('#v4-lights title')].map(e => e.textContent),
+    edges: [...document.querySelectorAll('.follow-light')].map(e => e.innerText),
+    prompt: document.querySelector('.follow-guide').innerText, notice: document.querySelector('#v4-notice').innerText,
+  }));
+  assert.equal(evidence.lights.length, evidence.edges.length);
+  (report.frames ??= {})[name] = evidence;
+  await page.screenshot({path:resolve(out,`${name}.png`)});
+};
+async function checkLayout(name, docked = false) {
+  const {width,height} = page.viewportSize();
+  const rects = await page.evaluate(() => [...document.querySelectorAll(
+    '.follow-brand,.follow-compass,.follow-weather,.follow-footer,.follow-light,#v4-prompt,#v4-rod,.follow-alerts,dialog[open]')]
+    .map(e=>({id:e.id || e.className,...e.getBoundingClientRect().toJSON()})).filter(r=>r.width && r.height));
+  (report.layout ??= []).push({name,width,height,rects});
+  for(const [n,a] of rects.entries()) {
+    assert.ok(a.left>=0 && a.right<=width && a.top>=0 && a.bottom<=height,`${name} 越界 ${a.id}`);
+    for(const b of rects.slice(n+1)) assert.ok(a.left>=b.right || a.right<=b.left || a.top>=b.bottom || a.bottom<=b.top,`${name} 相交 ${a.id} / ${b.id}`);
+  }
+  const pose = getCareerCameraPose({x:0,z:0},width,height);
+  const headings = docked ? [(await numbers(page.locator('#v4-heading')))[0]] : Array.from({length:360},(_,i)=>i);
+  for(const deg of headings) {
+    const rad = deg*Math.PI/180;
+    const p = projectCareerGround(pose,{x:Math.sin(rad),z:Math.cos(rad)});
+    for(let i=0;i<=310;i++) {
+      const d=BOAT_LENGTH/2+i/10, x=width*(1+p.x*d)/2, y=height*(1-p.y*d)/2;
+      const obstruction=rects.find(r=>x>=r.left && x<=r.right && y>=r.top && y<=r.bottom);
+      if(obstruction) assert.fail(`${name} ${deg}° 前 ${i/10} 格被 ${obstruction.id} 遮挡`);
+    }
+  }
+  await shot(name);
+}
+async function chartStage(label, temporary, official) {
+  await pause();
+  assert.equal(await page.locator('[data-chart-island=temporary]').count(),temporary);
+  assert.equal(await page.locator('[data-chart-beacon]').count(),official);
+  if(temporary) assert.match(await page.locator('.visual-chart').textContent(),/鱼 8 千克/);
+  if(official===2) assert.match(await page.locator('.visual-chart').textContent(),/珊瑚环礁/);
+  else assert.doesNotMatch(await page.locator('.visual-chart').textContent(),/珊瑚环礁/);
+  await shot(`海图-${label}`); await resume();
+}
 async function launchPage() {
   page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   page.on('pageerror', e => report.errors.push(e.message));
@@ -78,13 +126,17 @@ async function slowTo(limit) {
   await page.waitForFunction(value => /空挡/.test(document.querySelector('#v4-helm').textContent)
     && Number(document.querySelector('#v4-helm').textContent.match(/([\d.]+) 格/)[1]) <= value, limit, { timeout: 13000 });
 }
-async function navigate(dest, { passage = false } = {}) {
+async function navigate(dest, { passage = false, pilot = false } = {}) {
   await page.locator('#v4-canvas').focus();
   for (let step = 0; step < 170; step++) {
     const p = await position();
     const gap = Math.hypot(dest.x - p.x, dest.z - p.z);
+    if (!passage && dest.kind !== 'fish' && gap < 5 && await page.locator('#v4-prompt:enabled').filter({hasText:'E 靠泊'}).isVisible()) return;
+    if (pilot && report.frames['定向开启'] && !report.frames['障碍解除'] && /障碍/.test(await page.locator('#v4-notice').textContent())) {
+      await shot('障碍解除'); assert.match(report.frames['障碍解除'].helm,/定向关/);
+    }
     if (passage && gap < 10) return;
-    if (gap < (dest.kind === 'fish' ? 8 : 4.4)) {
+    if (gap < (dest.kind === 'fish' ? 8 : 4.65)) {
       const speed = (await numbers(page.locator('#v4-helm')))[0];
       if (speed <= (dest.kind === 'fish' ? .9 : 1.4)) return;
     }
@@ -103,6 +155,12 @@ async function navigate(dest, { passage = false } = {}) {
         await slowTo(.8);
       } else {
         await smoothTurn(dest, p);
+        if (pilot && gap>78 && !report.frames['定向开启']) {
+          await page.keyboard.press('f'); await page.locator('#v4-helm').filter({hasText:'定向开'}).waitFor({timeout:2500});
+          await shot('定向开启');
+          await page.locator('#v4-notice').filter({hasText:'障碍'}).waitFor({timeout:14000});
+          await shot('障碍解除'); assert.match(report.frames['障碍解除'].helm,/定向关/);
+        }
         await page.waitForTimeout(gap > 60 ? 1700 : 350);
       }
     }
@@ -129,7 +187,8 @@ try {
   assert.equal((await read()).revision, 0);
   browser = await chromium.launch({ executablePath: chrome, headless: true });
   await launchPage();
-  for (const [width, height] of [[960, 600], [1440, 900], [1920, 1000]]) {
+  console.log(out);
+  for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(150);
     const valid = await page.evaluate(() => {
@@ -142,20 +201,33 @@ try {
     });
     assert.equal(valid, true, `控件重叠或画布未加载：${width}×${height}`);
     report.sizes.push([width, height]);
+    await checkLayout(`母港靠泊-${width}`,true);
+    assert.deepEqual(await page.locator('#v4-stock>*').evaluateAll(els=>els.map(e=>e.dataset.item)),
+      ['fuel','food','water','ice','bait','medicine','parts','hold','wish']);
+    assert.equal(await page.locator('#v4-stock button:enabled').count(),0);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.screenshot({ path: resolve(out, '01-启航前.png') });
   await buyAndDepart(); visit('真实点击购买标准包并出港，余额 172');
+  await chartStage('A-未发现',0,1);
   await page.locator('#v4-menu').click();
   await page.locator('#v4-close').click();
   assert.equal(await page.evaluate(() => document.activeElement.id), 'v4-canvas');
   await page.keyboard.press('w');
   await page.getByText(/前进一 ·/).waitFor();
+  await page.keyboard.press('f'); await page.keyboard.down('a');
+  await page.locator('#v4-notice').filter({hasText:'主动打舵'}).waitFor({timeout:2500});
+  await page.waitForTimeout(600); await page.keyboard.up('a');
+  await shot('手动接管');
+  assert.notEqual(report.frames['手动接管'].heading,report.frames['海图-A-未发现'].heading);
   await page.keyboard.press('x');
   const fish = WORLD.routes[0].sites.find(p => p.kind === 'fish');
   await navigate(fish);
+  await page.locator('#v4-prompt').filter({hasText:'E 抛竿'}).waitFor({timeout:3500});
+  await shot('鱼点抛竿');
   await page.keyboard.press('e');
   await page.getByText('按住空格收线', { exact: true }).waitFor({ timeout: 12000 });
+  await checkLayout('中鱼收线');
   await page.keyboard.down('Space');
   try {
     const until = Date.now() + 18000;
@@ -169,12 +241,30 @@ try {
   } finally { await page.keyboard.up('Space'); }
   await page.locator('#v4-notice').filter({ hasText: /钓到.*8 千克/ }).waitFor();
   visit('航行至实际鱼点，低速 E 抛竿并用空格拉线入舱');
+  await page.keyboard.press('Escape'); await page.getByRole('button',{name:'呼叫救援'}).click();
+  assert.match(await page.locator('#v4-sheet-content').innerText(),/125\.00 金币.*损失 55%.*4\.4 千克.*保留 45%.*14\.40 金币/);
+  await shot('呼救确认前'); await page.getByRole('button',{name:'取消呼救'}).click(); await page.locator('#v4-close').click();
   const [home, coral] = WORLD.islands;
   await navigate({ id: '环礁外绕开浅礁', x: 250, z: 107 }, { passage: true });
+  await page.locator('#v4-markers [data-tower=home]').waitFor();
+  await page.keyboard.press('r');
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height}); await page.waitForTimeout(200);
+    await checkLayout(`实航-${width}×${height}`);
+  }
+  await page.keyboard.press('r'); await page.setViewportSize({width:1440,height:900});
+  await navigate({ id: '环礁泊位西侧', x: 329, z: coral.berth.z },{passage:true,pilot:true});
+  await slowTo(.65);
   await navigate({ ...coral.berth, id: coral.id });
+  await shot('环礁靠泊提示');
+  await page.keyboard.press('e');
+  await page.locator('dialog[data-page=dock]').waitFor(); await page.locator('#v4-close').click();
+  await chartStage('B-临时岛位',1,1);
   await page.keyboard.press('e');
   await page.getByRole('button', { name: '交付物资并点灯' }).click();
   await page.getByText(/建交完成/).last().waitFor();
+  await page.locator('#v4-close').click(); await chartStage('C-建交点灯',0,2);
+  await page.waitForTimeout(200); await shot('环礁塔入镜'); await page.keyboard.press('e');
   await page.getByRole('button', { name: '取蓝贝壳' }).click();
   await page.getByText('已取得蓝贝壳', { exact: true }).waitFor();
   await page.screenshot({ path: resolve(out, '02-点灯取贝.png') });
@@ -203,6 +293,11 @@ try {
   assert.deepEqual(report.errors, []);
   await page.screenshot({ path: resolve(out, '03-回家下一岛线索.png') });
   visit('返港结算、一次领奖，余额 222、下一岛线索出现');
+  await page.goto(base); await startClassicMode(page);
+  await page.locator('#codex-toggle').waitFor(); assert.equal(await page.locator('.follow-game,#v4-tape').count(),0);
+  await page.keyboard.press('p'); await page.locator('#pause-restart').waitFor();
+  await page.locator('#pause-restart').click(); await page.locator('#codex-toggle').waitFor();
+  assert.deepEqual(report.errors, []); visit('经典模式启动、暂停、重开，无新生涯 HUD');
   report.pass = true;
 } catch (error) {
   report.failure = error.stack;

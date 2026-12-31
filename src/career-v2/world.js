@@ -1,6 +1,12 @@
 import { CLASSIC_ISLANDS, islandsWithField } from '../game/world-data.js';
 import { ISLAND_SHORE, getDockBarrier, getIslandOutlineRadius } from '../game/scene-art.js';
 
+// 船首沿 +Z 为北，+X 为东；与俯视相机的固定方位无关。
+export const bearing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+export const degrees = radians => (radians * 180 / Math.PI % 360 + 360) % 360;
+export const directions = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+export const compassPoint = angle => directions[Math.round(angle / 45) % 8];
+
 const placement = [
   ['home', -22, 17, Math.PI / 2],
   ['coral', 376, 151, -Math.PI / 2],

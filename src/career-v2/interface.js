@@ -1,18 +1,17 @@
 import { driveFor, HELM, HOUR_SECONDS } from './helm.js';
 import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES, WISHES } from './rules-config.js';
-import { activityFor, currentWish, fishLeft, routeFuel, settlementQuote } from './voyage.js';
-import { WORLD } from './world.js';
-import { createVisualChart, islandChartStatus } from './visual-chart.js';
-import { getCareerLighthousePosition } from './sea-view.js';
+import { activityFor, canTreat, castBlock, currentWish, fishLeft, routeFuel, settlementQuote } from './voyage.js';
+import { bearing, degrees, compassPoint, WORLD } from './world.js';
+import { createVisualChart, giftText } from './visual-chart.js';
+import { getCareerCameraPose, getCareerLighthousePosition, getCareerLightState, LAMP_HEIGHT, projectCareerGround } from './sea-view.js';
 import { createSupplyShop } from './supply-shop.js';
 
+export { canTreat };
+
 const island = id => WORLD.islands.find(row => row.id === id);
-const bearing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
-const headingText = a => `${String((360 + Math.round(a * 180 / Math.PI)) % 360).padStart(3, '0')}°`;
+const headingText = angle => `${String(Math.round(angle) % 360).padStart(3, '0')}°`;
 const gauge = n => Number(n).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
 const money = cents => `${(cents / 100).toFixed(2)} 金币`;
-const compass = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
-const cardinal = a => compass[(8 + Math.round(a / (Math.PI / 4))) % 8];
 const gearLabel = ['倒车', '空挡', '前进一', '前进二'];
 const climateText = { fair: '晴', rain: '雨', storm: '风暴' };
 
@@ -40,8 +39,9 @@ export const ERRORS = {
 
 export const statusFor = r => ({
   catch: `钓到${FISH[r?.species]?.name ?? '一条鱼'} · 8 千克`, 'line-break': '鱼线断了：下次拉力太高时松开空格。',
-  'wave-refund': '浪太大，已收竿并退回一份饵。', 'pilot-released': '定向舵已解除，请接手驾驶。',
-  collision: '撞上了岸或浅礁，船况下降。', dock: '已靠泊。按 E 打开靠泊窗口。',
+  'wave-refund': '浪太大，已收竿并退回一份饵。',
+  'pilot-released': `${r?.cause === 'rudder' ? '主动打舵' : '前方有障碍'} · 定向舵已解除${r?.hit ? ' · 碰撞受损' : ''}`,
+  collision: '撞上了岸或浅礁，船况下降。', dock: '已靠泊。', treat: '已使用一剂药品。',
   gift: '小满收到了礼物 · 获得 50 金币', befriend: '建交完成：灯塔点亮，新服务已开放。',
   'take-wish': `已取得${WISHES[r?.wish]?.name ?? '心愿物'} · 回母港交给小满`,
   sell: `本趟渔获结算 ${money(r?.cents ?? 0)}`, rescue: `获救回家 · 保留渔获折售 ${money(r?.cents ?? 0)}`,
@@ -64,7 +64,6 @@ export function arrivalReminder({ boat, docked }) {
   return toward ? (boat.sail ? '前方泊位 · 收帆 R，回空挡 X 提前减速' : '前方泊位 · 按 X 回空挡，提前减速') : '';
 }
 
-// 只讲规则和当前油量能开多远，不点名没去过的岛、不给它们的里程（见任务单 §4）。
 export function supplyNotes(s) {
   if (s.docked !== 'home') return [];
   const unvisited = WORLD.islands.slice(1).some(i => routeFuel(s, i.id) === null);
@@ -77,6 +76,81 @@ export function supplyNotes(s) {
   ];
 }
 
+export function continuousHeading(previous, next) {
+  const delta = (next - previous) * Math.PI / 180;
+  return previous + Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI;
+}
+
+const towers = WORLD.islands.map(i => ({ id: i.id, name: i.name, pos: getCareerLighthousePosition(i) }));
+export function navigationFor(s, width, height) {
+  const { boat } = s, heading = degrees(boat.heading);
+  const pose = getCareerCameraPose(boat, width, height);
+  function direction(point) {
+    const angle = degrees(bearing(boat, point));
+    return { angle, relative: continuousHeading(heading, angle) - heading, distance: Math.hypot(point.x-boat.x,point.z-boat.z) };
+  }
+  const lit = getCareerLightState(s).beacons;
+  const markers = [];
+  for (const {id, name, pos} of towers) {
+    if (!lit.includes(id)) continue;
+    const course = direction(pos);
+    if (course.distance > 600) continue;
+    const screen = projectCareerGround(pose, pos, LAMP_HEIGHT);
+    if (Math.max(Math.abs(screen.x), Math.abs(screen.y)) > 1) markers.push({ id, name, screen, ...course });
+  }
+  return { heading, home: direction(WORLD.islands[0]), markers };
+}
+
+export function edgePosition(screen, w, h, used) {
+  const dx = screen.x*w/2, dy = -screen.y*h/2;
+  const halfX = w/2-58, halfY = h/2-122;
+  const k = Math.min(halfX/Math.abs(dx), halfY/Math.abs(dy));
+  let x=w/2+dx*k, y=h/2+dy*k;
+  // 底边左段有航况告警；灯点沿边界绕到左栏，不向中心侵入船首视野。
+  if (dy>0 && x < w*.30+65 && y>=h-155) { x=58; y=h-180; }
+  const vertical = x<60 || x>w-60;
+  const offsets = vertical ? [0,31,-31,62,-62,93,-93] : [0,107,-107,214,-214,321,-321];
+  for (const shift of offsets) {
+    const px=x+(vertical?0:shift), py=y+(vertical?shift:0);
+    if (px<58 || px>w-58 || py<121.99 || py>h-121.99) continue;
+    if (py>h-155 && px < w*.30+65) continue;
+    if (used.every(p=>Math.abs(px-p.x)>=106 || Math.abs(py-p.y)>=30)) return {x:px,y:py};
+  }
+  return {x,y};
+}
+
+export const helmText = boat => `${gearLabel[boat.gear + 1]} · ${boat.actualSpeed.toFixed(1)} 格/秒 · ${boat.sail ? '已张帆' : '已收帆'} · 定向${boat.pilot != null ? '开' : '关'}`;
+const low = (s, key) => s.stocks[key] < SUPPLIES[key].max * RULES.warningFrac;
+export function warningsFor(s) {
+  const warnings = [];
+  if (s.health.some(h => h < RULES.fitHealth)) warnings.push(canTreat(s) ? '船员伤病 · H 用药' : '船员伤病 · 缺药，请补给');
+  if (!s.docked) {
+    if (low(s,'fuel')) warnings.push(`${s.stocks.fuel <= 0 ? '燃油耗尽' : '燃油偏低'} · 张帆或呼救`);
+    if (low(s,'food')) warnings.push('食物偏低');
+    if (low(s,'water')) warnings.push('淡水偏低');
+  }
+  return warnings.join(' · ');
+}
+
+// 提示和按键、点击共同使用这一项裁决，不能在按键时穿透到另一个目标。
+export function interactionFor(s) {
+  const hint = text => ({ text, action: null });
+  if (s.docked) return { text: 'E 打开靠泊窗口', action: {type:'open-dock'} };
+  if (s.rod) return hint('');
+  const {dock,fish,find} = activityFor(s);
+  if (dock) {
+    if (s.boat.actualSpeed > RULES.dockingSpeed) return hint(`降至 ${RULES.dockingSpeed} 可靠泊`);
+    return { text: s.visited.includes(dock.id) ? `E 靠泊 · ${dock.name}` : 'E 靠泊', action:{type:'dock',island:dock.id} };
+  }
+  if (fish) {
+    const reason = castBlock(s,fish.id);
+    if (reason) return hint(ERRORS[reason]);
+    return { text:`E 抛竿 · 今日剩 ${fishLeft(s,fish.id)} 条`, action:{type:'cast',site:fish.id} };
+  }
+  if (find) return { text:`E 查看${{reef:'礁石',float:'漂流物',wreck:'沉船'}[find.kind]}`, action:{type:'discover',site:find.id} };
+  return hint(arrivalReminder(s));
+}
+
 function byId(id) { return document.getElementById(`v4-${id}`); }
 function tag(name, text, className = '') {
   const el = document.createElement(name);
@@ -85,57 +159,67 @@ function tag(name, text, className = '') {
   return el;
 }
 
+// 同一套 24×24 手绘轮廓，沿用底栏文字和单位，不用系统 emoji。
+const icons = {
+  fuel: '<path fill="#e68a53" d="M5 7L9 3H18L21 7V21H4V8Z"/><path d="M9 7h7V5H11ZM8 11l9 7m0-7-9 7M4 4l3 2"/>',
+  food: '<path fill="#dc9e55" d="M3 15Q6 3 15 4Q23 4 21 12Q17 20 8 20Q2 20 3 15Z"/><path d="M7 9l3 4m1-7 3 4m1-6 3 4"/>',
+  water: '<path fill="#44abc9" d="M12 2Q4 12 5 15A7.2 7.2 0 0 0 19 15Q20 12 12 2Z"/><path d="M8 14q0 3 3 4"/>',
+  ice: '<path fill="#87cddd" d="M3 7L12 3 21 7V17L12 21 3 17Z"/><path d="M3 7l9 4 9-4M12 11v10M6 14v-3"/>',
+  bait: '<path d="M16 6v9a6 6 0 0 1-12 0v-4l4 4"/><circle cx="16" cy="4" r="2"/><path stroke="#ee9866" stroke-width="3.5" d="M11 9q1-3 5 0t3 4q-1 2-5 0"/>',
+  medicine: '<rect x="3" y="7" width="18" height="14" rx="3" fill="#c25e47"/><path d="M8 7V4H16V7M12 10v8M8 14h8" stroke-width="2.5"/>',
+  parts: '<path fill="#b4c3bf" d="M20 8a6 6 0 0 1-7 5L6 21Q2 22 3 17L11 10A6 6 0 0 1 17 3L14 7 17 10Z"/>',
+  hold: '<path fill="#50a999" d="M3 12Q9 3 17 10L22 7 21 17 17 14Q9 21 3 12Z"/><path d="M10 8q4 4 0 8"/><circle cx="7" cy="12" r="1" fill="#153540"/>',
+  wish: '<path fill="#dc955b" d="M8 21L2 10Q2 4 8 5Q12 0 16 5Q22 4 22 10L16 21Z"/><path d="M8 5l3 14M16 5l-3 14M3 9l6 10M21 9l-6 10M8 18h8"/>',
+};
+const setText = (el,text) => { if (el.textContent !== text) el.textContent = text; };
+
 export function mountInterface(actions) {
   document.body.className = 'follow-mode';
   document.body.innerHTML = `
     <main class="follow-game" aria-label="海岛惊鱼 · 远洋生涯">
       <canvas id="v4-canvas" tabindex="0" aria-label="机帆船驾驶区"></canvas>
-      <header class="follow-brand"><span>海岛惊鱼</span><small>远洋生涯 · 试玩</small>      </header>
-      <svg id="v4-tape" class="follow-tape" viewBox="0 0 420 34" aria-hidden="true"><g id="v4-tape-scroll"></g><path d="M210 2 L204 12 L210 9 L216 12 Z" fill="#f0b14e"/></svg>
-      <section class="follow-compass" aria-label="罗盘"><svg id="v4-dial" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#10333f"/><circle cx="22" cy="22" r="19.5" fill="none" stroke="#d9a44a" stroke-width="1"/><g stroke="rgba(227,178,92,.7)" stroke-width="1"><line x1="22" y1="2.5" x2="22" y2="6"/><line x1="41.5" y1="22" x2="38" y2="22"/><line x1="22" y1="41.5" x2="22" y2="38"/><line x1="2.5" y1="22" x2="6" y2="22"/></g><g fill="#e3b25c" font-size="5" text-anchor="middle"><text x="22" y="10.5">N</text><text x="34.5" y="23.8">E</text><text x="22" y="37.5">S</text><text x="9.5" y="23.8">W</text></g><g id="v4-dial-needle"><path d="M22 6.5 L24.8 22 L19.2 22 Z" fill="#f0b14e"/><path d="M22 37.5 L24.8 22 L19.2 22 Z" fill="#f7dfae"/><circle cx="22" cy="22" r="2.2" fill="#d9a44a"/></g></svg><strong id="v4-heading">北 000°</strong><span id="v4-helm"></span></section>
-      <svg id="v4-mini" class="follow-chart-mini" viewBox="-600 -600 1200 1200" aria-hidden="true"><clipPath id="v4-mini-clip"><circle r="590"/></clipPath><circle r="590" fill="#10333f"/><g clip-path="url(#v4-mini-clip)"><circle r="300" fill="none" stroke="rgba(227,178,92,.25)"/><g id="v4-mini-islands"></g><g id="v4-mini-boat"><path d="M-14 10 L14 10 L0 -16 Z" fill="#f0b14e" stroke="#7a4b16" stroke-width=".5"/><circle r="3" fill="#f0b14e"/></g></g><text x="0" y="-560" text-anchor="middle" fill="#e3b25c" font-size="60">北</text></svg>
-      <section class="follow-weather" aria-label="航况"><strong id="v4-clock">正在装船</strong><span id="v4-weather"></span></section>
-      <div id="v4-speed" class="follow-speed" aria-hidden="true"><span class="follow-speed-label">航速</span><div class="follow-speed-bar"><i id="v4-speed-fill"></i></div><span id="v4-speed-text">0.0 格/秒</span></div>
+      <header class="follow-brand" aria-label="母港方向，相对船首">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#123b49" stroke="#e9bd73"/>
+          <circle cx="24" cy="24" r="19" stroke="#c4d9d6" stroke-dasharray="1 4" fill="none"/>
+          <g id="v4-home-arrow"><path d="M24 6L33 35 24 30 15 35Z" fill="#ffcf6b"/><path d="M24 6V30L33 35Z" fill="#df8b36"/></g></svg>
+        <div><strong id="v4-home"></strong><div id="v4-course"></div></div>
+      </header>
+      <section class="follow-compass" aria-label="船首航向与操船状态">
+        <svg id="v4-tape" class="follow-tape" viewBox="0 0 432 48" aria-hidden="true">
+          <g id="v4-tape-scroll"></g><path d="M208 1H224L216 13Z" fill="#ffd173" stroke="#925323"/>
+          <g id="v4-lights"></g></svg>
+        <div><strong id="v4-heading"></strong><span id="v4-helm"></span></div>
+      </section>
+      <section class="follow-weather" aria-label="航况">
+        <div><strong id="v4-clock"></strong><span id="v4-climate"></span></div>
+        <div id="v4-weather"></div><div><span id="v4-condition"></span><span id="v4-wallet"></span></div>
+      </section>
       <div id="v4-markers" class="follow-markers" aria-hidden="true"></div>
       <section class="follow-guide" aria-label="方向与操作">
-        <div id="v4-course"></div><button id="v4-prompt" type="button" hidden></button>
-        <div id="v4-rod" hidden></div><p id="v4-notice" role="status" aria-live="polite"></p>
+        <button id="v4-prompt" type="button" hidden></button><div id="v4-rod" hidden></div>
       </section>
-      <footer class="follow-footer"><div id="v4-stock" class="follow-stocks" aria-label="船上库存"></div>
-        <div class="follow-controls"><span>W/S 车钟 · A/D 舵 · X 空挡 · R 帆 · F 定向舵 · E 交互 · 空格 收线</span><div>
-        <button id="v4-chart" type="button">海图 <kbd>M</kbd></button><button id="v4-menu" type="button">菜单 <kbd>Esc</kbd></button></div></div>
+      <section class="follow-alerts" role="status" aria-live="polite"><p id="v4-warning"></p><p id="v4-notice"></p></section>
+      <footer class="follow-footer">
+        <button id="v4-chart" type="button">海图 <kbd>M</kbd></button>
+        <div id="v4-stock" class="follow-stocks" aria-label="船上库存"></div>
+        <button id="v4-menu" type="button">菜单 <kbd>Esc</kbd></button>
       </footer>
       <dialog id="v4-dialog" aria-labelledby="v4-dialog-title"><div class="follow-sheet"><header><h1 id="v4-dialog-title"></h1><button id="v4-close" type="button" aria-label="关闭">关闭</button></header><div id="v4-sheet-content"></div><p id="v4-sheet-status" role="status" aria-live="polite"></p></div></dialog>
       <div id="v4-loading" class="follow-loading" role="status">正在加载海图和存档</div>
     </main>`;
-  // 罗盘带刻度与小地图岛点只在挂载时生成一次；每帧只动 transform/描边。
-  // 刻度覆盖 -45°..405°（换算 5px/度，视窗 420px 即 ±42°），heading 任意值都不露边。
-  const NS = 'http://www.w3.org/2000/svg';
+  // 三圈连续刻度覆盖接缝。滚动时只平移，不对归一化角度做 CSS 补间。
   const tape = byId('tape-scroll');
-  for (let deg = -45; deg <= 405; deg += 15) {
-    const norm = ((deg % 360) + 360) % 360, major = norm % 45 === 0, x = deg * 5;
-    const tick = document.createElementNS(NS, 'line');
-    tick.setAttribute('x1', x); tick.setAttribute('y1', major ? 6 : 8);
-    tick.setAttribute('x2', x); tick.setAttribute('y2', major ? 16 : 14);
-    tick.setAttribute('stroke', 'rgba(227,178,92,.55)'); tick.setAttribute('stroke-width', '1');
-    tape.append(tick);
-    if (major) {
-      const main = norm % 90 === 0, label = document.createElementNS(NS, 'text');
-      label.setAttribute('x', x); label.setAttribute('y', 28); label.setAttribute('text-anchor', 'middle');
-      label.setAttribute('font-size', main ? 11 : 8); label.setAttribute('fill', main ? '#e3b25c' : '#a8c6bf');
-      label.textContent = compass[norm / 45];
-      tape.append(label);
-    }
+  const labels = ['N','NE','E','SE','S','SW','W','NW'];
+  const marks = [];
+  for (let a=-360; a<=720; a+=5) {
+    const x = a * 1.2;
+    marks.push(`<path d="M${x} 2v${a%45===0 ? 10 : a%15===0 ? 7 : 4}" stroke="${a%45===0 ? '#ffd588' : '#8cb0b6'}"/>`);
+    if (a%45===0) marks.push(`<text x="${x}" y="28" text-anchor="middle" class="${a%90===0 ? 'major' : ''}">${labels[(a/45+8)%8]}</text>`);
   }
-  const miniDots = WORLD.islands.map(i => {
-    const dot = document.createElementNS(NS, 'circle');
-    dot.setAttribute('r', '32'); dot.setAttribute('fill', '#4c8f5c'); dot.setAttribute('stroke-width', '14');
-    byId('mini-islands').append(dot);
-    return [i, dot];
-  });
+  tape.innerHTML = marks.join('');
   const canvas = byId('canvas'), dialog = byId('dialog'), stock = byId('stock');
   const notice = byId('notice');
-  let page = null, message = '', memo = '';
+  let page = null, message = '', noticeTimer;
   const shopPreferences = { key: 'fuel', quantities: Object.create(null), busy: false };
   const line = text => tag('p', text);
   const button = (text, run, disabled = false, featured = false) => {
@@ -171,7 +255,7 @@ export function mountInterface(actions) {
       const gift = GIFTS[id];
       if (s.friends.includes(id)) nodes.push(line(`${name}的灯已经点亮了。夜里可沿它认方向。`));
       else if (gift) {
-        const display = Object.entries(gift).map(([k, v]) => k === 'kg' ? `鱼 ${v} 千克` : `${SUPPLIES[k].name} ${v}`).join('、');
+        const display = giftText(id);
         const lack = Object.entries(gift).map(([key, qty]) => [key, qty - (key === 'kg' ? s.catch.length * 8 : s.stocks[key])]).filter(([, qty]) => qty > 0);
         nodes.push(line(`建交要交齐：${display}。${lack.length ? '还缺 ' + lack.map(([k, v]) => `${k === 'kg' ? '鱼(千克)' : SUPPLIES[k].name} ${gauge(v)}`).join('、') : '物资已备齐。'}`));
         nodes.push(button('交付物资并点灯', () => actions.act({ type: 'befriend' }), false, true));
@@ -188,6 +272,7 @@ export function mountInterface(actions) {
       }
     }
     if (s.trips > 0 || preserved) nodes.push(line(`金币 ${gauge(s.wallet)} · 欠款 ${gauge(s.debt)}`));
+    if (s.health.some(h => h < RULES.fitHealth)) nodes.push(button('船员伤病 · 用药', () => actions.act({type:'treat'}), !canTreat(s)));
     const bareHome = id === 'home' && !s.homeTurn && (s.stocks.fuel < 1 || s.stocks.bait < 1);
     nodes.push(button(id === 'home' ? '出港' : '继续航行', () => actions.act({ type: 'depart' }), id === 'home' && (!!s.homeTurn || bareHome), !bareHome));
     return nodes;
@@ -208,6 +293,7 @@ export function mountInterface(actions) {
   function show(s) {
     if (!page) return;
     dialog.dataset.page = page;
+    dialog.dataset.berth = s.docked ?? '';
     const settings = page === 'menu' || page === 'rescue';
     const active = document.activeElement?.textContent;
     const activeKey = document.activeElement?.dataset.supplyFocus ?? shopPreferences.restoreFocus;
@@ -227,11 +313,12 @@ export function mountInterface(actions) {
         const back = tag('a', '返回试玩入口'); back.href = '/?view=follow';
         nodes = [line(actions.blocked() ? '当前窗口暂停，未确认的操作没有覆盖现有存档。' : '船与时间均已暂停。关闭后继续。'),
           line(actions.lastSaved() ? `最近保存：${new Date(actions.lastSaved()).toLocaleTimeString('zh-CN')}` : '本页尚无新写入。')];
+        nodes.push(line('W/S 换档 · A/D 打舵 · X 空挡 · R 帆 · F 定向舵 · E 交互 · 空格收线 · H 用药 · M 海图'));
         if (!actions.blocked()) nodes.push(button('继续', close, actions.pending(), true), button('呼叫救援', () => open('rescue'), !s.trip || actions.pending()));
         nodes.push(button('重新读取存档', () => location.reload()), back);
         break;
       }
-      case 'rescue': nodes = [line(`拖返母港需 125 金币，现金不足记账。按渔获重量的 45% 一次结算，预计鱼款 ${money(settlementQuote(s, RULES.rescueShare))}；心愿物保留。`),
+      case 'rescue': nodes = [line(`拖返母港需 ${money(RULES.rescueCents)}，现金不足记账。渔获损失 ${Math.round((1-RULES.rescueShare)*100)}%（${gauge(s.catch.length*RULES.fishKg*(1-RULES.rescueShare))} 千克），保留 ${RULES.rescueShare*100}% 一次结算，预计鱼款 ${money(settlementQuote(s, RULES.rescueShare))}；心愿物保留。`),
         button('确认呼救', () => actions.act({ type: 'rescue' }), false, true), button('取消呼救', () => open('menu'))]; break;
     }
     if (actions.pending() && settings) nodes.push(button('重试保存', actions.retry));
@@ -263,92 +350,96 @@ export function mountInterface(actions) {
   byId('menu').onclick = () => open('menu');
   byId('chart').onclick = () => open('chart');
   const prompt = byId('prompt'); prompt.onclick = actions.interact;
-  const bins = Object.entries(SUPPLIES).map(([key, item]) => {
+  function bin(key, name) {
     const el = key === 'medicine' ? button('', () => actions.act({ type: 'treat' })) : tag('span', '');
-    el.className = 'follow-bin'; el.title = item.name;
-    stock.append(el); return [key, el];
-  });
-  const hold = tag('span', '', 'follow-bin'), token = tag('span', '', 'follow-bin'); stock.append(hold, token);
+    el.className = 'follow-bin'; el.dataset.item = key; el.title = name;
+    el.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#ffebc0" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg><span>${name}</span><b></b>`;
+    stock.append(el); return el;
+  }
+  const bins = Object.entries(SUPPLIES).map(([key,item]) => [key,bin(key,item.name)]);
+  const hold = bin('hold','鱼舱'), token = bin('wish','心愿物');
+  const dots = new Map();
+  let lastHeading;
+  function navigate(s) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const {heading,home,markers} = navigationFor(s,w,h);
+    setText(byId('heading'),`${compassPoint(heading)} ${headingText(heading)}`);
+    lastHeading = continuousHeading(lastHeading ?? heading,heading);
+    if (lastHeading < -180 || lastHeading > 540) lastHeading = heading;
+    tape.setAttribute('transform',`translate(${216-lastHeading*1.2} 0)`);
+    byId('home-arrow').setAttribute('transform',`rotate(${home.relative} 24 24)`);
+    setText(byId('home'),`母港 ${headingText(home.angle)} · ${Math.round(home.distance)} 格`);
+    setText(byId('helm'),helmText(s.boat));
+    for (const [id,{edge,mark}] of dots) if (!markers.some(m=>m.id===id)) {
+      edge.remove(); mark.remove(); dots.delete(id);
+    }
+    const used = [], ticks = [];
+    for (const {id,screen,relative,name,angle} of markers) {
+      if (!dots.has(id)) {
+        const edge = tag('span',name,'follow-light'); edge.dataset.tower = id;
+        edge.prepend(tag('i','')); byId('markers').append(edge);
+        const mark = document.createElementNS('http://www.w3.org/2000/svg','g');
+        mark.dataset.tower = id;
+        mark.innerHTML = `<title>${name}灯塔</title><path d="M-4 6L-2-3 0-5 2-3 4 6Z M-7-3H-4M4-3H7M0-6V-8" stroke="currentColor" fill="currentColor"/>`;
+        byId('lights').append(mark); dots.set(id,{edge,mark});
+      }
+      const {edge,mark} = dots.get(id);
+      const spot=edgePosition(screen,w,h,used);
+      used.push(spot); edge.style.left=`${spot.x}px`; edge.style.top=`${spot.y}px`;
+      edge.firstChild.style.transform=`rotate(${Math.atan2(-screen.y*h,screen.x*w)}rad)`;
+      const tx = Math.max(9,Math.min(423,216+relative*1.2));
+      const slot = [0,16,-16,32,-32].map(d=>tx+d).find(v=>v>=9 && v<=423 && ticks.every(t=>Math.abs(t-v)>=15)) ?? tx;
+      ticks.push(slot);
+      mark.setAttribute('transform',`translate(${slot} 39)`);
+      setText(mark.firstChild,`${name}灯塔 ${headingText(angle)}`);
+    }
+  }
 
   function hud(s, env) {
     const hour = Math.floor(s.clock % 24), minute = Math.floor((s.clock - Math.floor(s.clock)) * 60);
     byId('clock').textContent = `第 ${Math.floor(s.clock / 24) + 1} 天 · ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-    const hint = env.forecast?.kind === 'storm' ? ` · 风暴约 ${gauge(env.forecast.at - s.clock)} 小时后` : '';
-    byId('weather').textContent = `${climateText[env.kind]}${hint} · 来风 ${cardinal(env.windFrom)} · 船况 ${gauge(s.condition)} · ${gauge(s.wallet)} 金币`;
-    byId('heading').textContent = `${cardinal(s.boat.heading)} ${headingText(s.boat.heading)}`;
-    byId('dial-needle')?.setAttribute('transform', `rotate(${(s.boat.heading ?? 0) * 180 / Math.PI} 22 22)`);
-    // 罗盘带 / 小地图船针与表盘针同一口径：heading 弧度 → 角度，北上为 0。
-    const headingDeg = ((s.boat.heading ?? 0) * 180 / Math.PI + 360) % 360;
-    byId('tape-scroll')?.setAttribute('transform', `translate(${210 - headingDeg * 5} 0)`);
-    byId('mini-boat')?.setAttribute('transform', `rotate(${(s.boat.heading ?? 0) * 180 / Math.PI})`);
-    for (const [i, dot] of miniDots) {
-      const known = islandChartStatus(s, i);
-      dot.setAttribute('visibility', known ? 'visible' : 'hidden');
-      if (!known) continue;
-      dot.setAttribute('transform', `translate(${i.x - s.boat.x} ${s.boat.z - i.z})`);
-      dot.setAttribute('fill', known === 'official' ? '#4c8f5c' : '#829397');
-      dot.setAttribute('stroke', known === 'official' ? '#f0b14e' : '#bbc9c7');
-    }
-    const spd = Math.max(0, s.boat.actualSpeed ?? 0), fill = byId('speed-fill');
-    if (fill) fill.style.width = Math.min(100, spd / 8 * 100) + '%';
-    byId('speed-text').textContent = gauge(spd) + ' 格/秒';
-    byId('helm').textContent = `${gearLabel[s.boat.gear + 1]} · ${gauge(s.boat.actualSpeed)} 格/秒 · ${s.boat.sail ? '张帆' : '收帆'} · 定向${s.boat.pilot != null ? '开' : '关'}`;
-    const goal = island(currentWish(s)?.at), carried = s.wish.taken, home = WORLD.islands[0];
-    const homeA = bearing(s.boat, home);
-    const known = s.visited.includes(goal?.id);
-    const next = !carried && goal && !s.docked ? ` · ${known ? goal.name : '心愿线索'} ${cardinal(bearing(s.boat, goal))}` : '';
-    byId('course').textContent = s.docked ? `${island(s.docked)?.name ?? '港口'} · 已靠泊` : `母港 ${cardinal(homeA)} ${headingText(homeA)} · ${gauge(Math.round(Math.hypot(s.boat.x-home.x, s.boat.z-home.z)))} 格${next}`;
-    const markers = WORLD.islands.filter(i => !s.docked && (i.id === 'home' || s.friends.includes(i.id)))
-      .map(i => ({ island: i, pos: getCareerLighthousePosition(i) }))
-      .filter(({ pos }) => Math.hypot(s.boat.x - pos.x, s.boat.z - pos.z) <= 600)
-      .map(({ island, pos }) => [island, actions.beaconOnScreen(pos)])
-      .filter(([, p]) => Math.abs(p.x) > 1 || Math.abs(p.y) > 1);
-    const sides = markers.map(([i, p]) => [i, Math.abs(p.x) >= Math.abs(p.y) ? p.x < 0 ? 'left' : 'right' : p.y > 0 ? 'top' : 'bottom']);
-    const markersKey = sides.map(([i, side]) => `${i.id}-${side}`).join(',');
-    if (byId('markers').dataset.show !== markersKey) {
-      byId('markers').dataset.show = markersKey;
-      const edges = [];
-      for (const edge of ['left', 'right', 'top', 'bottom']) {
-        const labels = sides.filter(([, side]) => side === edge);
-        if (!labels.length) continue;
-        const group = tag('div', '', `to-${edge}`);
-        group.append(...labels.map(([i]) => tag('span', `${{ left: '‹', right: '›', top: '↑', bottom: '↓' }[edge]} ◆ ${i.name}`)));
-        edges.push(group);
-      }
-      byId('markers').replaceChildren(...edges);
-    }
+    const hint = env.forecast?.kind === 'storm' ? ` · ${gauge(env.forecast.at - s.clock)} 小时后风暴` : '';
+    setText(byId('climate'),climateText[env.kind]);
+    byId('clock').classList.toggle('dusk',hour>=17 && hour<20);
+    setText(byId('weather'),`来风 ${compassPoint(degrees(env.windFrom))}${hint}`);
+    byId('weather').style.setProperty('--wind',`${env.windFrom}rad`);
+    setText(byId('condition'),`船况 ${gauge(s.condition)}`);
+    setText(byId('wallet'),`${s.wallet.toLocaleString('zh-CN')} 金币`);
+    const goal = island(currentWish(s)?.at), carried = s.wish.taken;
+    setText(byId('course'),s.docked ? '已靠泊' : !carried && goal
+      ? `心愿线索 · ${compassPoint(degrees(bearing(s.boat,goal)))}` : '箭头相对船首');
+    setText(byId('warning'),warningsFor(s));
     for (const [key, el] of bins) {
-      el.textContent = `${SUPPLIES[key].name} ${gauge(s.stocks[key])}`;
-      const low = ['fuel','food','water'].includes(key) && s.stocks[key] < SUPPLIES[key].max * RULES.warningFrac;
-      el.classList.toggle('is-low', low); el.title = low ? `${SUPPLIES[key].name}余量低` : SUPPLIES[key].name;
-      if (key === 'medicine') el.disabled = !s.health.some(h => h < RULES.fitHealth) || s.stocks.medicine < 1;
+      setText(el.lastChild,gauge(s.stocks[key]));
+      const alert = ['fuel','food','water'].includes(key) && low(s,key);
+      el.classList.toggle('is-low',alert); el.title = SUPPLIES[key].name + (alert ? '余量低' : '');
+      if (key === 'medicine') el.disabled = !canTreat(s) || actions.pending() || !!actions.blocked();
     }
-    hold.textContent = `鱼舱 ${s.catch.length * 8}/${UPGRADES.hold.values[s.upgrades.hold]} 千克`;
-    token.textContent = carried ? `已取得${currentWish(s)?.name ?? '心愿物'}` : `心愿 ${currentWish(s)?.name ?? '已完成'}`;
-    const act = activityFor(s);
-    let text = '';
-    if (s.docked) text = 'E 打开靠泊窗口';
-    else if (act.dock) text = s.boat.actualSpeed > RULES.dockingSpeed ? '降至 1.5 格/秒后靠泊' : `E 靠泊 · ${act.dock.name}`;
-    else if (act.fish && !s.rod) text = s.boat.actualSpeed > RULES.fishingSpeed ? '降至 1 格/秒后抛竿' : `E 抛竿 · 今日剩 ${fishLeft(s, act.fish.id)} 条`;
-    else if (act.find) text = 'E 查看发现物';
-    else text = arrivalReminder(s);
+    setText(hold.lastChild,`${s.catch.length * RULES.fishKg}/${UPGRADES.hold.values[s.upgrades.hold]} 千克`);
+    setText(token.lastChild,`${carried ? '已取得' : ''}${currentWish(s)?.name ?? '已完成'}`);
+    const interaction = interactionFor(s);
+    let text = interaction.text;
     if (actions.blocked()) text = '按 Esc 打开菜单，重新读取存档';
     else if (actions.pending()) text = '按 Esc 打开菜单，重试保存';
-    prompt.hidden = !text; prompt.textContent = text;
-    prompt.disabled = !text.startsWith('E ');
+    prompt.hidden = !text || !!page; setText(prompt,text);
+    prompt.disabled = !interaction.action || !!actions.blocked() || actions.pending();
     const r = s.rod, rod = byId('rod');
     rod.hidden = !r;
     const lineText = r?.stage === 'waiting' ? '等鱼咬钩…' : r ? r.tension > FISH[r.species].danger - .09 ? '松手 · 拉力过高' : '按住空格收线' : '';
     if (r && !rod.firstChild) {
       const meter = document.createElement('progress'); meter.max = 1; meter.setAttribute('aria-label','鱼线拉力');
-      rod.append(tag('span',''), meter);
+      rod.append(tag('span',''), tag('span','拉力'), meter);
     }
-    if (r) { rod.firstChild.textContent = lineText; rod.lastChild.value = r.tension; }
+    if (r) { setText(rod.firstChild,lineText); rod.lastChild.value = r.tension; rod.classList.toggle('danger',lineText.includes('松手')); }
   }
 
-  return { canvas, hud, open, close, get page() { return page; }, refresh: show,
+  return { canvas, hud, navigate, open, close, get page() { return page; }, refresh: show,
     ready() { byId('loading').hidden = true; },
-    notify(text) { if (text !== memo) { memo = message = text; notice.textContent = text; byId('sheet-status').textContent = text; } },
+    notify(text) {
+      clearTimeout(noticeTimer);
+      message = text; notice.textContent = text; byId('sheet-status').textContent = text;
+      noticeTimer = setTimeout(() => { message = ''; notice.textContent = ''; }, 4200);
+    },
     error(text) { const loading = byId('loading'); loading.classList.add('is-error'); loading.replaceChildren(line(text), button('重试连接', () => location.reload()), button('返回主菜单', () => { location.href = '/'; })); },
     pauseHint(text) { canvas.setAttribute('aria-label', text); },
   };
