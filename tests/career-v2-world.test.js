@@ -53,3 +53,18 @@ test('母港三条线分别有固定 ID 的首次发现物和鱼点', async () =
     }
   }
 });
+
+test('岸线推出量与禁区判定一致：圈内给外法向和深度，圈外为空', async () => {
+  const { WORLD, isShoreHazard, shorePush } = await worldModule();
+  assert.equal(shorePush({ x: 600, z: 300 }), null);
+  for (const island of WORLD.islands) {
+    const center = shorePush(island);
+    assert.ok(center && center.depth > 10, `${island.id} 岛心在禁入圈内`);
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 16) {
+      const p = { x: island.x + Math.cos(a) * island.radius * 1.15, z: island.z + Math.sin(a) * island.radius * 1.15 };
+      const push = shorePush(p);
+      assert.equal(!!push, isShoreHazard(p), `${island.id} ${a.toFixed(2)}`);
+      if (push) assert.ok(push.depth > 0 && Math.abs(Math.hypot(push.nx, push.nz) - 1) < 1e-9);
+    }
+  }
+});

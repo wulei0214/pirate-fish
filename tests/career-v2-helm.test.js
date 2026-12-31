@@ -89,22 +89,53 @@ test('帧中途耗尽燃油时，余下时间按断机后的惯性计算', async
   near(next.z + 300, .349765625, 1e-8);
 });
 
-test('环礁回归：贴栈桥外缘时不让向内的水流抵消驶离栈桥的推进', async () => {
-  const { stepHelm } = await helmModule();
+test('环礁回归：贴栈桥外缘时不让向内的水流抵消驶离栈桥的推进，倒车沿圆头滑开', async () => {
+  const { stepHelm, touchesWorld } = await helmModule();
   // 冻结版 Day 7 作废试航，从隔离档读取的事发坐标和艏向。
   const s = boat({ x: 347.4210859937753, z: 151.83387624742838, heading: -.8591423078772804,
     gear: 1, contact: true, contactSeconds: 15.7584, fuel: 24.6847725, condition: 92.4994599 });
   const flow = { ...calm, flowX: .1482815741675228, flowZ: .11284780316100033 };
   let forward = s;
-  for (let i = 0; i < 120; i++) forward = stepHelm(forward, {}, flow, .05);
+  for (let i = 0; i < 120; i++) { forward = stepHelm(forward, {}, flow, .05); assert.equal(touchesWorld(forward), false); }
   assert.ok(Math.hypot(forward.x - s.x, forward.z - s.z) > 5, '前进一档必须能驶离');
   near(forward.condition, s.condition);
   assert.equal(forward.contact, false);
 
   let intoDock = { ...s, gear: -1 };
-  for (let i = 0; i < 120; i++) intoDock = stepHelm(intoDock, {}, flow, .05);
-  assert.equal(intoDock.contact, true);
-  // 倒车角度可以沿胶囊边缘移动一点，碰到栈桥仍须停下，不能从另一侧穿出。
-  near(intoDock.speed, 0);
-  assert.ok(Math.hypot(intoDock.x - s.x, intoDock.z - s.z) < 2.5);
+  for (let i = 0; i < 120; i++) { intoDock = stepHelm(intoDock, {}, flow, .05); assert.equal(touchesWorld(intoDock), false); }
+  // 倒车时船身沿栈桥圆头蹭到南侧（不再原地楔死）；任何一帧都不压进栈桥或岸线，船况不再掉。
+  assert.ok(intoDock.z < s.z - 5, '倒车应沿圆头滑到南侧');
+  near(intoDock.condition, s.condition);
+});
+
+test('栈桥圆头旁不再楔死：倒车或带舵前进都能滑出来', async () => {
+  const { stepHelm, touchesWorld } = await helmModule();
+  // 修复前的卡死姿态：九个档位、舵位组合 3 秒位移都是 0。
+  const wedged = boat({ x: 349, z: 150.5, heading: 105 * Math.PI / 180, gear: 2, contact: true, contactSeconds: 3 });
+  assert.equal(touchesWorld(wedged), false);
+  let back = { ...wedged, gear: -1 };
+  for (let i = 0; i < 90; i++) { back = stepHelm(back, {}, calm, .05); assert.equal(touchesWorld(back), false); }
+  assert.ok(Math.hypot(back.x - wedged.x, back.z - wedged.z) > 5, '倒车 4.5 秒应退出 5 格以上');
+  near(back.condition, wedged.condition);
+  let around = wedged;
+  for (let i = 0; i < 90; i++) { around = stepHelm(around, { rudder: 1 }, {}, .05); assert.equal(touchesWorld(around), false); }
+  assert.ok(Math.hypot(around.x - wedged.x, around.z - wedged.z) > 5, '带右舵前进 4.5 秒应绕过圆头');
+});
+
+test('正撞岸线仍按撞击处理：只扣一次船况并停下，不往岸里穿', async () => {
+  const { stepHelm, touchesWorld } = await helmModule();
+  // 从环礁正西朝岛心直开。
+  let s = boat({ x: 430, z: 151, heading: -Math.PI / 2, gear: 2, speed: 7, actualSpeed: 7, contactSeconds: 10 });
+  let hits = 0, hitAt = -1, after = 0;
+  for (let i = 0; i < 300; i++) {
+    const n = stepHelm(s, {}, calm, .02);
+    assert.equal(touchesWorld(n), false);
+    if (n.hit) { hits++; hitAt = i; }
+    if (hitAt >= 0) after += Math.hypot(n.x - s.x, n.z - s.z);
+    s = n;
+  }
+  assert.equal(hits, 1, '同一次接触只扣一次');
+  assert.ok(s.condition < 100 && s.condition >= 80, '撞岸应扣一次船况');
+  assert.equal(s.contact, true);
+  assert.ok(after < 1, '正撞后基本停在原地');
 });

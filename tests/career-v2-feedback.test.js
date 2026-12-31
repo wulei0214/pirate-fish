@@ -27,3 +27,17 @@ test('前方泊位按滑行距离提示；没到过的岛同样进入停船距�
   const sail = make(coral, 30, 7); sail.boat.sail = true;
   assert.equal(view.arrivalReminder(sail), '前方泊位 · 收帆 R，回空挡 X 提前减速');
 });
+
+test('补给窗口：讲清没去过的岛不显示里程，并给出当前油量纯机动的往返范围', () => {
+  const fresh = createVoyage(7);
+  const stocked = { ...fresh, stocks: { ...fresh.stocks, fuel: 30 }, visited: ['home', 'coral'] };
+  const notes = view.supplyNotes(stocked);
+  assert.ok(notes.some(t => t.includes('还没去过的岛不显示里程和油耗')), '还有没去过的岛时给说明');
+  assert.ok(notes.includes('当前燃油 30：纯机动来回最远能开到约 1400 格外的岛；风浪、绕路和张帆会改变实际耗油。'));
+  assert.equal(notes.some(t => /珊瑚环礁|岩脊岛|棕榈沙洲|约需/.test(t)), false, '说明里不点名任何岛，也不报某座岛的里程');
+  assert.ok(view.supplyNotes(fresh).includes('当前燃油 0：纯机动开不出海，先补油。'), '没油时给的是补油提示');
+  // 三座外岛都到过以后不再提示「还没去过」；15 油按约 93 格/油 折算约 700 格。
+  const all = { ...fresh, stocks: { ...fresh.stocks, fuel: 15 }, visited: ['home', 'coral', 'rock', 'sand'] };
+  assert.deepEqual(view.supplyNotes(all), ['当前燃油 15：纯机动来回最远能开到约 700 格外的岛；风浪、绕路和张帆会改变实际耗油。']);
+  assert.deepEqual(view.supplyNotes({ ...all, docked: 'coral' }), []);
+});

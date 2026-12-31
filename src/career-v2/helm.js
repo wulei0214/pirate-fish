@@ -1,5 +1,5 @@
 import { BOAT_BEAM, BOAT_LENGTH } from '../game/boat.js';
-import { insideWorld, isShoreHazard, WORLD } from './world.js';
+import { insideWorld, shorePush, WORLD, WORLD_BOUNDS } from './world.js';
 
 export const HOUR_SECONDS = 30;
 export const HELM = Object.freeze({
@@ -13,6 +13,9 @@ const turnAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 const approach = (x, target, change) => x + clamp(target - x, -change, change);
 const reefs = WORLD.sites.filter(s => s.kind === 'reef').map(s => ({ ...s, radius: HELM.reefRadius }));
 const pilotHazards = [...reefs, ...WORLD.islands.map(s => ({ x: s.x, z: s.z, radius: s.radius }))];
+const HULL_POINTS = [-BOAT_LENGTH / 2, 0, BOAT_LENGTH / 2];
+// 撞障后切向位移至少占本步位移的这一比例，才按「贴着障碍滑过去」处理；更小的按正面顶住、停船处理。
+const SLIDE_MIN = .12;
 
 export function shiftGear(gear, direction) { return clamp(gear + Math.sign(direction), -1, 2); }
 
@@ -37,21 +40,50 @@ function obstacleAhead(boat, hazards) {
   });
 }
 
-function overlapsDock({ x, z }) {
-  return WORLD.islands.some(({ dockBarrier: d }) => {
+// 船身取艏、中、艉三点。某点压在障碍里时，返回把它推出来的单位法向与压入深度；没压到则返回 null。
+function pointPush(p) {
+  let worst = null;
+  const mark = (nx, nz, depth) => { if (depth > 0 && (!worst || depth > worst.depth)) worst = { nx, nz, depth }; };
+  if (!insideWorld(p)) {
+    const margins = [p.x - WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX - p.x, p.z - WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ - p.z];
+    const i = margins.indexOf(Math.min(...margins));
+    mark([-1, 1, 0, 0][i], [0, 0, -1, 1][i], -margins[i]);
+  }
+  const shore = shorePush(p);
+  if (shore) mark(shore.nx, shore.nz, shore.depth);
+  for (const { dockBarrier: d } of WORLD.islands) {
     const vx = d.bx - d.ax, vz = d.bz - d.az;
-    const t = clamp(((x - d.ax) * vx + (z - d.az) * vz) / (vx * vx + vz * vz), 0, 1);
-    return Math.hypot(x - d.ax - vx * t, z - d.az - vz * t) <= d.halfWidth + .4;
-  });
+    const t = clamp(((p.x - d.ax) * vx + (p.z - d.az) * vz) / (vx * vx + vz * vz), 0, 1);
+    const cx = d.ax + vx * t, cz = d.az + vz * t, dist = Math.hypot(p.x - cx, p.z - cz), limit = d.halfWidth + .4;
+    if (dist <= limit) mark(dist > 1e-9 ? (p.x - cx) / dist : 0, dist > 1e-9 ? (p.z - cz) / dist : 1, limit - dist);
+  }
+  for (const reef of reefs) {
+    const dist = Math.hypot(p.x - reef.x, p.z - reef.z), limit = reef.radius + BOAT_BEAM / 2;
+    if (dist < limit) mark((p.x - reef.x) / (dist || 1), (p.z - reef.z) / (dist || 1), limit - dist);
+  }
+  return worst;
 }
 
-function touchesWorld(boat) {
-  for (const offset of [-BOAT_LENGTH / 2, 0, BOAT_LENGTH / 2]) {
-    const p = { x: boat.x + offset * Math.sin(boat.heading), z: boat.z + offset * Math.cos(boat.heading) };
-    if (!insideWorld(p) || isShoreHazard(p) || overlapsDock(p)
-      || reefs.some(reef => Math.hypot(reef.x - p.x, reef.z - p.z) < reef.radius + BOAT_BEAM / 2)) return true;
+export function touchesWorld(boat) {
+  return HULL_POINTS.some(offset => pointPush({
+    x: boat.x + offset * Math.sin(boat.heading), z: boat.z + offset * Math.cos(boat.heading) }) !== null);
+}
+
+// 撞障后的滑动：从候选位置出发，反复把压得最深的船身点沿法向推出障碍，去掉指向障碍的那部分位移，
+// 留下沿着障碍边缘的切向位移。推几轮仍压着障碍就返回 null（这时按正面顶住处理）。
+function slideAlong(boat, rounds = 5) {
+  let x = boat.x, z = boat.z;
+  for (let round = 0; round < rounds; round++) {
+    let worst = null;
+    for (const offset of HULL_POINTS) {
+      const push = pointPush({ x: x + offset * Math.sin(boat.heading), z: z + offset * Math.cos(boat.heading) });
+      if (push && (!worst || push.depth > worst.depth)) worst = push;
+    }
+    if (!worst) return { x, z };
+    x += worst.nx * (worst.depth + 1e-6);
+    z += worst.nz * (worst.depth + 1e-6);
   }
-  return false;
+  return touchesWorld({ x, z, heading: boat.heading }) ? null : { x, z };
 }
 
 export function stepHelm(boat, { rudder = 0 } = {}, env = {}, dt, { hazards = pilotHazards } = {}) {
@@ -80,25 +112,24 @@ function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate) {
   const reverse = meanSpeed < 0;
   const heading = turnAngle(boat.heading + (steer * HELM.turnRate * (reverse ? -.35 : 1) - (reverse ? .04 : 0)) * authority * dt);
   const midpoint = boat.heading + turnAngle(heading - boat.heading) / 2, pivot = BOAT_LENGTH / 6;
-  const propelledX = boat.x + Math.sin(midpoint) * meanSpeed * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
-  const propelledZ = boat.z + Math.cos(midpoint) * meanSpeed * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));
-  const x = propelledX + (env.flowX ?? 0) * dt, z = propelledZ + (env.flowZ ?? 0) * dt;
+  const x = boat.x + Math.sin(midpoint) * meanSpeed * dt + (env.flowX ?? 0) * dt + pivot * (Math.sin(boat.heading) - Math.sin(heading));
+  const z = boat.z + Math.cos(midpoint) * meanSpeed * dt + (env.flowZ ?? 0) * dt + pivot * (Math.cos(boat.heading) - Math.cos(heading));
   const next = { ...boat, x, z, heading, speed, pilot,
     fuel: Math.max(0, boat.fuel - fuelRate * dt / HOUR_SECONDS), actualSpeed: Math.hypot(x - boat.x, z - boat.z) / dt,
     pilotReleased: boat.pilot != null && pilot == null };
-  if (touchesWorld(next)) {
-    const time = (boat.contactSeconds ?? 2);
-    if (boat.contact && (x !== propelledX || z !== propelledZ) && (propelledX !== boat.x || propelledZ !== boat.z)) {
-      // 贴障后先排除把船压向障碍的水流；只有操船本身能通过同一碰撞检查才让船动。
-      const away = { ...next, x: propelledX, z: propelledZ };
-      if (!touchesWorld(away)) return { ...away, actualSpeed: Math.hypot(away.x - boat.x, away.z - boat.z) / dt,
-        contact: true, contactSeconds: time + dt, hit: false };
-    }
-    const damaging = next.actualSpeed > 3 && !boat.contact && time >= 2;
-    return { ...next, x: boat.x, z: boat.z, heading: boat.heading, actualSpeed: 0, speed: 0, contact: true,
-      contactSeconds: damaging ? 0 : time + dt,
-      condition: damaging ? Math.max(0, boat.condition - clamp(5 + (next.actualSpeed - 3) * 2, 5, 15) * (boat.damageFactor ?? 1)) : boat.condition,
-      hit: damaging };
+  if (!touchesWorld(next)) return { ...next, contact: false, contactSeconds: (boat.contactSeconds ?? 2) + dt, hit: false };
+  const time = (boat.contactSeconds ?? 2);
+  const damaging = next.actualSpeed > 3 && !boat.contact && time >= 2;
+  const condition = damaging ? Math.max(0, boat.condition - clamp(5 + (next.actualSpeed - 3) * 2, 5, 15) * (boat.damageFactor ?? 1)) : boat.condition;
+  // 撞障分两种结果：还留有切向位移的，沿障碍边缘滑过去（船况仍按撞击规则只扣一次）；
+  // 正面顶住、推完几乎没动的，按原来的停住处理：船速清零，位置与艏向不动，等玩家倒车或打舵走开。
+  const slid = slideAlong(next);
+  const moved = slid ? Math.hypot(slid.x - boat.x, slid.z - boat.z) : 0;
+  // 只看操船自己这一步的位移（水流不算）：顶住时推进分量很小，切向只要还留下一点就让它滑。
+  if (slid && moved > Math.abs(meanSpeed) * dt * SLIDE_MIN) {
+    return { ...next, x: slid.x, z: slid.z, actualSpeed: moved / dt, contact: true, hit: damaging,
+      contactSeconds: damaging ? 0 : time + dt, condition };
   }
-  return { ...next, contact: false, contactSeconds: (boat.contactSeconds ?? 2) + dt, hit: false };
+  return { ...next, x: boat.x, z: boat.z, heading: boat.heading, actualSpeed: 0, speed: 0, contact: true,
+    contactSeconds: damaging ? 0 : time + dt, condition, hit: damaging };
 }

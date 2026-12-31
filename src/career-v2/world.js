@@ -59,11 +59,25 @@ export function insideWorld({ x, z }) {
   return x >= WORLD_BOUNDS.minX && x <= WORLD_BOUNDS.maxX && z >= WORLD_BOUNDS.minZ && z <= WORLD_BOUNDS.maxZ;
 }
 
+export function shoreOutline(island, dx, dz) {
+  const angle = (Math.atan2(dz, dx) + 2 * Math.PI) % (2 * Math.PI);
+  return getIslandOutlineRadius(island.radius * ISLAND_SHORE.shoreOuter, island.seed, angle, island.type) + .4;
+}
+
 export function isShoreHazard({ x, z }) {
   return islands.some(island => {
     const dx = x - island.x, dz = z - island.z;
-    const angle = (Math.atan2(dz, dx) + 2 * Math.PI) % (2 * Math.PI);
-    return dx * dx + dz * dz <= (getIslandOutlineRadius(island.radius * ISLAND_SHORE.shoreOuter,
-      island.seed, angle, island.type) + .4) ** 2;
+    return dx * dx + dz * dz <= shoreOutline(island, dx, dz) ** 2;
   });
+}
+
+// 点落在岸线禁入圈里时，返回把它推出来的单位法向与压入深度（供操船做滑动碰撞用）。
+export function shorePush({ x, z }) {
+  let push = null;
+  for (const island of islands) {
+    const dx = x - island.x, dz = z - island.z, dist = Math.hypot(dx, dz);
+    const depth = shoreOutline(island, dx, dz) - dist;
+    if (depth > 0 && (!push || depth > push.depth)) push = { nx: dx / (dist || 1), nz: dz / (dist || 1), depth };
+  }
+  return push;
 }

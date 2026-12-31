@@ -1,4 +1,4 @@
-import { HELM } from './helm.js';
+import { driveFor, HELM, HOUR_SECONDS } from './helm.js';
 import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES, WISHES } from './rules-config.js';
 import { activityFor, currentWish, fishLeft, routeFuel, settlementQuote, standardQuote } from './voyage.js';
 import { WORLD } from './world.js';
@@ -61,6 +61,20 @@ export function arrivalReminder({ boat, docked }) {
     return ahead > 0 && ahead <= stop && across <= RULES.berthRange + 3;
   });
   return toward ? (boat.sail ? '前方泊位 · 收帆 R，回空挡 X 提前减速' : '前方泊位 · 按 X 回空挡，提前减速') : '';
+}
+
+// 补给窗口里关于「油够不够、没去过的岛怎么算」的说明。按任务单 §4：只给已到过（已靠岸或已建交）岛屿的里程，
+// 不泄露没到过的岛的位置与里程；所以这里只讲规则，以及当前油量纯机动最远能开到多远再开回来。
+export function supplyNotes(s) {
+  if (s.docked !== 'home') return [];
+  const unvisited = WORLD.islands.slice(1).some(i => routeFuel(s, i.id) === null);
+  const { speed, fuelRate } = driveFor({ heading: 0, gear: 2, sail: false, fuel: 1 });
+  const reach = Math.round(s.stocks.fuel * speed * HOUR_SECONDS / fuelRate / 2);
+  return [
+    ...(unvisited ? ['还没去过的岛不显示里程和油耗；到过一座后，这里会补上它的往返估算。'] : []),
+    s.stocks.fuel < 1 ? '当前燃油 0：纯机动开不出海，先补油。'
+      : `当前燃油 ${gauge(s.stocks.fuel)}：纯机动来回最远能开到约 ${reach} 格外的岛；风浪、绕路和张帆会改变实际耗油。`,
+  ];
 }
 
 function byId(id) { return document.getElementById(`v4-${id}`); }
@@ -141,7 +155,11 @@ export function mountInterface(actions) {
       nodes.push(line(wishes[s.wish.index] ?? (wish ? `小满：这次想要「${wish.name}」。` : '阿澜：你的礼物都收好了。想走就再出一趟海。')));
       if (s.homeTurn || s.catch.length) nodes.push(button(`结算渔获 · ${money(settlementQuote(s))}`, () => actions.act({ type: 'sell' }), s.homeTurn?.sold === true && !s.catch.length, true));
       if (s.wish.taken) nodes.push(button(`交给小满 · ${wish?.name ?? '礼物'}`, () => actions.act({ type: 'gift' }), s.homeTurn?.sold !== true, true));
-      if (s.homeTurn) nodes.push(button('休息至次日 06:00', () => actions.act({ type: 'sleep' }), !s.homeTurn.sold || s.wish.taken));
+      if (s.homeTurn) {
+        const canSleep = s.homeTurn.sold && !s.wish.taken;
+        nodes.push(button('休息至次日 06:00', () => actions.act({ type: 'sleep' }), !canSleep, canSleep));
+        if (canSleep) nodes.push(line('今天先歇下：休息到次日 06:00，明早再出港。'));
+      }
       if (!s.homeTurn) {
         nodes.push(line('阿澜：风向会变，留够回来的油。慢到 1 格/秒才好抛线，靠岸也要提前收速。'));
         const bare = s.stocks.fuel < 1 || s.stocks.bait < 1;
@@ -188,6 +206,7 @@ export function mountInterface(actions) {
         const estimate = routeFuel(s, i.id);
         if (estimate !== null) nodes.push(line(`${i.name}纯机动直航往返约需 ${gauge(estimate)} 油${estimate > s.stocks.fuel ? `，当前差约 ${gauge(estimate - s.stocks.fuel)}` : ''}；风浪与绕路另计。`));
       }
+      for (const note of supplyNotes(s)) nodes.push(line(note));
       nodes.push(button('修船', () => actions.act({ type: 'repair' }), s.condition >= 100),
         button('申请家庭保底', () => actions.act({ type: 'relief' })), button('返回家里', () => open('dock')));
     } else nodes.push(button('返回码头', () => open('dock')));
