@@ -1,4 +1,5 @@
-import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES } from './rules-config.js';
+import { HELM } from './helm.js';
+import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES, WISHES } from './rules-config.js';
 import { activityFor, currentWish, fishLeft, routeFuel, settlementQuote, standardQuote } from './voyage.js';
 import { WORLD } from './world.js';
 import { getCareerLighthousePosition } from './sea-view.js';
@@ -41,9 +42,25 @@ export const statusFor = r => ({
   'wave-refund': '浪太大，已收竿并退回一份饵。', 'pilot-released': '定向舵已解除，请接手驾驶。',
   collision: '撞上了岸或浅礁，船况下降。', dock: '已靠泊。按 E 打开靠泊窗口。',
   gift: '小满收到了礼物 · 获得 50 金币', befriend: '建交完成：灯塔点亮，新服务已开放。',
+  'take-wish': `已取得${WISHES[r?.wish]?.name ?? '心愿物'} · 回母港交给小满`,
   sell: `本趟渔获结算 ${money(r?.cents ?? 0)}`, rescue: `获救回家 · 保留渔获折售 ${money(r?.cents ?? 0)}`,
   sleep: '睡到次日 06:00。', discover: '已把新地点记入海图。',
 })[r?.kind] ?? '';
+
+// 这是减速提示，不扩大靠泊范围，也不给未发现的岛添加标记。
+export function arrivalReminder({ boat, docked, visited }) {
+  if (docked || boat.actualSpeed <= RULES.dockingSpeed || boat.speed <= 0) return '';
+  const stop = (boat.speed ** 2 - RULES.dockingSpeed ** 2) / (2 * HELM.idleDeceleration) + RULES.berthRange;
+  const sin = Math.sin(boat.heading), cos = Math.cos(boat.heading);
+  const toward = WORLD.islands.some(i => {
+    if (i.id !== 'home' && !visited.includes(i.id) && Math.hypot(i.x - boat.x, i.z - boat.z) > i.radius + 20) return false;
+    const dx = i.berth.x - boat.x, dz = i.berth.z - boat.z;
+    const across = Math.abs(dx * cos - dz * sin);
+    const ahead = dx * sin + dz * cos;
+    return ahead > 0 && ahead <= stop && across <= RULES.berthRange + 3;
+  });
+  return toward ? (boat.sail ? '前方泊位 · 收帆 R，回空挡 X 提前减速' : '前方泊位 · 按 X 回空挡，提前减速') : '';
+}
 
 function byId(id) { return document.getElementById(`v4-${id}`); }
 function tag(name, text, className = '') {
@@ -127,7 +144,7 @@ export function mountInterface(actions) {
       if (!s.homeTurn) {
         nodes.push(line('阿澜：风向会变，留够回来的油。慢到 1 格/秒才好抛线，靠岸也要提前收速。'));
         const bare = s.stocks.fuel < 1 || s.stocks.bait < 1;
-        if (bare) nodes.push(line('船上的燃油或鱼饵不足。出港前可以打开补给窗口。'));
+        if (bare) nodes.push(line('船上的燃油或鱼饵不足。先整备，再出港。'));
         nodes.push(button('开启补给与修船', () => open('supplies'), false, bare));
       }
     } else {
@@ -151,7 +168,8 @@ export function mountInterface(actions) {
       }
     }
     if (s.trips > 0 || preserved) nodes.push(line(`金币 ${gauge(s.wallet)} · 欠款 ${gauge(s.debt)}`));
-    nodes.push(button(id === 'home' ? '出港' : '继续航行', () => actions.act({ type: 'depart' }), id === 'home' && !!s.homeTurn, true));
+    const bareHome = id === 'home' && !s.homeTurn && (s.stocks.fuel < 1 || s.stocks.bait < 1);
+    nodes.push(button(id === 'home' ? '出港' : '继续航行', () => actions.act({ type: 'depart' }), id === 'home' && !!s.homeTurn, !bareHome));
     return nodes;
   }
   function supplyContent(s) {
@@ -268,6 +286,7 @@ export function mountInterface(actions) {
     else if (act.dock) text = s.boat.actualSpeed > RULES.dockingSpeed ? '降至 1.5 格/秒后靠泊' : `E 靠泊 · ${act.dock.name}`;
     else if (act.fish && !s.rod) text = s.boat.actualSpeed > RULES.fishingSpeed ? '降至 1 格/秒后抛竿' : `E 抛竿 · 今日剩 ${fishLeft(s, act.fish.id)} 条`;
     else if (act.find) text = 'E 查看发现物';
+    else text = arrivalReminder(s);
     if (actions.blocked()) text = '按 Esc 打开菜单，重新读取存档';
     else if (actions.pending()) text = '按 Esc 打开菜单，重试保存';
     prompt.hidden = !text; prompt.textContent = text;
