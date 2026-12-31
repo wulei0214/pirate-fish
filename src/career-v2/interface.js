@@ -48,12 +48,13 @@ export const statusFor = r => ({
 })[r?.kind] ?? '';
 
 // 这是减速提示，不扩大靠泊范围，也不给未发现的岛添加标记。
-export function arrivalReminder({ boat, docked, visited }) {
+// 没到过的岛也按同一把尺提示：只要以当前船速算出的停船距离内正对泊位，就提醒收油，
+// 不再要求先贴近岛心（原先离岛心半径+20 格才提示，7 格/秒时要到泊位前十来格才亮，刹不住）。
+export function arrivalReminder({ boat, docked }) {
   if (docked || boat.actualSpeed <= RULES.dockingSpeed || boat.speed <= 0) return '';
   const stop = (boat.speed ** 2 - RULES.dockingSpeed ** 2) / (2 * HELM.idleDeceleration) + RULES.berthRange;
   const sin = Math.sin(boat.heading), cos = Math.cos(boat.heading);
   const toward = WORLD.islands.some(i => {
-    if (i.id !== 'home' && !visited.includes(i.id) && Math.hypot(i.x - boat.x, i.z - boat.z) > i.radius + 20) return false;
     const dx = i.berth.x - boat.x, dz = i.berth.z - boat.z;
     const across = Math.abs(dx * cos - dz * sin);
     const ahead = dx * sin + dz * cos;
@@ -169,7 +170,7 @@ export function mountInterface(actions) {
     }
     if (s.trips > 0 || preserved) nodes.push(line(`金币 ${gauge(s.wallet)} · 欠款 ${gauge(s.debt)}`));
     const bareHome = id === 'home' && !s.homeTurn && (s.stocks.fuel < 1 || s.stocks.bait < 1);
-    nodes.push(button(id === 'home' ? '出港' : '继续航行', () => actions.act({ type: 'depart' }), id === 'home' && !!s.homeTurn, !bareHome));
+    nodes.push(button(id === 'home' ? '出港' : '继续航行', () => actions.act({ type: 'depart' }), id === 'home' && (!!s.homeTurn || bareHome), !bareHome));
     return nodes;
   }
   function supplyContent(s) {
