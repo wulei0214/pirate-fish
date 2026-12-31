@@ -83,7 +83,28 @@ export function getCareerLightState({ clock, friends = [], upgrades }) {
 
 // 同组波相同时驱动网格、法线和漂浮物；船身附近抑制大浪，避免整艘小船周期性吞没。
 const SWELLS = [[.24, .27, 1.75, .34], [-.47, .13, -1.25, .16], [.76, .51, 2.45, .075]];
+const SEA_HALF_SIZE = 220, SEA_SEGMENTS = 64;
+const meshSpacing = 2 * SEA_HALF_SIZE / SEA_SEGMENTS;
+const seaFocus = p => p * (.065 + .935 * Math.abs(p) / SEA_HALF_SIZE);
+// 陆地相交的三角面可能由岸外顶点插值；安全带至少覆盖最长网格对角线。
+const SHORE_MESH_PAD = Math.ceil(Math.SQRT2 * (SEA_HALF_SIZE - seaFocus(SEA_HALF_SIZE - meshSpacing)));
+const SHORE_WAVE_FADE = 18;
+const waveGuards = WORLD.islands.map(({x,z,radius,seed,type,dockBarrier}) => {
+  const shore = createIslandOutline(radius * ISLAND_SHORE.shoreOuter, seed, 48, type);
+  const green = createIslandOutline(radius * ISLAND_SHORE.shoreInner, seed + 1, 48, type);
+  const land = Math.max(...[...shore,...green].map(p => Math.hypot(p.x,p.z)));
+  const dock = Math.max(Math.hypot(dockBarrier.ax-x,dockBarrier.az-z), Math.hypot(dockBarrier.bx-x,dockBarrier.bz-z)) + dockBarrier.halfWidth;
+  return { x, z, radius: Math.max(land, dock) + 1 };
+});
 const WAVE_SHADER = /* glsl */`
+  uniform vec3 waveGuards[${waveGuards.length}];
+  float offshoreWave(vec2 p, float pad) {
+    float coastGap = 4400.;
+    for (int i = 0; i < ${waveGuards.length}; i++) {
+      coastGap = min(coastGap, distance(p, waveGuards[i].xy) - waveGuards[i].z);
+    }
+    return smoothstep(pad, pad + ${SHORE_WAVE_FADE}.0, coastGap);
+  }
   vec3 seaSurface(vec2 p, vec2 boat, float time, float wave) {
     vec3 surface = vec3(0.);
     ${SWELLS.map(([kx, kz, rate, amplitude], i) => /* glsl */`
@@ -99,7 +120,9 @@ export function sampleCareerSeaHeight(x, z, time, wave, boat) {
   const damp = .28 + .72 * t * t * (3 - 2 * t);
   let height = 0;
   for (const [kx, kz, rate, amplitude] of SWELLS) height += amplitude * Math.sin(kx * x + kz * z - rate * time);
-  return height * (.58 + wave * .21) * damp;
+  const coastGap = Math.min(...waveGuards.map(guard => Math.hypot(x-guard.x,z-guard.z) - guard.radius));
+  const offshore = clamp01((coastGap - SHORE_MESH_PAD) / SHORE_WAVE_FADE);
+  return height * (.58 + wave * .21) * damp * offshore * offshore * (3 - 2 * offshore);
 }
 
 const WAKE_COUNT = 9, WAKE_SECONDS = 2.2;
@@ -137,14 +160,15 @@ const WATER_VERTEX = /* glsl */`
   void main() {
     vec4 p = modelMatrix * vec4(position, 1.);
     world = p.xz;
-    p.y += seaSurface(world, boat, time, wave).x;
+    float waveLift = seaSurface(world, boat, time, wave).x;
     vec2 offset = world - boat;
     if (dot(offset, offset) < 18.) {
       float along = dot(offset, bow) * sign(motion);
       float side = abs(dot(offset, vec2(bow.y, -bow.x)));
       float bowFace = 1. - smoothstep(.12, .70, abs(along - (2.68 - .70 * side)));
-      p.y += .30 * abs(motion) * bowFace * (1. - smoothstep(.48, 2.1, side));
+      waveLift += .30 * abs(motion) * bowFace * (1. - smoothstep(.48, 2.1, side));
     }
+    p.y += waveLift * offshoreWave(world, ${SHORE_MESH_PAD}.0);
     gl_Position = projectionMatrix * viewMatrix * p;
   }
 `;
@@ -167,7 +191,7 @@ const WATER_FRAGMENT = /* glsl */`
       coast = min(coast, length(offset * vec2(1., shore[i].w)) - shore[i].z);
     }
     float shallows = 1. - smoothstep(0., 22., coast + 1.3 * sin(p.x * .21) * sin(p.y * .18));
-    vec3 surface = seaSurface(p, boat, time, wave);
+    vec3 surface = seaSurface(p, boat, time, wave) * mix(.24, 1., offshoreWave(p, 0.));
     float nearDetail = 1. - smoothstep(20., 64., distanceToBoat);
     float shortWave = sin(dot(p, vec2(1.45, -.72)) + time * 1.7 + 1.05 * sin(dot(p, vec2(.29, .42))));
     float broadCurrent = sin(dot(p, vec2(.044, -.031)) + 2. * sin(dot(p, vec2(.039, .055))));
@@ -237,6 +261,7 @@ function createSea(scene) {
     shallowColor: { value: new THREE.Color(SEA_SHALLOW) }, skyTint: { value: new THREE.Color('#dff2df') },
     time: { value: 0 }, wave: { value: 0 }, rain: { value: 0 }, darkness: { value: 0 }, lampRange: { value: 14 }, warmth: { value: 0 },
     duskColor: { value: new THREE.Color('#d0763c') },
+    waveGuards: { value: waveGuards.map(({x,z,radius}) => new THREE.Vector3(x,z,radius)) },
     shore: { value: WORLD.islands.map(island => new THREE.Vector4(island.x, island.z,
       island.radius * ISLAND_SHORE.shoreBeach * (island.type === 'port' ? .79 : .91), island.type === 'sand' ? 1.18 : 1)) },
     beacon: { value: WORLD.islands.map(island => {
@@ -245,11 +270,10 @@ function createSea(scene) {
     }) },
   };
   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: WATER_VERTEX, fragmentShader: WATER_FRAGMENT });
-  const geometry = new THREE.PlaneGeometry(440, 440, 64, 64);
+  const geometry = new THREE.PlaneGeometry(2 * SEA_HALF_SIZE, 2 * SEA_HALF_SIZE, SEA_SEGMENTS, SEA_SEGMENTS);
   const vertices = geometry.attributes.position;
   // 不另开一层水：网格中心密、外缘疏，单次绘制照顾水线和远海。
-  const focus = p => p * (.065 + .935 * Math.abs(p) / 220);
-  for (let i = 0; i < vertices.count; i++) vertices.setXY(i, focus(vertices.getX(i)), focus(vertices.getY(i)));
+  for (let i = 0; i < vertices.count; i++) vertices.setXY(i, seaFocus(vertices.getX(i)), seaFocus(vertices.getY(i)));
   const sea = new THREE.Mesh(geometry, material);
   sea.rotation.x = -Math.PI / 2;
   scene.add(sea);

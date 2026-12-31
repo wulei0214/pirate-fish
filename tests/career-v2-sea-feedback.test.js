@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as sea from '../src/career-v2/sea-view.js';
 import { RULES } from '../src/career-v2/rules-config.js';
 import { WORLD } from '../src/career-v2/world.js';
+import { createShoreGeometry } from '../src/game/island-terrain.js';
 
 const { sampleCareerSeaHeight, createCareerWake, isCareerFishSchoolVisible, getCareerBerthFloatPositions } = sea;
 
@@ -19,6 +20,24 @@ test('可见海面起伏随时间变化，船边保留较平缓的实际吃水�
   assert.ok(spread(offshore) > .45);
   assert.ok(spread(waterline) > .04 && spread(waterline) < .32);
   assert.ok(spread(times.map(t => sampleCareerSeaHeight(81, 58, t, 4, boat))) > spread(offshore));
+});
+
+test('晴天和风暴的浪峰均不盖过四座岛的干沙滩或港口栈桥', () => {
+  for (const island of WORLD.islands) {
+    const { x, z, radius, seed, type, berth, dockBarrier } = island;
+    const shore = createShoreGeometry(radius, seed, type, type);
+    const p = shore.attributes.position;
+    const dryPoints = [{ x, z, height: .04 },
+      { x: dockBarrier.ax, z: dockBarrier.az, height: .47 }, { x: dockBarrier.bx, z: dockBarrier.bz, height: .47 }];
+    for (let i = 0; i < p.count; i++) {
+      if (p.getY(i) > 0) dryPoints.push({ x: x + p.getX(i), z: z + p.getZ(i), height: p.getY(i) });
+    }
+    shore.dispose();
+    for (const {x, z, height} of dryPoints) for (const wave of [.6,4.6]) for (let it=0; it<64; it++) {
+      const y = sampleCareerSeaHeight(x,z,180+it*.137,wave,berth);
+      assert.ok(y <= height, `${island.id} ${x.toFixed(1)},${z.toFixed(1)} 水面 ${y.toFixed(3)} > 地面 ${height.toFixed(3)}`);
+    }
+  }
 });
 
 test('尾迹留在旧世界坐标，转舵后不随船转动，到时消散且读档跳转不残留', () => {
