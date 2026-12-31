@@ -114,7 +114,11 @@ async function navigate(dest, { passage = false } = {}) {
 async function buyAndDepart() {
   await page.getByRole('button', { name: '开启补给与修船' }).click();
   await page.getByRole('button', { name: /补到标准库存/ }).click();
-  await page.getByText('金币 172 · 欠款 0', { exact: true }).waitFor();
+  await page.locator('.supply-account').getByText('172.00', { exact: true }).waitFor();
+  const purchase = await read();
+  assert.equal(purchase.state.wallet, 172);
+  assert.equal(purchase.state.debt, 0);
+  assert.deepEqual(purchase.state.stocks, { fuel:30, food:10, water:16, ice:10, bait:16, medicine:2, parts:4 });
   await page.getByRole('button', { name: '返回家里' }).click();
   await page.getByRole('button', { name: '出港', exact: true }).click();
   await page.locator('#v4-dialog').waitFor({ state: 'hidden' });
@@ -185,6 +189,8 @@ try {
   await page.getByRole('button', { name: '继续航行' }).click();
   await page.locator('#v4-dialog').waitFor({ state:'hidden' });
   await navigate({ id: '返航绕开浅礁', x: 250, z: 104 }, { passage: true });
+  await navigate({ id: '近港礁东侧转入主航道', x: 113, z: home.berth.z - 1 }, { passage: true });
+  await navigate({ id: '母港东侧对准泊位', x: home.berth.x + 45, z: home.berth.z }, { passage: true });
   await navigate({ ...home.berth, id: home.id });
   await page.keyboard.press('e');
   await page.getByRole('button', { name: /结算渔获/ }).click();

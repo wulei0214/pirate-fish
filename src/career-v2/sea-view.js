@@ -3,23 +3,37 @@ import { BOAT_MODEL_PATH, BOAT_VISUAL_SCALE } from '../game/boat-model.js';
 import { PALM_MODEL_PATH } from '../game/palm-model.js';
 import { createIslandOutline, getIslandOutlineRadius, ISLAND_LAYOUTS, ISLAND_SHORE } from '../game/scene-art.js';
 import { createIslandGreenGeometry, createReliefGeometry, createShoreGeometry, groundHeightAt } from '../game/island-terrain.js';
-import { WATER_PALETTE } from '../game/water.js';
 import { HOUR_SECONDS } from './helm.js';
+import { createHarborArt } from './harbor-art.js';
 import { UPGRADES } from './rules-config.js';
 import { WORLD } from './world.js';
 
 const TAU = 2 * Math.PI;
+const SEA_DEEP = '#2286a4';
+const SEA_SHALLOW = '#7fd4c0';
+const SKY_DAY = new THREE.Color('#a9dde0'), SKY_DUSK = new THREE.Color('#e8955f'), SKY_NIGHT = new THREE.Color('#232840');
 const BEAM_RANGE = 80;
 const DETAIL_RANGE = 48;
 const SILHOUETTE_RANGE = 220;
 const clamp01 = x => Math.max(0, Math.min(1, x));
 
-export function getCareerCameraPose({ x, z, heading }, width, height) {
-  const dx = Math.sin(heading), dz = Math.cos(heading);
-  const ahead = 11, back = 45, halfHeight = 36;
-  const target = [x + dx * ahead, 0, z + dz * ahead];
-  const eye = [target[0] - dx * back, back * Math.tan(48 * Math.PI / 180), target[2] - dz * back];
+const VIEW_BEARING = Math.PI / 5, VIEW_PITCH = 48 * Math.PI / 180;
+// 页面在画布层翻转水平轴，使航海世界的北 +Z、东 +X 对应正常左右舵；HUD/海图不翻转。
+const viewRightX = Math.cos(VIEW_BEARING), viewRightZ = -Math.sin(VIEW_BEARING);
+const viewUpX = Math.sin(VIEW_BEARING) * Math.sin(VIEW_PITCH), viewUpZ = Math.cos(VIEW_BEARING) * Math.sin(VIEW_PITCH);
+
+export function getCareerCameraPose({ x, z }, width, height) {
+  // 固定看向一个世界方向，只平移跟住船；船艏与操作坐标不变。
+  const back = 45, halfHeight = 36;
+  const target = [x, 0, z];
+  const eye = [x - Math.sin(VIEW_BEARING) * back, back * Math.tan(VIEW_PITCH), z - Math.cos(VIEW_BEARING) * back];
   return { eye, target, halfHeight, halfWidth: halfHeight * width / height };
+}
+
+export function projectCareerGround({ target, halfWidth, halfHeight }, { x, z }) {
+  const dx = x - target[0], dz = z - target[2];
+  return { x: (dx * viewRightX + dz * viewRightZ) / halfWidth,
+    y: (dx * viewUpX + dz * viewUpZ) / halfHeight };
 }
 
 export function getCareerLighthousePosition(island) {
@@ -49,8 +63,8 @@ const WATER_VERTEX = /* glsl */`
 const WATER_FRAGMENT = /* glsl */`
   varying vec2 world;
   uniform vec2 boat;
-  uniform vec3 deepColor, shallowColor, skyTint;
-  uniform float time, wave, darkness, rain, lampRange;
+  uniform vec3 deepColor, shallowColor, skyTint, duskColor;
+  uniform float time, wave, darkness, rain, lampRange, warmth;
   uniform vec4 shore[4], beacon[4];
   void main() {
     vec2 p = world;
@@ -62,19 +76,26 @@ const WATER_FRAGMENT = /* glsl */`
     }
     float shallows = 1. - smoothstep(0., 22., coast + 1.3 * sin(p.x * .21) * sin(p.y * .18));
     vec3 water = mix(deepColor, shallowColor, shallows);
+    vec2 tidal = vec2(dot(p, vec2(.82, -.57)), dot(p, vec2(.57, .82)));
     float longWave = sin(dot(p, vec2(.13, .23)) - time * 1.05 + 1.2 * sin(p.x * .10 - p.y * .062));
     float shortWave = sin(dot(p, vec2(.83, -.49)) + time * 1.3 + 1.8 * sin(dot(p, vec2(.18, .33))));
     float nearDetail = 1. - smoothstep(17., 48., distanceToBoat);
     float crests = pow(max(0., longWave), 6.);
     float detail = pow(max(0., shortWave), 5.) * nearDetail;
-    water *= .95 + longWave * (.055 + .022 * wave);
-    water += skyTint * (crests * (.06 + .022 * wave) + .055 * detail);
+    float broadCurrent = sin(tidal.x * .045 + sin(tidal.y * .068) * 2.);
+    float lightBands = pow(max(0., longWave * .61 + shortWave * .39), 4.);
+    float warmStreak = smoothstep(-.85, .86, broadCurrent);
+    water *= .92 + longWave * (.064 + .022 * wave) + .042 * broadCurrent;
+    // 左右与近远保留青色海域，只给洋流上成片的夕照，不把整块海染成橙色。
+    water = mix(water, duskColor, warmth * (.22 + .42 * warmStreak));
+    water += skyTint * (crests * (.066 + .022 * wave) + .037 * detail + warmth * warmStreak * lightBands * .24);
     water += vec3(.065, .13, .12) * shallows * pow(max(0., shortWave), 11.) * nearDetail;
     float smallDrops = sin(p.x * 6.2 + time * 22.) * sin(p.y * 7.7 + time * 17.);
     water += vec3(.13, .18, .21) * pow(max(0., smallDrops), 8.) * rain * nearDetail;
-    water *= mix(1., .078, darkness);
+    water *= mix(1., .15, darkness);
+    water = mix(water, water * vec3(.62, .70, .92) + vec3(.010, .008, .016), darkness);
     float shipLight = (1. - smoothstep(0., lampRange, distanceToBoat)) * darkness;
-    water += shipLight * vec3(.115, .100, .075) * (1. + .32 * longWave);
+    water += shipLight * vec3(.14, .115, .082) * (1. + .32 * longWave);
     for (int i = 0; i < 4; i++) {
       vec2 fromTower = p - beacon[i].xy;
       float range = length(fromTower);
@@ -92,9 +113,10 @@ const WATER_FRAGMENT = /* glsl */`
 
 function createSea(scene) {
   const uniforms = {
-    boat: { value: new THREE.Vector2() }, deepColor: { value: new THREE.Color(WATER_PALETTE.deep) },
-    shallowColor: { value: new THREE.Color(WATER_PALETTE.shallow) }, skyTint: { value: new THREE.Color('#a7d7ce') },
-    time: { value: 0 }, wave: { value: 0 }, rain: { value: 0 }, darkness: { value: 0 }, lampRange: { value: 14 },
+    boat: { value: new THREE.Vector2() }, deepColor: { value: new THREE.Color(SEA_DEEP) },
+    shallowColor: { value: new THREE.Color(SEA_SHALLOW) }, skyTint: { value: new THREE.Color('#dff2df') },
+    time: { value: 0 }, wave: { value: 0 }, rain: { value: 0 }, darkness: { value: 0 }, lampRange: { value: 14 }, warmth: { value: 0 },
+    duskColor: { value: new THREE.Color('#d0763c') },
     shore: { value: WORLD.islands.map(island => new THREE.Vector4(island.x, island.z,
       island.radius * ISLAND_SHORE.shoreBeach * (island.type === 'port' ? .79 : .91), island.type === 'sand' ? 1.18 : 1)) },
     beacon: { value: WORLD.islands.map(island => {
@@ -141,7 +163,7 @@ function makeDock(island, parent, art) {
   group.add(deck, posts);
 }
 
-function makeIsland(island, scene, art, palm) {
+function makeIsland(island, scene, art, palm, harborArt) {
   const { x, z, radius, seed, type, color } = island;
   const near = new THREE.Group(), far = new THREE.Group();
   near.position.set(x, 0, z);
@@ -160,6 +182,7 @@ function makeIsland(island, scene, art, palm) {
 
   const layout = island.layout ?? ISLAND_LAYOUTS[type];
   const localGround = (px, pz) => groundHeightAt(x + px, z + pz, WORLD.islands);
+  harborArt.decorateIsland(island, near, localGround);
   const placements = layout.palmGroves.flatMap(grove => grove.palms).map(([px, pz, scale], i) => {
     const pose = new THREE.Object3D();
     pose.position.set(px * 1.5, localGround(px * 1.5, pz * 1.5), pz * 1.5);
@@ -196,7 +219,7 @@ function makeIsland(island, scene, art, palm) {
   return { island, near, far, windows };
 }
 
-function makeSite(site, scene, art) {
+function makeSite(site, scene, art, harborArt) {
   const group = new THREE.Group();
   group.position.set(site.x, 0, site.z);
   scene.add(group);
@@ -209,17 +232,8 @@ function makeSite(site, scene, art) {
       boulder.scale.set(size, size * .74, size * .94);
       boulder.rotation.y = x * 2;
     }
-  } else {
-    const plank = place(group, art.box, art.wood, 0, .08, 0);
-    plank.scale.set(site.kind === 'wreck' ? 2.65 : 1.65, .24, .65);
-    plank.rotation.y = .5;
-    const piece = place(group, art.box, art.darkWood, -.3, .27, 0);
-    if (site.kind === 'wreck') {
-      piece.scale.set(.12, 2.5, .12);
-      piece.rotation.z = -.64;
-      piece.position.y = .65;
-    } else piece.scale.set(.52, .46, .66);
   }
+  harborArt.decorateSite(site, group);
   for (let i = 0; i < 2; i++) {
     const foam = place(group, art.ripple, art.foam.clone(), 0, .026 + .002 * i, 0);
     foam.rotation.x = -Math.PI / 2;
@@ -323,8 +337,9 @@ export async function createCareerV2View(canvas) {
   palm?.updateMatrixWorld(true);
   const sea = createSea(scene);
   const uniforms = sea.material.uniforms;
-  const islands = WORLD.islands.map(island => makeIsland(island, scene, art, palm));
-  const sites = WORLD.sites.map(site => makeSite(site, scene, art));
+  const harborArt = createHarborArt();
+  const islands = WORLD.islands.map(island => makeIsland(island, scene, art, palm, harborArt));
+  const sites = WORLD.sites.map(site => makeSite(site, scene, art, harborArt));
   const beacons = WORLD.islands.map(island => makeBeacon(island, scene, art));
   const boat = new THREE.Group();
   scene.add(boat);
@@ -338,13 +353,42 @@ export async function createCareerV2View(canvas) {
   const sail = sailFor(boat, art);
   const wake = place(boat, art.ripple, art.foam.clone(), 0, .02, -3.6);
   wake.rotation.x = -Math.PI / 2;
-  const hemi = new THREE.HemisphereLight('#fff8df', '#458987', 1.25);
+  // 尾迹浪花池：挂在 scene 根部（sea.position 每帧跟船，boat 会带着池子跑，都不行）。
+  // 专用软边圆盘（CanvasTexture 径向渐变）叠出连续奶白泡沫带，不占用共享的 art.ripple/art.foam
+  // （后者被 site 波纹与单环尾浪共用）。每盘独立 clone 材质以便独立 opacity；到寿回池复用。
+  const foamCanvas = document.createElement('canvas');
+  foamCanvas.width = 64; foamCanvas.height = 64;
+  const foamCtx = foamCanvas.getContext('2d');
+  const foamGradient = foamCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  foamGradient.addColorStop(0, 'rgba(255,255,255,1)');
+  foamGradient.addColorStop(.55, 'rgba(255,255,255,.55)');
+  foamGradient.addColorStop(1, 'rgba(255,255,255,0)');
+  foamCtx.fillStyle = foamGradient;
+  foamCtx.fillRect(0, 0, 64, 64);
+  const foamTexture = new THREE.CanvasTexture(foamCanvas);
+  foamTexture.colorSpace = THREE.SRGBColorSpace;
+  const foamDiskGeometry = new THREE.CircleGeometry(1, 18);
+  const foamBaseMaterial = new THREE.MeshBasicMaterial({
+    map: foamTexture, transparent: true, depthWrite: false, color: '#f2f7ea',
+  });
+  const wakePool = [];
+  for (let i = 0; i < 12; i++) {
+    // 首盘直接挂基础材质（保证 dispose 的 traverse 能收集到它），其余 clone 出独立 opacity。
+    const disk = place(scene, foamDiskGeometry, i === 0 ? foamBaseMaterial : foamBaseMaterial.clone(), 0, .022, 0);
+    disk.rotation.order = 'YXZ';
+    disk.rotation.x = -Math.PI / 2;
+    disk.visible = false;
+    wakePool.push({ mesh: disk, born: -1 });
+  }
+  let wakeCursor = 0, lastWakeSpawn = -1e9;
+  const hemi = new THREE.HemisphereLight('#fff8df', '#4f9a92', 1.25);
   const sun = new THREE.DirectionalLight('#fff0d6', 2.12);
   sun.position.set(20, 28, -14);
   scene.add(hemi, sun);
-  scene.background = new THREE.Color('#124662');
-  const sunDay = new THREE.Color('#fff0d6'), sunDusk = new THREE.Color('#ff9a5b');
-  const waterDay = new THREE.Color('#a7d7ce'), waterDusk = new THREE.Color('#ffc69a');
+  scene.background = SKY_DAY.clone();
+  const sunDay = new THREE.Color('#fff0d6'), sunDusk = new THREE.Color('#ff7a30');
+  const hemiDay = new THREE.Color('#fff8df');
+  const waterDay = new THREE.Color('#dff2df'), waterDusk = new THREE.Color('#ff9e55');
   const shipLamp = new THREE.PointLight('#ffdf9d', 16, 14, 1.1);
   shipLamp.position.set(0, 2.2, .75);
   boat.add(shipLamp);
@@ -372,11 +416,13 @@ export async function createCareerV2View(canvas) {
     const { x, z, heading, sail: isSailing, speed } = state.boat;
     // 所有视觉相位只依赖游戏钟；菜单等冻结不因真实秒数变化而追帧。
     const time = (state.clock % 1440) * HOUR_SECONDS;
+    // 浪花池计时基准：单调不取模，日切回卷不会让相位跳变。
+    const worldClock = state.clock * HOUR_SECONDS;
     const hour = state.clock % 24;
     const light = getCareerLightState(state);
     const storm = clamp01(Number(water.storm ?? 0));
     const darkness = Math.max(Number(light.night), storm);
-    const dusk = (1 - clamp01(Math.abs(hour - 19) / 2)) * (1 - darkness);
+    const dusk = (1 - clamp01(Math.abs(hour - 19) / 2.5)) * (1 - darkness);
     const wave = Math.min(5, Math.max(0, water.wave ?? .6));
     sea.position.set(x, 0, z);
     uniforms.boat.value.set(x, z);
@@ -385,9 +431,12 @@ export async function createCareerV2View(canvas) {
     uniforms.rain.value = clamp01(Number(water.rain ?? 0));
     uniforms.darkness.value = darkness;
     uniforms.lampRange.value = light.shipRange;
+    uniforms.warmth.value = dusk;
     uniforms.skyTint.value.copy(waterDay).lerp(waterDusk, dusk);
+    scene.background.copy(SKY_DAY).lerp(SKY_DUSK, dusk).lerp(SKY_NIGHT, darkness);
     sun.color.copy(sunDay).lerp(sunDusk, dusk);
-    sun.intensity = (2.12 - dusk * .8) * (1 - darkness * .93);
+    sun.intensity = (2.12 - dusk * 1.0) * (1 - darkness * .93);
+    hemi.color.copy(hemiDay).lerp(sunDusk, dusk * .6);
     hemi.intensity = 1.25 - darkness * 1.12;
     shipLamp.intensity = 16 * darkness;
     shipLamp.distance = light.shipRange;
@@ -398,6 +447,25 @@ export async function createCareerV2View(canvas) {
     wake.visible = motion > .06;
     wake.material.opacity = motion * .32;
     wake.scale.set(.75 + motion * .30, 1.1 + motion * 1.25, 1);
+    // 浪花池：motion 足够时按约 0.25s 间隔在船尾世界坐标释放泡沫盘（沿反航向后退 2.2、左右随机 ±.5）。
+    if (motion > .06 && worldClock - lastWakeSpawn >= .25) {
+      lastWakeSpawn = worldClock;
+      const dx = Math.sin(heading), dz = Math.cos(heading);
+      const side = (Math.random() - .5);
+      const slot = wakePool[wakeCursor++ % wakePool.length];
+      slot.born = worldClock;
+      slot.mesh.rotation.y = heading;
+      slot.mesh.position.set(x - dx * 2.2 + dz * side, .022, z - dz * 2.2 - dx * side);
+      slot.mesh.visible = true;
+    }
+    for (const { mesh, born } of wakePool) {
+      if (!mesh.visible) continue;
+      const age = (worldClock - born) / 1.8;
+      if (age >= 1) { mesh.visible = false; continue; }
+      const scale = .45 + 2.35 * age;
+      mesh.scale.set(scale * .85, scale, 1);
+      mesh.material.opacity = .62 * motion * (1 - age);
+    }
 
     for (const { island, near, far, windows } of islands) {
       const range = Math.hypot(x - island.x, z - island.z) - island.radius;
@@ -421,6 +489,8 @@ export async function createCareerV2View(canvas) {
     if (disposed) return;
     disposed = true;
     const resources = new Set(Object.values(art));
+    // 浪花池 12 个泡沫盘挂在 scene 下，下面的 traverse 会收集其 clone 材质、
+    // 共享几何（art.ripple 与 foamDiskGeometry）以及经材质.map 收集到的 CanvasTexture。
     for (const root of [scene, palm]) root?.traverse(object => {
       if (object.isInstancedMesh) object.dispose();
       if (object.geometry) resources.add(object.geometry);

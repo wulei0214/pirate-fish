@@ -1,11 +1,12 @@
 import { driveFor, HELM, HOUR_SECONDS } from './helm.js';
 import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES, WISHES } from './rules-config.js';
-import { activityFor, currentWish, fishLeft, routeFuel, settlementQuote, standardQuote } from './voyage.js';
+import { activityFor, currentWish, fishLeft, routeFuel, settlementQuote } from './voyage.js';
 import { WORLD } from './world.js';
+import { createVisualChart, islandChartStatus } from './visual-chart.js';
 import { getCareerLighthousePosition } from './sea-view.js';
+import { createSupplyShop } from './supply-shop.js';
 
 const island = id => WORLD.islands.find(row => row.id === id);
-const turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 const bearing = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const headingText = a => `${String((360 + Math.round(a * 180 / Math.PI)) % 360).padStart(3, '0')}°`;
 const gauge = n => Number(n).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
@@ -63,8 +64,7 @@ export function arrivalReminder({ boat, docked }) {
   return toward ? (boat.sail ? '前方泊位 · 收帆 R，回空挡 X 提前减速' : '前方泊位 · 按 X 回空挡，提前减速') : '';
 }
 
-// 补给窗口里关于「油够不够、没去过的岛怎么算」的说明。按任务单 §4：只给已到过（已靠岸或已建交）岛屿的里程，
-// 不泄露没到过的岛的位置与里程；所以这里只讲规则，以及当前油量纯机动最远能开到多远再开回来。
+// 只讲规则和当前油量能开多远，不点名没去过的岛、不给它们的里程（见任务单 §4）。
 export function supplyNotes(s) {
   if (s.docked !== 'home') return [];
   const unvisited = WORLD.islands.slice(1).some(i => routeFuel(s, i.id) === null);
@@ -90,9 +90,12 @@ export function mountInterface(actions) {
   document.body.innerHTML = `
     <main class="follow-game" aria-label="海岛惊鱼 · 远洋生涯">
       <canvas id="v4-canvas" tabindex="0" aria-label="机帆船驾驶区"></canvas>
-      <header class="follow-brand"><span>海岛惊鱼</span><small>远洋生涯 · 试玩</small></header>
-      <section class="follow-compass" aria-label="罗盘"><strong id="v4-heading">北 000°</strong><span id="v4-helm"></span></section>
+      <header class="follow-brand"><span>海岛惊鱼</span><small>远洋生涯 · 试玩</small>      </header>
+      <svg id="v4-tape" class="follow-tape" viewBox="0 0 420 34" aria-hidden="true"><g id="v4-tape-scroll"></g><path d="M210 2 L204 12 L210 9 L216 12 Z" fill="#f0b14e"/></svg>
+      <section class="follow-compass" aria-label="罗盘"><svg id="v4-dial" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="#10333f"/><circle cx="22" cy="22" r="19.5" fill="none" stroke="#d9a44a" stroke-width="1"/><g stroke="rgba(227,178,92,.7)" stroke-width="1"><line x1="22" y1="2.5" x2="22" y2="6"/><line x1="41.5" y1="22" x2="38" y2="22"/><line x1="22" y1="41.5" x2="22" y2="38"/><line x1="2.5" y1="22" x2="6" y2="22"/></g><g fill="#e3b25c" font-size="5" text-anchor="middle"><text x="22" y="10.5">N</text><text x="34.5" y="23.8">E</text><text x="22" y="37.5">S</text><text x="9.5" y="23.8">W</text></g><g id="v4-dial-needle"><path d="M22 6.5 L24.8 22 L19.2 22 Z" fill="#f0b14e"/><path d="M22 37.5 L24.8 22 L19.2 22 Z" fill="#f7dfae"/><circle cx="22" cy="22" r="2.2" fill="#d9a44a"/></g></svg><strong id="v4-heading">北 000°</strong><span id="v4-helm"></span></section>
+      <svg id="v4-mini" class="follow-chart-mini" viewBox="-600 -600 1200 1200" aria-hidden="true"><clipPath id="v4-mini-clip"><circle r="590"/></clipPath><circle r="590" fill="#10333f"/><g clip-path="url(#v4-mini-clip)"><circle r="300" fill="none" stroke="rgba(227,178,92,.25)"/><g id="v4-mini-islands"></g><g id="v4-mini-boat"><path d="M-14 10 L14 10 L0 -16 Z" fill="#f0b14e" stroke="#7a4b16" stroke-width=".5"/><circle r="3" fill="#f0b14e"/></g></g><text x="0" y="-560" text-anchor="middle" fill="#e3b25c" font-size="60">北</text></svg>
       <section class="follow-weather" aria-label="航况"><strong id="v4-clock">正在装船</strong><span id="v4-weather"></span></section>
+      <div id="v4-speed" class="follow-speed" aria-hidden="true"><span class="follow-speed-label">航速</span><div class="follow-speed-bar"><i id="v4-speed-fill"></i></div><span id="v4-speed-text">0.0 格/秒</span></div>
       <div id="v4-markers" class="follow-markers" aria-hidden="true"></div>
       <section class="follow-guide" aria-label="方向与操作">
         <div id="v4-course"></div><button id="v4-prompt" type="button" hidden></button>
@@ -105,43 +108,41 @@ export function mountInterface(actions) {
       <dialog id="v4-dialog" aria-labelledby="v4-dialog-title"><div class="follow-sheet"><header><h1 id="v4-dialog-title"></h1><button id="v4-close" type="button" aria-label="关闭">关闭</button></header><div id="v4-sheet-content"></div><p id="v4-sheet-status" role="status" aria-live="polite"></p></div></dialog>
       <div id="v4-loading" class="follow-loading" role="status">正在加载海图和存档</div>
     </main>`;
+  // 罗盘带刻度与小地图岛点只在挂载时生成一次；每帧只动 transform/描边。
+  // 刻度覆盖 -45°..405°（换算 5px/度，视窗 420px 即 ±42°），heading 任意值都不露边。
+  const NS = 'http://www.w3.org/2000/svg';
+  const tape = byId('tape-scroll');
+  for (let deg = -45; deg <= 405; deg += 15) {
+    const norm = ((deg % 360) + 360) % 360, major = norm % 45 === 0, x = deg * 5;
+    const tick = document.createElementNS(NS, 'line');
+    tick.setAttribute('x1', x); tick.setAttribute('y1', major ? 6 : 8);
+    tick.setAttribute('x2', x); tick.setAttribute('y2', major ? 16 : 14);
+    tick.setAttribute('stroke', 'rgba(227,178,92,.55)'); tick.setAttribute('stroke-width', '1');
+    tape.append(tick);
+    if (major) {
+      const main = norm % 90 === 0, label = document.createElementNS(NS, 'text');
+      label.setAttribute('x', x); label.setAttribute('y', 28); label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('font-size', main ? 11 : 8); label.setAttribute('fill', main ? '#e3b25c' : '#a8c6bf');
+      label.textContent = compass[norm / 45];
+      tape.append(label);
+    }
+  }
+  const miniDots = WORLD.islands.map(i => {
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('r', '32'); dot.setAttribute('fill', '#4c8f5c'); dot.setAttribute('stroke-width', '14');
+    byId('mini-islands').append(dot);
+    return [i, dot];
+  });
   const canvas = byId('canvas'), dialog = byId('dialog'), stock = byId('stock');
   const notice = byId('notice');
   let page = null, message = '', memo = '';
+  const shopPreferences = { key: 'fuel', quantities: Object.create(null), busy: false };
   const line = text => tag('p', text);
   const button = (text, run, disabled = false, featured = false) => {
     const el = tag('button', text, featured ? 'follow-primary' : '');
     el.type = 'button'; el.disabled = disabled; el.onclick = run;
     return el;
   };
-  function chartContent(s) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 512 420'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '已知海图，北向上');
-    const point = p => [256 + p.x * .12, 210 - p.z * .095];
-    const mark = (p, label, tone, size = 4) => {
-      const [x, y] = point(p);
-      const node = document.createElementNS(svg.namespaceURI, 'circle');
-      const caption = document.createElementNS(svg.namespaceURI, 'text');
-      node.setAttribute('cx', x); node.setAttribute('cy', y); node.setAttribute('r', size); node.setAttribute('fill', tone);
-      caption.setAttribute('x', x + 9); caption.setAttribute('y', y - 6); caption.textContent = label;
-      svg.append(node, caption);
-    };
-    const shadow = ['#79968a', '#ffda9b'];
-    for (const i of WORLD.islands) {
-      const ally = i.id === 'home' || s.friends.includes(i.id);
-      if (ally || s.visited.includes(i.id)) mark(i, ally ? `◆ ${i.name}` : `临时 · ${i.name}`, shadow[Number(ally)], 5);
-    }
-    for (const id of s.found) {
-      const p = WORLD.sites.find(site => site.id === id);
-      if (p) mark(p, { reef: '礁', float: '漂流点', wreck: '沉船' }[p.kind] ?? '', '#c8b49a');
-    }
-    mark(s.boat, '本船', '#ffffff', 3);
-    if (currentWish(s)?.at && !s.visited.includes(currentWish(s).at)) {
-      const hint = island(currentWish(s).at), a = bearing(s.boat, hint);
-      mark({ x: Math.sin(a) * 1660, z: Math.cos(a) * 1660 }, `${cardinal(a)}方线索`, '#bda775');
-    }
-    return svg;
-  }
   function dockContent(s, preserved) {
     const nodes = [];
     const id = s.docked, name = island(id)?.name ?? '';
@@ -192,31 +193,25 @@ export function mountInterface(actions) {
     return nodes;
   }
   function supplyContent(s) {
-    const nodes = [];
-    const cost = standardQuote(s);
-    const options = tag('div', '', 'follow-buy-grid');
-    for (const [key, cfg] of Object.entries(SUPPLIES)) {
-      if (s.docked !== 'home' && !['food', 'water'].includes(key)) continue;
-      options.append(button(`${cfg.name} ${gauge(s.stocks[key])}/${cfg.max} · 买 1`, () => actions.act({ type: 'buy', key }), s.stocks[key] >= cfg.max));
-    }
-    nodes.push(line(`金币 ${gauge(s.wallet)} · 欠款 ${gauge(s.debt)}`),
-      button(`补到标准库存 · ${money(cost)}`, () => actions.act({ type: 'stock-standard' }), cost === 0, true), options);
+    const notes = [];
     if (s.docked === 'home') {
       for (const i of WORLD.islands.slice(1)) {
         const estimate = routeFuel(s, i.id);
-        if (estimate !== null) nodes.push(line(`${i.name}纯机动直航往返约需 ${gauge(estimate)} 油${estimate > s.stocks.fuel ? `，当前差约 ${gauge(estimate - s.stocks.fuel)}` : ''}；风浪与绕路另计。`));
+        if (estimate !== null) notes.push(`${i.name}纯机动直航往返约需 ${gauge(estimate)} 油${estimate > s.stocks.fuel ? `，当前差约 ${gauge(estimate - s.stocks.fuel)}` : ''}；风浪与绕路另计。`);
       }
-      for (const note of supplyNotes(s)) nodes.push(line(note));
-      nodes.push(button('修船', () => actions.act({ type: 'repair' }), s.condition >= 100),
-        button('申请家庭保底', () => actions.act({ type: 'relief' })), button('返回家里', () => open('dock')));
-    } else nodes.push(button('返回码头', () => open('dock')));
-    return nodes;
+      notes.push(...supplyNotes(s));
+    }
+    return [createSupplyShop(s, shopPreferences, actions, () => {
+      if (page === 'supplies') show(actions.state());
+    }, () => open('dock'), notes)];
   }
   function show(s) {
     if (!page) return;
+    dialog.dataset.page = page;
     const settings = page === 'menu' || page === 'rescue';
     const active = document.activeElement?.textContent;
-    byId('dialog-title').textContent = ({ menu: '航行暂停', chart: '已知海图', dock: island(s.docked)?.name ?? '靠泊', supplies: '补给窗口', rescue: '呼叫救援' })[page];
+    const activeKey = document.activeElement?.dataset.supplyFocus ?? shopPreferences.restoreFocus;
+    byId('dialog-title').textContent = ({ menu: '航行暂停', chart: '已知海图', dock: island(s.docked)?.name ?? '靠泊', supplies: '港口补给', rescue: '呼叫救援' })[page];
     const content = byId('sheet-content');
     let nodes = [];
     switch (page) {
@@ -225,7 +220,7 @@ export function mountInterface(actions) {
       case 'chart': {
         const position = line(`本船坐标：${s.boat.x.toFixed(2)}, ${s.boat.z.toFixed(2)}`);
         position.id = 'v4-chart-position';
-        nodes = [line('北向上 · 灰点为已靠岸、未建交岛 · 未发现岛只有方向'), chartContent(s), position];
+        nodes = [createVisualChart(s), position];
         break;
       }
       case 'menu': {
@@ -242,7 +237,12 @@ export function mountInterface(actions) {
     if (actions.pending() && settings) nodes.push(button('重试保存', actions.retry));
     content.replaceChildren(...nodes);
     byId('sheet-status').textContent = message;
-    const nextFocus = [...content.querySelectorAll('button,a')].find(b => b.textContent === active && !b.disabled);
+    let nextFocus;
+    if (page === 'supplies' && activeKey && !shopPreferences.busy) {
+      nextFocus = [...content.querySelectorAll('button:not(:disabled)')].find(b => b.dataset.supplyFocus === activeKey)
+        ?? content.querySelector('.supply-choose[aria-pressed="true"]');
+      shopPreferences.restoreFocus = null;
+    } else nextFocus = [...content.querySelectorAll('button,a')].find(b => b.textContent === active && !b.disabled);
     if (dialog.open && nextFocus) nextFocus.focus();
   }
   function open(which) {
@@ -276,6 +276,22 @@ export function mountInterface(actions) {
     const hint = env.forecast?.kind === 'storm' ? ` · 风暴约 ${gauge(env.forecast.at - s.clock)} 小时后` : '';
     byId('weather').textContent = `${climateText[env.kind]}${hint} · 来风 ${cardinal(env.windFrom)} · 船况 ${gauge(s.condition)} · ${gauge(s.wallet)} 金币`;
     byId('heading').textContent = `${cardinal(s.boat.heading)} ${headingText(s.boat.heading)}`;
+    byId('dial-needle')?.setAttribute('transform', `rotate(${(s.boat.heading ?? 0) * 180 / Math.PI} 22 22)`);
+    // 罗盘带 / 小地图船针与表盘针同一口径：heading 弧度 → 角度，北上为 0。
+    const headingDeg = ((s.boat.heading ?? 0) * 180 / Math.PI + 360) % 360;
+    byId('tape-scroll')?.setAttribute('transform', `translate(${210 - headingDeg * 5} 0)`);
+    byId('mini-boat')?.setAttribute('transform', `rotate(${(s.boat.heading ?? 0) * 180 / Math.PI})`);
+    for (const [i, dot] of miniDots) {
+      const known = islandChartStatus(s, i);
+      dot.setAttribute('visibility', known ? 'visible' : 'hidden');
+      if (!known) continue;
+      dot.setAttribute('transform', `translate(${i.x - s.boat.x} ${s.boat.z - i.z})`);
+      dot.setAttribute('fill', known === 'official' ? '#4c8f5c' : '#829397');
+      dot.setAttribute('stroke', known === 'official' ? '#f0b14e' : '#bbc9c7');
+    }
+    const spd = Math.max(0, s.boat.actualSpeed ?? 0), fill = byId('speed-fill');
+    if (fill) fill.style.width = Math.min(100, spd / 8 * 100) + '%';
+    byId('speed-text').textContent = gauge(spd) + ' 格/秒';
     byId('helm').textContent = `${gearLabel[s.boat.gear + 1]} · ${gauge(s.boat.actualSpeed)} 格/秒 · ${s.boat.sail ? '张帆' : '收帆'} · 定向${s.boat.pilot != null ? '开' : '关'}`;
     const goal = island(currentWish(s)?.at), carried = s.wish.taken, home = WORLD.islands[0];
     const homeA = bearing(s.boat, home);
@@ -285,12 +301,21 @@ export function mountInterface(actions) {
     const markers = WORLD.islands.filter(i => !s.docked && (i.id === 'home' || s.friends.includes(i.id)))
       .map(i => ({ island: i, pos: getCareerLighthousePosition(i) }))
       .filter(({ pos }) => Math.hypot(s.boat.x - pos.x, s.boat.z - pos.z) <= 600)
-      .map(({ island, pos }) => [island, turn(bearing(s.boat, pos) - s.boat.heading), actions.hasBeaconInView(pos)])
-      .filter(([, , inView]) => !inView);
-    const markersKey = markers.map(([i, angle]) => `${i.id}${angle < 0 ? 'L' : 'R'}`).join(',');
+      .map(({ island, pos }) => [island, actions.beaconOnScreen(pos)])
+      .filter(([, p]) => Math.abs(p.x) > 1 || Math.abs(p.y) > 1);
+    const sides = markers.map(([i, p]) => [i, Math.abs(p.x) >= Math.abs(p.y) ? p.x < 0 ? 'left' : 'right' : p.y > 0 ? 'top' : 'bottom']);
+    const markersKey = sides.map(([i, side]) => `${i.id}-${side}`).join(',');
     if (byId('markers').dataset.show !== markersKey) {
       byId('markers').dataset.show = markersKey;
-      byId('markers').replaceChildren(...markers.map(([i, angle]) => tag('span', `${angle < 0 ? '‹' : '›'} ◆ ${i.name}`, angle < 0 ? 'to-left' : 'to-right')));
+      const edges = [];
+      for (const edge of ['left', 'right', 'top', 'bottom']) {
+        const labels = sides.filter(([, side]) => side === edge);
+        if (!labels.length) continue;
+        const group = tag('div', '', `to-${edge}`);
+        group.append(...labels.map(([i]) => tag('span', `${{ left: '‹', right: '›', top: '↑', bottom: '↓' }[edge]} ◆ ${i.name}`)));
+        edges.push(group);
+      }
+      byId('markers').replaceChildren(...edges);
     }
     for (const [key, el] of bins) {
       el.textContent = `${SUPPLIES[key].name} ${gauge(s.stocks[key])}`;

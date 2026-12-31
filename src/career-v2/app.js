@@ -1,5 +1,6 @@
 import './follow.css';
-import { createCareerV2View, getCareerCameraPose } from './sea-view.js';
+import './supply-shop.css';
+import { createCareerV2View, getCareerCameraPose, projectCareerGround } from './sea-view.js';
 import { mountInterface, ERRORS, statusFor } from './interface.js';
 import { createSession, loadProgress } from './session.js';
 import { activityFor, createVoyage } from './voyage.js';
@@ -12,10 +13,9 @@ let session, view, lastEvent = 0, lastPaint = 0, autosaveTime = 0, pendingNotice
 const ui = mountInterface({
   state: () => session?.state, pending: () => !!session?.pending && !session?.canAdvance, clearKeys: () => keys.clear(),
   lastSaved: () => session?.lastSaved, blocked: () => session?.blocked,
-  hasBeaconInView({ x, z }) {
-    const boat = session.state.boat, { halfWidth, halfHeight, target } = getCareerCameraPose(boat, ui.canvas.clientWidth, ui.canvas.clientHeight);
-    const dx = x - target[0], dz = z - target[2], sin = Math.sin(boat.heading), cos = Math.cos(boat.heading);
-    return Math.abs(dx * cos - dz * sin) <= halfWidth && Math.abs(dx * sin + dz * cos) * Math.sin(48 * Math.PI / 180) <= halfHeight;
+  beaconOnScreen(point) {
+    const pose = getCareerCameraPose(session.state.boat, ui.canvas.clientWidth, ui.canvas.clientHeight);
+    return projectCareerGround(pose, point);
   },
   act: onAction, retry: onRetry, interact,
 });

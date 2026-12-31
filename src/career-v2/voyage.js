@@ -94,12 +94,14 @@ export function activityFor(s) {
   return { dock, fish, find };
 }
 
-function supplyQuote(s, key, fill) {
-  const cfg = SUPPLIES[key];
+function supplyQuote(s, key, fill, quantity = 1) {
+  const cfg = Object.hasOwn(SUPPLIES, key) ? SUPPLIES[key] : null;
   if (!cfg || (s.docked !== 'home' && (s.docked !== 'coral' || !s.friends.includes('coral') || !['food', 'water'].includes(key)))) return null;
-  const units = Math.max(0, fill ? cfg.standard - s.stocks[key] : Math.min(1, cfg.max - s.stocks[key]));
+  if (!fill && (!Number.isSafeInteger(quantity) || quantity < 1)) return null;
+  const units = Math.max(0, fill ? cfg.standard - s.stocks[key] : Math.min(quantity, cfg.max - s.stocks[key]));
   return { key, units, cost: Math.round(units * cfg.cents) };
 }
+export const quoteSupplyPurchase = (s, key, quantity = 1) => supplyQuote(s, key, false, quantity);
 export function standardQuote(s) {
   return Object.keys(SUPPLIES).map(k => supplyQuote(s, k, true)).filter(q => q && q.units > 0).reduce((sum, q) => sum + q.cost, 0);
 }
@@ -133,7 +135,7 @@ export function act(s, action) {
   const n = structuredClone(s);
   switch (a) {
     case 'stock-standard': case 'buy': {
-      const quotes = (a === 'buy' ? [supplyQuote(s, action.key, false)] : Object.keys(SUPPLIES).map(k => supplyQuote(s, k, true))).filter(q => q?.units > 0);
+      const quotes = (a === 'buy' ? [quoteSupplyPurchase(s, action.key, action.quantity)] : Object.keys(SUPPLIES).map(k => supplyQuote(s, k, true))).filter(q => q?.units > 0);
       if (!quotes.length) return reject('no-supply');
       const cost = quotes.reduce((sum, q) => sum + q.cost, 0);
       if (cost > Math.round(s.wallet * 100)) return reject('funds');

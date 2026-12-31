@@ -1,0 +1,86 @@
+.follow-game dialog[data-page="supplies"] {
+  --supply-sea: #0b303c;
+  --supply-inset: rgba(10, 28, 36, .55);
+  --supply-teal: #173e47;
+  --supply-line: rgba(229, 180, 105, .34);
+  --supply-gold: #f3cb88;
+  --supply-muted: #bbd1ce;
+  width: min(90vw, 1000px);
+  max-height: 91dvh;
+  margin: auto;
+  border: 1px solid #c99b53;
+  border-radius: 12px;
+  background: linear-gradient(150deg, rgba(20, 60, 70, .96), rgba(7, 30, 42, .97));
+  color: #fcf3dc;
+  box-shadow: 0 18px 54px #00162096, inset 0 0 0 3px #e2b87813;
+}
+.follow-game dialog[data-page="supplies"]::backdrop { background: #041b2855; }
+[data-page="supplies"] .follow-sheet { padding: 14px 18px 13px; }
+[data-page="supplies"] .follow-sheet header { padding: 0 2px 8px; border-color: var(--supply-line); }
+[data-page="supplies"] .follow-sheet h1 { color: var(--supply-gold); font-size: 24px; line-height: 1.1; letter-spacing: .08em; margin: 0; }
+[data-page="supplies"] .follow-sheet h1::before { content: '◆'; font-size: 12px; margin-right: 10px; vertical-align: 3px; }
+[data-page="supplies"] button { margin: 0; background: var(--supply-teal); color: #fbefda; border-color: var(--supply-line); }
+[data-page="supplies"] button:disabled { opacity: .55; }
+[data-page="supplies"] #v4-sheet-status { margin: 7px 0 0; padding-left: 9px; border-left: 2px solid #d6ad69; color: #ffdea8; }
+.supply-window { display: grid; gap: 11px; }
+.supply-account { display: grid; grid-template-columns: minmax(110px, 1fr) repeat(3, auto); align-items: center; gap: 8px 24px; padding: 9px 12px 0; }
+.supply-port { color: var(--supply-gold); letter-spacing: .04em; font-size: 12px; }
+.supply-stat { display: flex; align-items: baseline; gap: 7px; font-size: 12px; white-space: nowrap; }
+.supply-stat span { color: var(--supply-muted); }
+.supply-stat strong, .supply-total strong { font-variant-numeric: tabular-nums; }
+.supply-stat .supply-gold, .supply-total strong { color: var(--supply-gold); }
+.supply-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(208px, .48fr); gap: 12px; }
+.supply-ledger, .supply-detail { min-width: 0; border: 1px solid var(--supply-line); border-radius: 8px; background: var(--supply-inset); padding: 10px; }
+.supply-section { color: var(--supply-gold); font-size: 14px; font-weight: 650; letter-spacing: .06em; margin: 0 0 7px; padding: 1px 4px; }
+.supply-list { --supply-columns: minmax(83px, 1fr) minmax(66px, .72fr) minmax(64px, .68fr) minmax(138px, auto); display: grid; gap: 3px; }
+.supply-list-head, .supply-row { display: grid; grid-template-columns: var(--supply-columns); align-items: center; gap: 6px; min-width: 0; }
+.supply-list-head { padding: 0 6px 3px; font-size: 11px; color: var(--supply-muted); }
+.supply-list-head :last-child { text-align: end; padding-right: 3px; }
+.supply-row { min-height: 41px; padding: 2px 5px; border: 1px solid #80a6a71e; border-radius: 5px; background: #24606b25; }
+.supply-row.is-selected { border-color: #dbb574a8; background: #26736c32; }
+.supply-row .supply-choose { border: none; background: transparent; padding: 0; min-width: 0; min-height: 34px; display: flex; align-items: center; gap: 3px; text-align: start; }
+.supply-choose span { white-space: nowrap; font-size: 12px; }
+.supply-row .supply-choose:hover:not(:disabled) { background: #57868124; }
+.supply-icon { width: 34px; height: 34px; flex: none; display: block; }
+.supply-stock, .supply-unit { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.supply-unit { color: var(--supply-gold); }
+.supply-row-actions, .supply-row-step, .supply-stepper { display: flex; align-items: center; gap: 3px; }
+.supply-row-actions { justify-content: end; }
+.supply-row-step button, .supply-stepper button { font-size: 15px; padding: 0; width: 26px; min-height: 26px; }
+.supply-row-step output, .supply-stepper output { text-align: center; min-width: 25px; font-size: 12px; font-variant-numeric: tabular-nums; }
+[data-page="supplies"] .supply-row-buy { min-height: 28px; padding: 2px 7px; font-size: 12px; border-color: #e3b97788; color: var(--supply-gold); }
+.supply-detail { display: flex; flex-direction: column; gap: 8px; padding: 10px 13px; }
+.supply-detail .supply-section { padding: 0; margin: 0; }
+.supply-detail-item { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--supply-line); }
+.supply-detail-item .supply-icon { width: 63px; height: 63px; }
+.supply-item-label { display: grid; gap: 3px; }
+.supply-item-label strong { font-size: 19px; }
+.supply-item-label span { color: var(--supply-muted); font-size: 11px; line-height: 1.4; }
+.supply-detail-stats { display: grid; gap: 6px; }
+.supply-detail-stats .supply-stat, .supply-counter, .supply-total { justify-content: space-between; }
+.supply-counter, .supply-total { display: flex; align-items: center; gap: 8px; color: var(--supply-muted); font-size: 12px; }
+.supply-total { padding: 9px 0 3px; border-top: 1px solid var(--supply-line); }
+.supply-total strong { font-size: 17px; white-space: nowrap; }
+[data-page="supplies"] .supply-pay { margin-top: auto; min-height: 34px; }
+[data-page="supplies"] .supply-stock-note { color: #ffb889; font-size: 11px; margin: 0; }
+.supply-footer { border-top: 1px solid var(--supply-line); padding-top: 9px; }
+.supply-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.supply-actions .supply-return { margin-left: auto; }
+.supply-tips { color: var(--supply-muted); font-size: 11px; margin-top: 6px; }
+.supply-tips summary { cursor: pointer; width: fit-content; }
+[data-page="supplies"] .supply-tips p { color: var(--supply-muted); font-size: 11px; margin: 4px 0; }
+@media (max-width: 1040px) {
+  [data-page="supplies"] .follow-sheet { padding: 10px 13px; }
+  .supply-window { gap: 8px; }
+  .supply-account { padding-top: 6px; }
+  .supply-body { gap: 9px; }
+  .supply-row { min-height: 37px; }
+  .supply-row .supply-icon { width: 29px; height: 29px; }
+  .supply-row .supply-choose { min-height: 30px; }
+}
+@media (max-width: 680px) {
+  .supply-body { grid-template-columns: 1fr; }
+  .supply-account { gap: 7px; grid-template-columns: repeat(3, 1fr); }
+  .supply-port { grid-column: 1 / -1; }
+  .supply-actions .supply-return { margin-left: 0; }
+}
