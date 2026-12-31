@@ -117,6 +117,42 @@ test('北上东右且两轴等比，本船航向用顺时针角，绘图不改�
   assert.deepEqual(state, snapshot);
 });
 
+test('返港入口落在实际泊位而非岛心，指向与本船航向分别显示', async () => {
+  const { buildVisualChart, renderVisualChart } = await chart();
+  const state = createVoyage(22);
+  const [home] = WORLD.islands;
+  const atHome = buildVisualChart(state);
+  assert.match(renderVisualChart(state), /已在母港/);
+  assert.deepEqual([atHome.homeBerth.x, atHome.homeBerth.y], [atHome.boat.x, atHome.boat.y]);
+  assert.match(renderVisualChart({ ...state, docked: null }), /船在母港泊位/);
+  const sailing = { ...state, docked: null, boat: { x: 130, z: home.berth.z, heading: 0 } };
+  const { homeBerth, islands, scale } = buildVisualChart(sailing);
+  assert.notEqual(homeBerth.x, islands[0].x);
+  assert.ok(Math.abs(homeBerth.x - (320 + home.berth.x * scale)) < .01);
+  assert.equal(homeBerth.direction, '西');
+  const markup = renderVisualChart(sailing);
+  assert.match(markup, /本船朝北/);
+  assert.match(markup, /返港向西/);
+  assert.match(markup, /data-chart-home-berth[^>]+>/);
+  assert.match(markup, /母港泊位/);
+  assert.doesNotMatch(markup, /role="button"|<a\s/);
+});
+
+test('船位、粗方向线索与已知地点各有清晰的海图标注', async () => {
+  const { renderVisualChart } = await chart();
+  const state = createVoyage(22);
+  state.fishDays['coral-fish-1'] = { day: 1, caught: 0 };
+  state.found = ['coral-reef-2', 'coral-float-3', 'coral-wreck-5'];
+  const markup = renderVisualChart(state);
+  assert.match(markup, /data-chart-boat-label[^>]*>[\s\S]*?>本船</);
+  assert.match(markup, /data-chart-clue="东"[^>]*>[\s\S]*?目标线索/);
+  for (const [kind, label] of [['fish', '鱼点'], ['reef', '礁石'], ['float', '漂流点'], ['wreck', '沉船']]) {
+    assert.match(markup, new RegExp(`data-chart-site="${kind}"[^>]*>\\s*<title>${label}</title>`));
+  }
+  assert.match(markup, /航行标记/);
+  assert.match(markup, /已发现地点/);
+});
+
 test('船出现在四个世界角时不会被裁掉，港岛仍在同一张图上', async () => {
   const { buildVisualChart, renderVisualChart } = await chart();
   const state = createVoyage(23);

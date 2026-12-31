@@ -5,8 +5,9 @@ import { GIFTS, SUPPLIES } from './rules-config.js';
 
 const WIDTH = 640, HEIGHT = 384, SCALE = .069;
 const EDGE_SLOTS = [[320, 58], [554, 58], [554, 186], [554, 313], [320, 319], [85, 269], [85, 186], [85, 58]];
-const SERVICES = { home: '母港·补给修船', coral: '食物·淡水', rock: '舱容·船壳', sand: '船灯·帆' };
+const SERVICES = { home: '补给 · 修船', coral: '食物·淡水', rock: '舱容·船壳', sand: '船灯·帆' };
 const SITE_NAMES = { fish: '鱼点', reef: '礁石', float: '漂流点', wreck: '沉船' };
+const HOME = WORLD.islands.find(i => i.id === 'home');
 const PALETTES = {
   port: ['#d7b981', '#829461', '#4b7455', '#a2ae69'],
   coral: ['#e0c38b', '#a4bd76', '#6d9e77', '#b5c986'],
@@ -41,25 +42,27 @@ export function buildVisualChart(state) {
       distance: Math.round(Math.hypot(boat.x-i.x,boat.z-i.z)) };
     if (!light) return { ...base, kind: 'temporary', name: '临时岛位', light, service: `交付：${giftText(i.id)}` };
     return {
-      ...base, kind: 'official', name: i.name, service: SERVICES[i.id], light, palette: PALETTES[i.type],
+      ...base, kind: 'official', home: i === HOME, name: i.name, service: SERVICES[i.id], light, palette: PALETTES[i.type],
       layers: [1.48, 1.24, ISLAND_SHORE.shoreWet, ISLAND_SHORE.shoreInner, ISLAND_SHORE.shoreMeadow].map(band => outline(i, band)),
     };
   });
   const sites = places.map(p => ({ ...project(p), kind: p.kind }));
   const target = WORLD.islands.find(i => i.id === currentWish(state)?.at && !visible(i));
   const clue = target ? compassPoint(degrees(bearing(boat, target))) : null;
-  return { islands, sites, scale, boat: { ...project(boat), heading: degrees(boat.heading) }, clue };
+  const atBerth = boat.x === HOME.berth.x && boat.z === HOME.berth.z;
+  const homeBerth = { ...project(HOME.berth), direction: state.docked === 'home' || atBerth ? null : compassPoint(degrees(bearing(boat, HOME.berth))) };
+  return { islands, sites, scale, boat: { ...project(boat), heading: degrees(boat.heading) }, homeBerth, clue };
 }
 
 const translate = (x, y) => `translate(${rounded(x)} ${rounded(y)})`;
-const text = (value, x, y, { size = 13, color = '#f9e9bd', anchor = 'start', weight = 500, halo = false } = {}) =>
+const text = (value, x, y, { size = 13, color = '#f4f0dc', anchor = 'start', weight = 500, halo = false } = {}) =>
   `<text x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${size}px;fill:${color};font-weight:${weight}"
-    ${halo ? 'paint-order="stroke" stroke="#102d38" stroke-width="3.5" stroke-linejoin="round"' : ''}>${value}</text>`;
+    ${halo ? 'paint-order="stroke" stroke="#102d43" stroke-width="3.5" stroke-linejoin="round"' : ''}>${value}</text>`;
 const line = (x1, y1, x2, y2) => `M${x1} ${y1}L${x2} ${y2}`;
 const ticks = [
   ...Array.from({ length: 30 }, (_, i) => {
     const x = 30 + i * 20, d = i % 5 === 0 ? 7 : 3;
-    return line(x, 43, x, 43 + d) + line(x, 340, x, 340 - d);
+    return line(x, 48, x, 48 + d) + line(x, 336, x, 336 - d);
   }),
   ...Array.from({ length: 15 }, (_, i) => {
     const y = 51 + i * 20, d = i % 5 === 0 ? 7 : 3;
@@ -67,11 +70,11 @@ const ticks = [
   }),
 ].join('');
 const grid = [
-  ...Array.from({ length: 17 }, (_, i) => line(44 + i * 34.5, 44, 44 + i * 34.5, 339)),
-  ...Array.from({ length: 9 }, (_, i) => line(22, 47 + i * 34.5, 618, 47 + i * 34.5)),
+  ...Array.from({ length: 17 }, (_, i) => line(44 + i * 34.5, 48, 44 + i * 34.5, 336)),
+  ...Array.from({ length: 8 }, (_, i) => line(22, 65 + i * 34.5, 618, 65 + i * 34.5)),
 ].join('');
-const waves = Array.from({ length: 50 }, (_, i) => {
-  const x = 34 + (i % 10) * 57 + (i * 17 % 26), y = 65 + Math.floor(i / 10) * 57 + (i * 13 % 19);
+const waves = Array.from({ length: 35 }, (_, i) => {
+  const x = 42 + (i % 7) * 80 + (i * 17 % 27), y = 65 + Math.floor(i / 7) * 53 + (i * 13 % 19);
   return `M${x} ${y}q4-3 8 0t8 0m-11 4q4-2.5 8 0t7 0`;
 }).join('');
 
@@ -80,8 +83,8 @@ function compassRose() {
     const length = i % 2 ? 19 : 28;
     return `<g transform="rotate(${i * 45})"><path d="M0-${length}L5 0 0 4-5 0Z" fill="#173d47" stroke="#e6bc75" stroke-width=".65"/><path d="M0-${length}L0 4-5 0Z" fill="${i ? '#a68b62' : '#fbe0a3'}"/></g>`;
   }).join('');
-  return `<g transform="translate(555 113)">
-    <circle r="31" fill="#153742" fill-opacity=".86" stroke="#bf9a61"/><circle r="24" fill="none" stroke="#caad7d" stroke-opacity=".48" stroke-dasharray="1 2"/>
+  return `<g transform="translate(572 245) scale(.82)">
+    <circle r="31" fill="#122c44" fill-opacity=".92" stroke="#c5a474"/><circle r="25" fill="none" stroke="#ddc598" stroke-opacity=".66" stroke-dasharray="1 2"/>
     ${rays}<circle r="2.5" fill="#efdba8"/>
     ${[['北', 0, -36], ['东', 41, 4], ['南', 0, 45], ['西', -41, 4]].map(([label, x, y]) => text(label, x, y, { size: 12, anchor: 'middle', weight: 650 })).join('')}
   </g>`;
@@ -99,25 +102,19 @@ function scaleBar(scale) {
 
 function background(id) {
   return `<defs>
-    <linearGradient id="${id}-metal" x2=".25" y2="1"><stop stop-color="#edcd8d"/><stop offset=".32" stop-color="#8e6337"/><stop offset=".62" stop-color="#624323"/><stop offset="1" stop-color="#c49657"/></linearGradient>
-    <radialGradient id="${id}-sea" cx="47%" cy="38%" r="74%"><stop stop-color="#316e77"/><stop offset=".57" stop-color="#1e515e"/><stop offset="1" stop-color="#153742"/></radialGradient>
+    <radialGradient id="${id}-sea" cx="44%" cy="40%" r="76%"><stop stop-color="#2b5975"/><stop offset=".66" stop-color="#19405e"/><stop offset="1" stop-color="#112b45"/></radialGradient>
     <pattern id="${id}-grain" width="17" height="13" patternUnits="userSpaceOnUse"><path d="M2 1h1m7 3h2m-7 5h3m5 2h1M1 11h1m13-10h1" stroke="#cff8ee" stroke-opacity=".085" stroke-width=".6"/></pattern>
   </defs>
-  <rect x="2" y="2" width="636" height="380" rx="12" fill="#0b252d" stroke="#382c20" stroke-width="3"/>
-  <rect x="6" y="6" width="628" height="372" rx="9" fill="url(#${id}-metal)" stroke="#ebc48b"/>
-  <rect x="13" y="13" width="614" height="358" rx="5" fill="url(#${id}-sea)" stroke="#463622" stroke-width="2"/>
-  <rect x="14" y="14" width="612" height="356" rx="4" fill="url(#${id}-grain)"/>
-  <path d="M21 43H619V340H21Z" fill="none" stroke="#d7b77e" stroke-opacity=".66"/>
-  <path d="${grid}" fill="none" stroke="#acc9bd" stroke-opacity=".18" stroke-width=".65" stroke-dasharray="2 3"/>
-  <path d="${waves}" fill="none" stroke="#b0d7d2" stroke-width=".8" stroke-opacity=".22" stroke-linecap="round"/>
-  <path d="${ticks}" fill="none" stroke="#d7b77e" stroke-opacity=".62" stroke-width=".8"/>
-  ${[[12, 12], [628, 12], [12, 372], [628, 372]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#e0bc7b" stroke="#614424"/>`).join('')}
-  ${text('近航海图', 32, 32, { size: 19, weight: 700 })}
-  ${text('航行手记  /  北向上', 608, 31, { size: 12, color: '#e4c890', anchor: 'end', weight: 600 })}
+  <rect x="2" y="2" width="636" height="380" rx="10" fill="#10283e" stroke="#ac8860" stroke-width="2"/>
+  <rect x="21" y="48" width="598" height="288" rx="3" fill="url(#${id}-sea)" stroke="#7195a5" stroke-opacity=".6"/>
+  <rect x="22" y="49" width="596" height="286" fill="url(#${id}-grain)"/>
+  <path d="${grid}" fill="none" stroke="#accecf" stroke-opacity=".24" stroke-width=".7" stroke-dasharray="2 4"/>
+  <path d="${waves}" fill="none" stroke="#b0d7d2" stroke-width=".8" stroke-opacity=".19" stroke-linecap="round"/>
+  <path d="${ticks}" fill="none" stroke="#c8bf9f" stroke-opacity=".60" stroke-width=".8"/>
   ${compassRose()}`;
 }
 
-function drawIsland({ x, y, shore, layers, palette, name, service, side, light, distance }) {
+function drawIsland({ x, y, shore, layers, palette, name, service, side, light, home, distance }) {
   const [sand, outer, green, meadow] = palette ?? [];
   const [swell, shoal, wet, inner, high] = layers ?? [];
   const body = light ? `
@@ -135,9 +132,9 @@ function drawIsland({ x, y, shore, layers, palette, name, service, side, light, 
       <circle r="8" fill="#ebbf6a" fill-opacity=".22"/><path d="M0-8V-5M6-5L4-3M-6-5L-4-3M-8 0H-5M5 0H8" stroke="#f1cb76" stroke-linecap="round"/>
       <path d="M-3 5L-2-2 0-4 2-2 3 5Z" fill="#fff0ba" stroke="#513c2c" stroke-width=".8"/><path d="M-1-1H1" stroke="#b3723c" stroke-width="1.4"/>
     </g>` : ''}
-    ${text(name, labelOffset, -10, { size: 16, color: light ? '#fff1c9' : '#e2e9e5', anchor, weight: 700, halo: true })}
-    ${text(service, labelOffset, 6, { size: 12, color: light ? '#e4c999' : '#d6e0dc', anchor, halo: true })}
-    ${text(`${light ? '' : '待交付 · '}${distance} 格`, labelOffset, 21, { size: 12, anchor, halo: true })}
+    ${text(home ? '主港岛 · 母港' : name, labelOffset, -12, { size: home ? 17 : 16, color: light ? '#ffdfa2' : '#e3ebed', anchor, weight: 750, halo: true })}
+    ${text(service, labelOffset, 10, { size: 13, color: light ? '#f1debb' : '#dce6e9', anchor, halo: true })}
+    ${text(`${light ? '' : '待交付 · '}${distance} 格`, labelOffset, 28, { size: 12, color: '#c3dce0', anchor, halo: true })}
   </g>`;
 }
 
@@ -147,21 +144,52 @@ const siteGlyph = {
   float: '<path d="M0-4L4 0 0 4-4 0Z" fill="#86d7c5" stroke="#e0fff1" stroke-width=".75"/><circle r="1.1" fill="#18414b"/>',
   wreck: '<path d="M-5 0H5L3 3H-2ZM0 0V-4L3-2" fill="#e7c78f" stroke="#ffe8b9" stroke-width=".75"/>',
 };
-const shipGlyph = '<circle r="9" fill="#112f3a" stroke="#f1d690" stroke-opacity=".74"/><path d="M0-8L5.3 5 0 2.8-5.3 5Z" fill="#fff3d2" stroke="#102a34" stroke-width=".6"/><path d="M0-8V2.8L5.3 5Z" fill="#efaa56"/>';
+const shipGlyph = '<path d="M0-13L8 8 0 4-8 8Z" fill="#ffdb83" stroke="#18293a" stroke-width="1.5" stroke-linejoin="round"/><path d="M0-11V4L7 7Z" fill="#fff2c8"/>';
+const berthGlyph = '<path d="M0-6V5m-5-5h10M-6 3l1 2q5 5 10 0l1-2" fill="none" stroke="#ffdf9b" stroke-width="1.45" stroke-linecap="round"/><circle cy="-6" r="1.8" fill="#1a344b" stroke="#ffdf9b" stroke-width="1.2"/>';
+const beaconGlyph = '<path d="M-4 5L-3-3 0-6 3-3 4 5Z" fill="#fff0c2"/><path d="M-8-2H-5M5-2H8M0-9V-7" stroke="#f5c577" stroke-linecap="round"/>';
 
-function drawSites(sites, islands, boat) {
+function drawBoat(boat, islands, docked, moving) {
+  const island = islands.find(i => Math.hypot(boat.x - i.x, boat.y - i.y) < 43);
+  const side = island ? -island.side : 1;
+  const labelX = boat.x + side * 33, labelY = boat.y + (boat.y < 72 ? 24 : -20);
+  return `<g data-chart-boat-label transform="${translate(labelX, labelY)}">
+    <rect x="-18" y="-10" width="36" height="18" rx="3" fill="#122b40" stroke="#ffda87" stroke-opacity=".75"/>
+    ${text('本船', 0, 4, { size: 12, color: '#ffe7ae', anchor: 'middle', weight: 750 })}
+  </g>
+  <g data-chart-boat transform="${translate(boat.x, boat.y)} rotate(${rounded(boat.heading)})"><title>${docked ? '本船已停泊' : '本船航向'}</title>
+    ${moving ? '<path d="M-4 9Q-8 13-10 18M4 9Q8 13 10 18M0 11v7" fill="none" stroke="#d9f7ee" stroke-opacity=".7" stroke-linecap="round"/>' : ''}
+    <circle r="11" fill="#122e48" stroke="#ffda87" stroke-width="1.4"/><circle r="15" fill="none" stroke="#ffda87" stroke-opacity=".38"/>
+    ${shipGlyph}
+  </g>`;
+}
+
+function drawBerth({ x, y }) {
+  return `<g data-chart-home-berth transform="${translate(x, y)}"><title>母港泊位</title>
+    <path d="M0 0v22l15 8h5" fill="none" stroke="#ffdf9b" stroke-width=".9" stroke-dasharray="2 2"/>
+    <circle r="2.6" fill="#102b42" stroke="#ffdf9b"/>
+    <g transform="translate(49 30)"><rect x="-28" y="-10" width="72" height="20" rx="4" fill="#152f45" stroke="#c6a473"/>
+      <g transform="translate(-18 0)">${berthGlyph}</g>
+      ${text('母港泊位', -7, 4, { size: 12, color: '#ffe6ad', weight: 700 })}
+    </g>
+  </g>`;
+}
+
+function drawSites(sites, islands, boat, berth) {
   // 给附近已发现地点的图签错层，细引线始终落在该地点的真实投影上。
   const used = [boat];
   return sites.map(({ x, y, kind }) => {
     let labelY = y;
-    for (const offset of [0, 12, -12, 24, -24, 36, -36, 48, -48]) {
-      labelY = y + offset;
-      if (!used.some(p => Math.hypot(x - p.x, labelY - p.y) < 11)
-        && !islands.some(i => Math.abs(x - i.x) < 22 && Math.abs(labelY - i.y) < 23)) break;
+    for (const offset of [0, 18, -18, 36, -36, 54, -54, 72, -72]) {
+      const candidate = y + offset;
+      if (candidate < 58 || candidate > 325 || used.some(p => Math.hypot(x - p.x, candidate - p.y) < 18)
+        || islands.some(i => Math.abs(x - i.x) < 25 && Math.abs(candidate - i.y) < 25)
+        || (x > berth.x + 12 && x < berth.x + 101 && Math.abs(candidate - berth.y - 30) < 17)) continue;
+      labelY = candidate;
+      break;
     }
     used.push({ x, y: labelY });
     const leader = labelY === y ? '' : `<path d="${line(x, y, x, labelY)}" stroke="#d8cea8" stroke-opacity=".76" stroke-dasharray="1.5 2"/><circle cx="${x}" cy="${y}" r="1.2" fill="#f4d99e"/>`;
-    return `<g data-chart-site="${kind}"><title>${SITE_NAMES[kind]}</title>${leader}<g transform="${translate(x, labelY)}"><circle r="6" fill="#153542" stroke="#d9c298" stroke-opacity=".6" stroke-width=".7"/>${siteGlyph[kind]}</g></g>`;
+    return `<g data-chart-site="${kind}"><title>${SITE_NAMES[kind]}</title>${leader}<g transform="${translate(x, labelY)}"><circle r="8" fill="#143349" stroke="${kind === 'fish' ? '#8eeadf' : '#bbd1d3'}" stroke-opacity=".75" stroke-width=".9"/>${siteGlyph[kind]}</g></g>`;
   }).join('');
 }
 
@@ -169,29 +197,43 @@ function edgeClue(direction) {
   if (!direction) return '';
   const i = DIRECTIONS.indexOf(direction), [x, y] = EDGE_SLOTS[i];
   return `<g data-chart-clue="${direction}" transform="${translate(x, y)}">
-    <rect x="-56" y="-10" width="112" height="22" rx="4" fill="#173844" stroke="#d7a967" stroke-dasharray="3 2"/>
+    <rect x="-56" y="-10" width="112" height="22" rx="4" fill="#162e45" stroke="#edc47c" stroke-dasharray="3 2"/>
     <path d="M0-5L4 3 0 1-4 3Z" fill="#f7ca80" transform="translate(-44 1) rotate(${i * 45})"/>
-    ${text(`${direction}方线索`, 4, 6, { size: 13, anchor: 'middle', weight: 650 })}
+    ${text(`目标线索 · ${direction}`, 7, 6, { size: 12, color: '#ffdf9b', anchor: 'middle', weight: 700 })}
   </g>`;
 }
 
+function navigation(heading, homeText, clue) {
+  const cards = [[168, 124, `本船朝${heading}`, '#fff0c4'], [301, 136, homeText, '#ffda8c'],
+    [446, 173, clue ? `目标大致在${clue}` : '无新方向线索', '#bbd4df']];
+  return `${text('近航海图', 23, 24, { size: 18, color: '#f7ebc9', weight: 750 })}
+    ${text('北向上', 101, 24, { size: 11, color: '#bbd4df' })}
+    ${cards.map(([x, width, value, color]) => `<g><rect x="${x}" y="7" width="${width}" height="21" rx="4" fill="#1b3951" stroke="${color}" stroke-opacity=".37"/>
+      ${text(value, x + width / 2, 22, { size: 14, color, anchor: 'middle', weight: 700 })}</g>`).join('')}`;
+}
+
 function legend() {
-  const entries = [[41, '本船航向', shipGlyph], [143, '建交·灯已亮', '<path d="M-4 4L-3-3 0-6 3-3 4 4Z" fill="#f3d695"/><path d="M-8-2H-5M5-2H8" stroke="#f3d695"/>'],
-    [268, '临时岛位', '<path d="M-6-2L-2-5 5-4 6 2 2 4-5 3Z" fill="#829397" stroke="#c4d0ce" stroke-dasharray="2 1"/>'],
-    [361, '鱼点', siteGlyph.fish], [421, '礁石', siteGlyph.reef], [480, '沉船', siteGlyph.wreck], [542, '漂流点', siteGlyph.float]];
-  return `<path d="M21 341H619V363H21Z" fill="#15343e" fill-opacity=".65"/>
-    ${entries.map(([x, label, symbol]) => `<g transform="${translate(x, 355)}">${symbol}${text(label, 12, 4, { size: 12, color: '#e9d9b7', weight: 600 })}</g>`).join('')}`;
+  const entries = [[33, '本船', `<g transform="scale(.68)">${shipGlyph}</g>`], [89, '母港泊位', berthGlyph], [173, '建交·灯亮', beaconGlyph],
+    [265, '临时岛位', '<path d="M-6-2L-2-5 5-4 6 2 2 4-5 3Z" fill="#829397" stroke="#d5dfdd" stroke-dasharray="2 1"/>'],
+    [374, '鱼点', siteGlyph.fish], [427, '礁石', siteGlyph.reef], [480, '沉船', siteGlyph.wreck], [533, '漂流点', siteGlyph.float]];
+  return `<path d="M21 343H619V376H21Z" fill="#10283e"/>
+    <path d="M348 344v28" fill="none" stroke="#92abbb" stroke-opacity=".5"/>
+    ${text('航行标记', 25, 353, { size: 10, color: '#aac4d4', weight: 700 })}
+    ${text('已发现地点', 365, 353, { size: 10, color: '#aac4d4', weight: 700 })}
+    ${entries.map(([x, label, symbol]) => `<g transform="${translate(x, 366)}">${symbol}${text(label, 12, 4, { size: 12, color: '#edf3ed', weight: 600 })}</g>`).join('')}`;
 }
 
 function drawChart(state, id) {
-  const { islands, sites, boat, clue, scale } = buildVisualChart(state);
-  const reads = ['已知海图，北向上', `本船朝${compassPoint(boat.heading)}`,
+  const { islands, sites, boat, homeBerth, clue, scale } = buildVisualChart(state);
+  const heading = compassPoint(boat.heading);
+  const homeText = homeBerth.direction ? `返港向${homeBerth.direction}` : state.docked === 'home' ? '已在母港' : '船在母港泊位';
+  const reads = ['已知海图，北向上', `本船朝${heading}`, homeText,
     ...islands.map(i => i.light ? `${i.name}，${i.service}，灯已点亮` : `临时岛位，尚未建交，需交付${i.service}`),
     ...new Set(sites.map(p => SITE_NAMES[p.kind])), ...(clue ? [`${clue}方线索`] : [])];
   return `<svg xmlns="http://www.w3.org/2000/svg" class="visual-chart" viewBox="0 0 ${WIDTH} ${HEIGHT}"
     role="img" aria-label="${reads.join('；')}" font-family="'Microsoft YaHei UI', 'PingFang SC', sans-serif">
-    ${background(id)}${scaleBar(scale)}${edgeClue(clue)}${islands.map(drawIsland).join('')}${drawSites(sites, islands, boat)}
-    <g data-chart-boat transform="${translate(boat.x, boat.y)} rotate(${rounded(boat.heading)})"><title>本船航向</title>${shipGlyph}</g>
+    ${background(id)}${navigation(heading, homeText, clue)}${scaleBar(scale)}${edgeClue(clue)}${islands.map(drawIsland).join('')}${drawSites(sites, islands, boat, homeBerth)}
+    ${drawBerth(homeBerth)}${drawBoat(boat, islands, state.docked, !state.docked && state.boat.speed > 0)}
     ${legend()}
   </svg>`;
 }
