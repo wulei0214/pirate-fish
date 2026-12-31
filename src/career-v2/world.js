@@ -1,0 +1,69 @@
+import { CLASSIC_ISLANDS, islandsWithField } from '../game/world-data.js';
+import { ISLAND_SHORE, getDockBarrier, getIslandOutlineRadius } from '../game/scene-art.js';
+
+const placement = [
+  ['home', -22, 17, Math.PI / 2],
+  ['coral', 376, 151, -Math.PI / 2],
+  ['rock', 770, -674, -Math.PI / 2],
+  ['sand', -1677, 308, Math.PI / 2],
+];
+export const WORLD_BOUNDS = Object.freeze({ minX: -2000, maxX: 2000, minZ: -2000, maxZ: 2000 });
+
+const islands = placement.map(([id, x, z, angle], i) => {
+  const original = CLASSIC_ISLANDS[i];
+  const radius = original.radius * 2;
+  const seed = i + 3;
+  const direction = { x: Math.sin(angle), z: Math.cos(angle) };
+  const bearing = (Math.atan2(direction.z, direction.x) + 2 * Math.PI) % (2 * Math.PI);
+  const beach = getIslandOutlineRadius(radius * ISLAND_SHORE.shoreBeach, seed, bearing, original.type);
+  const dock = Object.freeze({ x: direction.x * (beach + 1), z: direction.z * (beach + 1), angle });
+  const berth = Object.freeze({
+    x: x + dock.x + direction.x * 9 - direction.z * 3.2,
+    z: z + dock.z + direction.z * 9 + direction.x * 3.2,
+    heading: angle,
+  });
+  const layout = original.layout ? Object.freeze({ ...original.layout, dock }) : undefined;
+  const harbor = { id, name: original.name, type: original.type, color: original.color, x, z, radius, seed, dock, berth, layout };
+  return Object.freeze({ ...harbor, dockBarrier: Object.freeze(getDockBarrier(harbor, dock)) });
+});
+
+// 航线点直接登记世界坐标；海图不因发现而改动坐标，种子只决定各鱼点鱼种。
+const siteRows = {
+  coral: [
+    ['fish', 58, 56], ['reef', 92, 39], ['float', 128, 58], ['fish', 160, 104],
+    ['wreck', 212, 75], ['reef', 253, 128], ['fish', 300, 131],
+  ],
+  rock: [
+    ['reef', 111, -63], ['fish', 198, -137], ['float', 288, -270], ['birds', 395, -316],
+    ['wreck', 484, -396], ['fish', 584, -495], ['reef', 681, -569],
+  ],
+  sand: [
+    ['reef', -166, 48], ['fish', -330, 66], ['float', -512, 103], ['birds', -695, 135],
+    ['wreck', -876, 169], ['fish', -1055, 202], ['reef', -1237, 239], ['birds', -1418, 269], ['fish', -1586, 293],
+  ],
+};
+
+const routes = Object.freeze(islands.slice(1).map(({ id }) => Object.freeze({
+  from: 'home', to: id, sites: Object.freeze(siteRows[id].map(([kind, x, z], i) => Object.freeze({
+    id: `${id}-${kind}-${i + 1}`, kind, x, z, discovery: kind === 'reef' || kind === 'wreck' || kind === 'float',
+  }))),
+})));
+const field = Object.freeze({ ...WORLD_BOUNDS, segmentsX: 160, segmentsZ: 160 });
+export const WORLD = Object.freeze({
+  id: 'career-v2', field, islands: Object.freeze(islandsWithField(islands, field)), routes,
+  sites: Object.freeze(routes.flatMap(route => route.sites)),
+  harborRoute: Object.freeze({ waypoints: Object.freeze([]), buoys: Object.freeze([]) }),
+});
+
+export function insideWorld({ x, z }) {
+  return x >= WORLD_BOUNDS.minX && x <= WORLD_BOUNDS.maxX && z >= WORLD_BOUNDS.minZ && z <= WORLD_BOUNDS.maxZ;
+}
+
+export function isShoreHazard({ x, z }) {
+  return islands.some(island => {
+    const dx = x - island.x, dz = z - island.z;
+    const angle = (Math.atan2(dz, dx) + 2 * Math.PI) % (2 * Math.PI);
+    return dx * dx + dz * dz <= (getIslandOutlineRadius(island.radius * ISLAND_SHORE.shoreOuter,
+      island.seed, angle, island.type) + .4) ** 2;
+  });
+}

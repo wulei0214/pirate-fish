@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "play": "node scripts/play-career-v2.mjs",
     "build": "vite build",
     "test": "node --test tests/*.test.js",
     "test:related": "node scripts/test-scope.mjs",
