@@ -48,10 +48,11 @@ export function weatherFor(s, clock = s.clock) {
   });
   const wave = (WAVES[part.from] + (WAVES[part.kind] - WAVES[part.from]) * dt) * (sheltered ? RULES.shelterFactor : 1);
   const next = (part.key + 1) * RULES.forecastHours;
-  const forced = s.trip?.id === 2 && clock < s.trip.start + RULES.forecastHours;
-  const forecast = s.trip?.id === 1 ? null : forced
-    ? { at: s.trip.start + RULES.forecastHours, kind: 'storm' }
-    : { at: Math.max(next, part.start + 1), kind: cycleWeather(s, part.key + 1) };
+  const onset = s.trip?.id === 2 ? s.trip.start + RULES.forecastHours : null;
+  const forcedEnd = onset === null ? null : onset + RULES.forecastHours;
+  const forecastAt = onset !== null && clock < onset ? onset
+    : forcedEnd !== null && clock < forcedEnd ? forcedEnd : next;
+  const forecast = s.trip?.id === 1 ? null : { at: forecastAt, kind: weatherSegment(s, forecastAt).kind };
   return { kind: part.kind, rain: part.kind !== 'fair', storm, wave, windFrom, sheltered, forecast,
     flowX: Math.sin(currentAngle) * current, flowZ: Math.cos(currentAngle) * current };
 }
