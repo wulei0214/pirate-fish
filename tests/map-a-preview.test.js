@@ -165,3 +165,17 @@ test('地图 A 的深水底层与过渡面保留原高度且不会露出原来�
     assert.notEqual(result.object.userData.seabedRole, 'patches');
   }
 });
+
+test('地图 A 仅提交至少部分露出深水底层矩形的色斑，并保留跨边缘的色斑', () => {
+  const reference = createSceneWorld(new THREE.Scene(), quality, MAP_A);
+  const optimized = createSceneWorld(new THREE.Scene(), quality, MAP_A, { optimizeSeabed: true });
+  const positions = world => world.getObjectByName('seabed-patches').geometry.attributes.position;
+  const before = positions(reference.world);
+  const after = positions(optimized.world);
+  const crossesSouth = attr => Array.from({ length: attr.count }, (_, i) => attr.getZ(i))
+    .filter(z => z > MAP_A.field.maxZ).sort((a, b) => a - b);
+  assert.equal(after.count / 3, 120);
+  assert.deepEqual(crossesSouth(after), crossesSouth(before));
+  assert.ok(crossesSouth(after).length > 0);
+  assert.ok(Array.from({ length: after.count }, (_, i) => after.getZ(i)).some(z => z < MAP_A.field.maxZ));
+});

@@ -684,12 +684,23 @@ function makeSeabed(scene, world, islands, optimized) {
     const x = Math.sin(i * 12.989) * 78;
     const z = Math.cos(i * 7.233) * 78;
     const geometry = new THREE.CircleGeometry(1.2 + (i % 4) * 0.42, 12);
-    patchParts.push(coloredPart(geometry, sandColors[i % sandColors.length], {
+    const part = coloredPart(geometry, sandColors[i % sandColors.length], {
       position: [x, -3.57 - (i % 3) * 0.015, z],
       rotation: [-Math.PI / 2, 0, 0],
       scale: [2.1 + (i % 3) * 0.7, 0.72 + (i % 4) * 0.24, 1],
-    }));
+    });
     geometry.dispose();
+    if (optimized) {
+      part.computeBoundingBox();
+      const { min, max } = part.boundingBox;
+      const { minX, maxX, minZ, maxZ } = islands.field;
+      // 内矩形的实心底层位于色斑上方，跨接缝的色斑仍保留。
+      if (min.x >= minX && max.x <= maxX && min.z >= minZ && max.z <= maxZ) {
+        part.dispose();
+        continue;
+      }
+    }
+    patchParts.push(part);
   }
   const patches = new THREE.Mesh(mergedGeometry(patchParts), MATERIAL.seabedPatch);
   patches.name = 'seabed-patches';
