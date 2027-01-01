@@ -131,8 +131,15 @@ async function checkSteering() {
   }
   await pause();
   const chartPosition = await page.locator('#v4-chart-position').textContent();
+  // HUD 与仿真不同频。等海图打开后的首次时钟绘制，再对冻结值作严格比较。
+  const clock = await page.locator('#v4-clock').evaluate(el => new Promise((done, fail) => {
+    const observer = new MutationObserver(() => {
+      observer.disconnect(); clearTimeout(timer); done(el.textContent);
+    });
+    const timer = setTimeout(() => { observer.disconnect(); fail(new Error('海图打开后 HUD 未刷新')); }, 2000);
+    observer.observe(el, { childList: true, characterData: true, subtree: true });
+  }));
   const pausedHeading = await heading();
-  const clock = await page.locator('#v4-clock').textContent();
   await page.keyboard.down('d');
   try { await page.waitForTimeout(1200); } finally { await page.keyboard.up('d'); }
   assert.equal(await page.locator('#v4-chart-position').textContent(), chartPosition);
