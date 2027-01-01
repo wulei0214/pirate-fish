@@ -98,15 +98,16 @@ export function getCareerDaylight({ clock, storm = 0 }) {
   const hour = ((clock % 24) + 24) % 24;
   const night = hour < 4 || hour >= 20 ? 1 : 0, s = clamp01(Number(storm) || 0);
   const darkness = Math.max(night, s);
-  const dusk = (1 - clamp01(Math.abs(hour - 19) / 2.5)) * (1 - darkness);
+  const sunset = 1 - clamp01(Math.abs(hour - 19) / 2.5);
+  const dusk = sunset * (1 - darkness);
   const mix3 = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-  const sun = mix3(mix3(SUN_DAY, SUN_DUSK, dusk), MOON_NIGHT, night);
+  const sun = mix3(mix3(SUN_DAY, SUN_DUSK, sunset), MOON_NIGHT, night);
   const length = Math.hypot(...sun);
   return { hour, night, storm: s, darkness, dusk, sun: sun.map(v => v / length) };
 }
 
-// 岛屿三级表现只按离岸距离切换，与海图发现、建交状态无关：远处看见轮廓不等于上海图。
-export const ISLAND_LOD = Object.freeze({ near: 70, mid: 240, far: 600 });
+// 三画布海平面对角半径约 75–97 格。保留船首 30 格内的完整港景，远景只减细节，不动导航。
+export const ISLAND_LOD = Object.freeze({ near: 40, mid: 54, far: 600 });
 export function careerIslandLevel(distanceToShore) {
   return distanceToShore < ISLAND_LOD.near ? 'near' : distanceToShore < ISLAND_LOD.mid ? 'mid' : distanceToShore < ISLAND_LOD.far ? 'far' : null;
 }
@@ -271,7 +272,7 @@ const WATER_VERTEX = /* glsl */`
       waveLift += .30 * abs(motion) * bowFace * (1. - smoothstep(.48, 2.1, side));
     }
     // 细节网格边缘位移归零，外缘三角面不翘起。
-    float edge = smoothstep(${SEA_HALF_SIZE}.0, ${SEA_HALF_SIZE - 40}.0, max(abs(position.x), abs(position.y)));
+    float edge = 1. - smoothstep(${SEA_HALF_SIZE - 40}.0, ${SEA_HALF_SIZE}.0, max(abs(position.x), abs(position.y)));
     p.y += waveLift * offshoreWave(world, ${SHORE_MESH_PAD}.0) * edge;
     vWorld = p.xyz;
     vec4 mvPosition = viewMatrix * p;
@@ -300,6 +301,8 @@ const ribbonGLSL = (name, count, width0, width1, intensity) => /* glsl */`
         foam = max(foam, band * (${intensity}) * strength * (.55 + .45 * n));
       }
 `;
+// 噪声值域为 .12–.88，取最高的一小段作为近船雨点。
+export const RAIN_POINT_START = .80, RAIN_POINT_END = .87;
 const WATER_FRAGMENT = /* glsl */`
   #include <common>
   #include <packing>
@@ -372,7 +375,8 @@ const WATER_FRAGMENT = /* glsl */`
     // 太阳 / 月亮的颜色只出现在反射带里：细尺度法线给出闪烁碎金，涌浪法线给出宽而弱的底光（只在黄昏）；
     // 白天带很宽且稀疏，黄昏收成一条沿太阳方位的窄金色反射带，夜里是淡淡的月光。
     float lateral = dot(p - boat, sunSide);
-    float path = exp(-pow(lateral / mix(120., 18., warmth), 2.));
+    float crossPath = lateral / mix(120., 18., warmth);
+    float path = exp(-crossPath * crossPath);
     float glint = pow(ndh, specPower) + pow(ndhSwell, specPower * .35) * .50 * warmth;
     color += sunColor * glint * path * specStrength * shadow;
     // 黄昏反射带：带内所有涌浪朝阳面都染上金色，和带外的紫蓝海面形成明确的方向感。
@@ -416,11 +420,13 @@ const WATER_FRAGMENT = /* glsl */`
       ${ribbonGLSL('trailArmR', WAKE_TRAIL.count, '.16', '.62', 'smoothstep(0., .08, age) * pow(1. - age, 1.4) * 1.05 * (.70 + .30 * smoothstep(.2, .75, nv.a))')}
     }
     // 雨点打在水面：近船细碎亮点。
-    foam = max(foam, smoothstep(.90, 1., nv.a) * rain * nearDetail * .4);
+    foam = max(foam, smoothstep(${RAIN_POINT_START}, ${RAIN_POINT_END}, nv.a) * rain * nearDetail * .4);
 
     color = mix(color, foamColor * (.55 + .45 * ndl) * mix(1., shadow, .8), clamp(foam, 0., .95));
     color *= mix(1., .26, night);
     color = mix(color, color * nightTint + vec3(.004, .006, .014), night);
+    // 暗部保留冷色浪脊；不扩大船灯半径，也不提亮整片夜海或岛屿。
+    color += night * vec3(.003, .012, .023) * crest * (.55 + .45 * ndl);
     float grey = dot(color, vec3(.3, .5, .2));
     color = mix(color, vec3(grey) * vec3(.62, .70, .74), storm * .7);
     color *= mix(1., .58, storm * (1. - night));
@@ -517,24 +523,27 @@ const MID_RELIEF = { port: '#8f9b70', coral: '#acb6a0', rock: '#858780', sand: '
 function makeIslandMid(island, art, windows) {
   const { radius, seed, type, color } = island;
   const mid = new THREE.Group();
-  const flat = (ratio, at, material, lift, outlineSeed, segments = 24) => {
+  const flat = (ratio, material, lift, outlineSeed, segments = 48) => {
     const shape = new THREE.Shape(createIslandOutline(radius * ratio, outlineSeed, segments, type).map(({ x, z }) => new THREE.Vector2(x, -z)));
     return place(mid, new THREE.ShapeGeometry(shape), material, 0, lift).rotation.x = -Math.PI / 2;
   };
-  flat(ISLAND_SHORE.shoreBeach, 0, standard('#e2d3a6'), .05, seed);
-  flat(ISLAND_SHORE.shoreInner, 0, standard(color), .11, seed + 1);
+  flat(ISLAND_SHORE.shoreBeach, standard('#e2d3a6'), .05, seed);
+  flat(ISLAND_SHORE.shoreInner, standard(color), .11, seed + 1);
   const relief = createIslandOutline(radius * .27, seed + 2, 16, 'natural');
   const reliefShape = new THREE.Shape(relief.map(({ x, z }) => new THREE.Vector2(x - .5, -z - 4.2)));
   place(mid, new THREE.ShapeGeometry(reliefShape), standard(MID_RELIEF[type]), 0, .16).rotation.x = -Math.PI / 2;
   const layout = island.layout ?? ISLAND_LAYOUTS[type];
   const houses = layout.houses ?? (type === 'sand' ? [{ x: 1.8, z: -2.2, scale: 1.15, wall: '#e6c28b', roof: '#d99b54', angle: .2 }] : []);
-  for (const { x: px, z: pz, scale, wall, roof } of houses) {
+  for (const { x: px, z: pz, scale, wall, roof, angle } of houses) {
     const house = new THREE.Group();
     house.position.set(px * 1.5, .12, pz * 1.5);
+    house.rotation.y = angle;
     house.scale.setScalar(scale);
     mid.add(house);
     place(house, art.box, standard(wall), 0, .9).scale.set(2.9, 1.8, 2.8);
-    place(house, art.hutRoof, standard(roof), 0, 2.25).scale.set(2.42, .9, 2.42);
+    const cap = place(house, art.hutRoof, standard(roof), 0, 2.25);
+    cap.scale.set(2.42, .9, 2.42);
+    cap.rotation.y = Math.PI / 4;
     const material = standard('#4e887f');
     material.emissive.set('#ffad56');
     windows.push(material);
@@ -560,7 +569,7 @@ function makeIsland(island, scene, art, palm, harborArt) {
   const reliefMaterial = art.terrain.clone();
   reliefMaterial.color.set(relief.userData.baseColor);
   place(near, relief, reliefMaterial);
-  const outline = createIslandOutline(radius * ISLAND_SHORE.shoreBeach, seed, 16, type);
+  const outline = createIslandOutline(radius * ISLAND_SHORE.shoreBeach, seed, 48, type);
   const shape = new THREE.Shape(outline.map(({ x, z }) => new THREE.Vector2(x, -z)));
   place(far, new THREE.ShapeGeometry(shape), standard(color), 0, .06).rotation.x = -Math.PI / 2;
   makeDock(island, near, art);
@@ -921,7 +930,7 @@ export async function createCareerV2View(canvas) {
     uniforms.specStrength.value = .55 + dusk * 1.0 + night * .05;
     scene.background.copy(SKY_DAY).lerp(SKY_DUSK, dusk).lerp(SKY_NIGHT, night).lerp(SKY_STORM, storm * (1 - night) * .85);
     scene.fog.color.copy(scene.background);
-    // 雾按镜头深度：船在视箱中心，远岛剪影在 240–600 格处逐渐退进天色。
+    // 雾按镜头深度衰减，独立于导航灯牌和海图发现状态。
     const eyeDistance = Math.hypot(eye[0] - target[0], eye[1] - target[1], eye[2] - target[2]);
     scene.fog.near = eyeDistance + 36 * COS_PITCH;
     scene.fog.far = eyeDistance + (ISLAND_LOD.far + 20) * COS_PITCH;
@@ -941,7 +950,7 @@ export async function createCareerV2View(canvas) {
     shipLamp.distance = light.shipRange;
 
     // 船体姿态：涌浪坡度决定俯仰横摇，推进抬艏，转向时船尾外甩、船身向外侧倾。
-    const dt = attitude.clock === null ? 0 : Math.max(0, (state.clock - attitude.clock) * HOUR_SECONDS);
+    const dt = attitude.clock === null ? 0 : (state.clock - attitude.clock) * HOUR_SECONDS;
     const yaw = attitude.heading === null ? 0 : turnAngle(heading - attitude.heading) / Math.max(dt, 1e-3);
     const slopes = careerSwellSlope(x, z, time, wave);
     const fx = Math.sin(heading), fz = Math.cos(heading);
@@ -949,7 +958,9 @@ export async function createCareerV2View(canvas) {
     const pitchTarget = state.docked ? 0 : -Math.atan(along) * .9 - .028 * motion;
     const rollTarget = state.docked ? 0 : Math.atan(across) * 1.1 + attitude.yawRate * speedNorm * .5;
     const blend = 1 - Math.exp(-dt * 5);
-    if (dt > 0) {
+    if (state.docked || dt < 0) {
+      attitude.pitch = attitude.roll = attitude.yawRate = 0;
+    } else if (dt > 0) {
       attitude.pitch += (pitchTarget - attitude.pitch) * blend;
       attitude.roll += (rollTarget - attitude.roll) * blend;
       attitude.yawRate += (Math.max(-1, Math.min(1, yaw / .8)) - attitude.yawRate) * (1 - Math.exp(-dt * 3));
@@ -960,7 +971,7 @@ export async function createCareerV2View(canvas) {
     sail.visible = Boolean(isSailing);
     for (const buoy of berthFloats) {
       const p = buoy.position;
-      buoy.visible = Math.hypot(x - p.x, z - p.z) < ISLAND_LOD.near;
+      buoy.visible = Math.hypot(x - p.x, z - p.z) < 70;
       if (buoy.visible) p.y = sampleCareerSeaHeight(p.x, p.z, time, wave, state.boat);
     }
 

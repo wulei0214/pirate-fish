@@ -22,6 +22,9 @@ test('白天太阳高、黄昏太阳压低到视线方位附近，夜里换成�
   const storm = view.getCareerDaylight({ clock: 12, storm: 1 });
   assert.equal(storm.darkness, 1); assert.equal(storm.night, 0);
   assert.deepEqual(storm.sun, noon.sun, '风暴不移动太阳');
+  const stormDusk = view.getCareerDaylight({ clock: 19, storm: 1 });
+  assert.deepEqual(stormDusk.sun, dusk.sun, '风暴不能把落日抬回正午');
+  assert.equal(stormDusk.dusk, 0, '风暴遮住晚霞');
   assert.equal(view.getCareerDaylight({ clock: 3.99 }).night, 1);
   assert.equal(view.getCareerDaylight({ clock: 4 }).night, 0);
   assert.equal(view.getCareerDaylight({ clock: 19.99 }).night, 0);
@@ -29,7 +32,7 @@ test('白天太阳高、黄昏太阳压低到视线方位附近，夜里换成�
   assert.equal(view.getCareerDaylight({ clock: 20 }).dusk, 0, '入夜后不再有黄昏系数');
 });
 
-test('岛屿三级表现只按离岸距离切换：70 / 240 / 600 格，与发现或建交状态无关', () => {
+test('岛屿三级表现只按离岸距离切换，与发现或建交状态无关', () => {
   assert.equal(view.careerIslandLevel(0), 'near');
   assert.equal(view.careerIslandLevel(view.ISLAND_LOD.near - 1), 'near');
   assert.equal(view.careerIslandLevel(view.ISLAND_LOD.near), 'mid');
@@ -40,6 +43,21 @@ test('岛屿三级表现只按离岸距离切换：70 / 240 / 600 格，与发�
   assert.ok(view.ISLAND_LOD.near < view.ISLAND_LOD.mid && view.ISLAND_LOD.mid <= 600);
   // 函数只接收距离：没有任何发现、建交或海图参数可以影响它。
   assert.equal(view.careerIslandLevel.length, 1);
+});
+
+test('三画布内均有可见的近岸、中景和远景区间，卸载仍在 600 格', () => {
+  for (const [width, height] of [[960, 600], [1440, 900], [1920, 1000]]) {
+    const pose = view.getCareerCameraPose({ x: 0, z: 0 }, width, height);
+    for (const [distance, expected] of [[30, 'near'], [43, 'mid'], [56, 'far']]) {
+      // 取屏幕右上对角方向的岸点，留出边缘余量，而非只测场外阈值。
+      const angle = Math.PI / 5 + Math.PI / 4;
+      const edge = view.projectCareerGround(pose, { x: distance * Math.sin(angle), z: distance * Math.cos(angle) });
+      assert.ok(Math.abs(edge.x) < .9 && Math.abs(edge.y) < .9);
+      assert.equal(view.careerIslandLevel(distance), expected);
+    }
+  }
+  assert.equal(view.careerIslandLevel(599), 'far');
+  assert.equal(view.careerIslandLevel(600), null);
 });
 
 test('巡航尾迹按时间从旧到新排列，转弯后折线跟着弯，停船后按寿命消散，跳位不残留', () => {
@@ -120,4 +138,14 @@ test('海面噪声纹理可无缝平铺，梯度与值都在合法范围内', ()
     }
   }
   detail.dispose(); noise.dispose();
+});
+
+test('真实噪声纹理的雨点区间既能触发也不过密', () => {
+  const { detail, noise } = view.createSeaNoiseTextures();
+  try {
+    const alpha = noise.image.data.filter((_, index) => index % 4 === 3);
+    const above = threshold => alpha.filter(value => value / 255 > threshold).length / alpha.length;
+    assert.ok(above(view.RAIN_POINT_START) > .005 && above(view.RAIN_POINT_START) < .08);
+    assert.ok(above(view.RAIN_POINT_END) > 0 && view.RAIN_POINT_END > view.RAIN_POINT_START);
+  } finally { detail.dispose(); noise.dispose(); }
 });
