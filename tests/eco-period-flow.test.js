@@ -6,9 +6,10 @@ import { periodRules } from '../src/game/eco-period.js';
 
 // 执行实际主循环接线；替身仅覆盖浏览器表现与后续记录，不重写规则选择。
 function runtime() {
-  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
+  const source=readFileSync(new URL('../src/main.js',import.meta.url),'utf8').replaceAll('\r\n','\n');
   const start=source.indexOf('function advanceSimulation(dt, wallDt = dt) {');
   const end=source.indexOf('\n}\n',start)+2;
+  assert.ok(start >= 0 && end > start, '未找到完整的 advanceSimulation 主循环');
   let rules=null,updates=0;
   const s={session:{state:'freeRoam'},simulationTime:0,palmGroups:[],routeMarkers:[],boat:{x:95,z:95,speed:0},periodRules,
     ecoClock:{timeOfDay:6},ecoContext:{boat:{}},ecoSchoolAdapters:[],ecoRuntime:null,ambientLife:null,gameplayUI:null,trailUI:null,trailRun:null,reef:null,atmosphere:null,
