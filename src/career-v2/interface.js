@@ -1,3 +1,4 @@
+import { mountSailingHud, supplyLow } from './hud-sailing.js';
 import { driveFor, HELM, HOUR_SECONDS } from './helm.js';
 import { FISH, GIFTS, RULES, SUPPLIES, UPGRADES, WISHES } from './rules-config.js';
 import { activityFor, canTreat, castBlock, currentWish, fishLeft, routeFuel, settlementQuote } from './voyage.js';
@@ -9,11 +10,9 @@ import { createSupplyShop } from './supply-shop.js';
 export { canTreat };
 
 const island = id => WORLD.islands.find(row => row.id === id);
-const headingText = angle => `${String(Math.round(angle) % 360).padStart(3, '0')}°`;
 const gauge = n => Number(n).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
 const money = cents => `${(cents / 100).toFixed(2)} 金币`;
 const gearLabel = ['倒车', '空挡', '前进一', '前进二'];
-const climateText = { fair: '晴', rain: '雨', storm: '风暴' };
 
 export const ERRORS = {
   stale: '另一个窗口已更新进度。先刷新本页，再继续操作。',
@@ -110,22 +109,38 @@ export function navigationFor(s, width, height, pose = getCareerCameraPose(s.boa
   return { heading, home: { ...direction(approachingBerth ? homeBerth : WORLD.islands[0]), ...(approachingBerth && { approachingBerth }) }, markers };
 }
 
-export function edgePosition(screen, w, h, used) {
-  const dx = screen.x*w/2, dy = -screen.y*h/2;
-  const halfX = w/2-58, halfY = h/2-122;
-  const k = Math.min(halfX/Math.abs(dx), halfY/Math.abs(dy));
-  let x=w/2+dx*k, y=h/2+dy*k;
-  // 底边左段有航况告警；灯点沿边界绕到左栏，不向中心侵入船首视野。
-  if (dy>0 && x < w*.30+65 && y>=h-155) { x=58; y=h-180; }
-  const vertical = x<60 || x>w-60;
-  const offsets = vertical ? [0,31,-31,62,-62,93,-93] : [0,107,-107,214,-214,321,-321];
-  for (const shift of offsets) {
-    const px=x+(vertical?0:shift), py=y+(vertical?shift:0);
-    if (px<58 || px>w-58 || py<121.99 || py>h-121.99) continue;
-    if (py>h-155 && px < w*.30+65) continue;
-    if (used.every(p=>Math.abs(px-p.x)>=106 || Math.abs(py-p.y)>=30)) return {x:px,y:py};
+export function edgePosition(screen, w, h, used, avoidRects = []) {
+  const dx = screen.x * w / 2, dy = -screen.y * h / 2;
+  const halfX = w / 2 - 58, halfY = h / 2 - 122;
+  const k = Math.min(halfX / Math.abs(dx), halfY / Math.abs(dy));
+  let x = w / 2 + dx * k, y = h / 2 + dy * k;
+  if (!avoidRects.length && dy > 0 && x < w * .30 + 65 && y >= h - 155) { x = 58; y = h - 180; }
+  const vertical = x < 60 || x > w - 60;
+  const offsets = vertical ? [0, 31, -31, 62, -62, 93, -93] : [0, 107, -107, 214, -214, 321, -321];
+  const blocked = (px, py) => avoidRects.some(r => px + 51 > r.left && px - 51 < r.right && py + 13.5 > r.top && py - 13.5 < r.bottom);
+  // 先试原来的局部偏移；遇到长告警或多灯时沿同侧继续搜索。
+  for (let i = 4; avoidRects.length && i <= (vertical ? h / 31 : w / 107); i++) {
+    const delta = i * (vertical ? 31 : 107); offsets.push(delta, -delta);
   }
-  return {x,y};
+  for (const shift of offsets) {
+    const px = x + (vertical ? 0 : shift), py = y + (vertical ? shift : 0);
+    // 屏边投影的浮点尾差不能把合法侧边点送到角落。
+    if (px < 58 - 1e-8 || px > w - 58 + 1e-8 || py < 121.99 || py > h - 121.99) continue;
+    if (!avoidRects.length && py > h - 155 && px < w * .30 + 65) continue;
+    if (avoidRects.length && ((px - w/2)*dx < 0 || (py - h/2)*dy < 0)) continue;
+    if (blocked(px, py)) continue;
+    if (used.every(p => Math.abs(px - p.x) >= 106 || Math.abs(py - p.y) >= 30)) return { x: px, y: py };
+  }
+  if (!avoidRects.length) return {x,y};
+  // 下边被提示区占满时，改沿最近的侧边分配；箭头仍使用真实灯室方向。
+  {
+    const px = dx < 0 ? 58 : w - 58;
+    for (let n = 0; n <= h/2 - 122; n += 4) {
+      const py = dy > 0 ? h - 122 - n : 122 + n;
+      if (!blocked(px, py) && used.every(p => Math.abs(px-p.x) >= 106 || Math.abs(py-p.y) >= 30)) return { x:px, y:py };
+    }
+  }
+  return { x, y };
 }
 
 function speedText(actual) {
@@ -133,15 +148,22 @@ function speedText(actual) {
   const limit = [RULES.fishingSpeed, RULES.dockingSpeed].find(value => actual > value && Number(rounded) === value);
   return limit == null ? rounded : `>${limit.toFixed(1)}`;
 }
-export const helmText = boat => `${gearLabel[boat.gear + 1]} · ${speedText(boat.actualSpeed)} 格/秒 · ${boat.sail ? '已张帆' : '已收帆'} · 定向${boat.pilot != null ? '开' : '关'}`;
-const low = (s, key) => s.stocks[key] < SUPPLIES[key].max * RULES.warningFrac;
-export function warningsFor(s, env) {
+function helmReading(boat) {
+  return { gear: gearLabel[boat.gear + 1], speed: speedText(boat.actualSpeed),
+    sail: boat.sail ? '已张帆' : '已收帆', pilot: `定向${boat.pilot != null ? '开' : '关'}` };
+}
+export function helmText(boat) {
+  const { gear, speed, sail, pilot } = helmReading(boat);
+  return `${gear} · ${speed} 格/秒 · ${sail} · ${pilot}`;
+}
+const low = (s, key) => supplyLow(key, s.stocks[key]);
+function warningList(s, env, locked = false) {
   const warnings = [];
-  if (s.health.some(h => h < RULES.fitHealth)) warnings.push(canTreat(s) ? '船员伤病 · H 用药' : '船员伤病 · 缺药，请补给');
+  if (s.health.some(h => h < RULES.fitHealth)) warnings.push(locked ? '船员伤病 · 先处理存档' : canTreat(s) ? '船员伤病 · H 用药' : '船员伤病 · 缺药，请补给');
   if (!s.docked) {
     if (low(s,'fuel')) warnings.push(`${s.stocks.fuel <= 0 ? '燃油耗尽' : '燃油偏低'} · 张帆或呼救`);
-    if (low(s,'food')) warnings.push('食物偏低');
-    if (low(s,'water')) warnings.push('淡水偏低');
+    if (low(s,'food')) warnings.push(s.stocks.food <= 0 ? '食物耗尽 · 返港补给' : '食物偏低');
+    if (low(s,'water')) warnings.push(s.stocks.water <= 0 ? '淡水耗尽 · 返港补给' : '淡水偏低');
     const { boat } = s;
     if (boat.contact && boat.actualSpeed < .8) warnings.unshift(s.stocks.fuel <= 0
       ? '船身贴障且无油 · 借顺风驶离或呼救'
@@ -155,7 +177,11 @@ export function warningsFor(s, env) {
       else if (boat.gear === 2 && boat.speed >= 0 && boat.speed < top - .5) warnings.push('按住 Shift 更快达到巡航速度');
     }
   }
-  return warnings.join(' · ');
+  return warnings;
+}
+
+export function warningsFor(s, env) {
+  return warningList(s, env).join(' · ');
 }
 
 // 提示和按键、点击共同使用这一项裁决，不能在按键时穿透到另一个目标。
@@ -198,66 +224,17 @@ function tag(name, text, className = '') {
   return el;
 }
 
-// 同一套 24×24 手绘轮廓，沿用底栏文字和单位，不用系统 emoji。
-const icons = {
-  fuel: '<path fill="#e68a53" d="M5 7L9 3H18L21 7V21H4V8Z"/><path d="M9 7h7V5H11ZM8 11l9 7m0-7-9 7M4 4l3 2"/>',
-  food: '<path fill="#dc9e55" d="M3 15Q6 3 15 4Q23 4 21 12Q17 20 8 20Q2 20 3 15Z"/><path d="M7 9l3 4m1-7 3 4m1-6 3 4"/>',
-  water: '<path fill="#44abc9" d="M12 2Q4 12 5 15A7.2 7.2 0 0 0 19 15Q20 12 12 2Z"/><path d="M8 14q0 3 3 4"/>',
-  ice: '<path fill="#87cddd" d="M3 7L12 3 21 7V17L12 21 3 17Z"/><path d="M3 7l9 4 9-4M12 11v10M6 14v-3"/>',
-  bait: '<path d="M16 6v9a6 6 0 0 1-12 0v-4l4 4"/><circle cx="16" cy="4" r="2"/><path stroke="#ee9866" stroke-width="3.5" d="M11 9q1-3 5 0t3 4q-1 2-5 0"/>',
-  medicine: '<rect x="3" y="7" width="18" height="14" rx="3" fill="#c25e47"/><path d="M8 7V4H16V7M12 10v8M8 14h8" stroke-width="2.5"/>',
-  parts: '<path fill="#b4c3bf" d="M20 8a6 6 0 0 1-7 5L6 21Q2 22 3 17L11 10A6 6 0 0 1 17 3L14 7 17 10Z"/>',
-  hold: '<path fill="#50a999" d="M3 12Q9 3 17 10L22 7 21 17 17 14Q9 21 3 12Z"/><path d="M10 8q4 4 0 8"/><circle cx="7" cy="12" r="1" fill="#153540"/>',
-  wish: '<path fill="#dc955b" d="M8 21L2 10Q2 4 8 5Q12 0 16 5Q22 4 22 10L16 21Z"/><path d="M8 5l3 14M16 5l-3 14M3 9l6 10M21 9l-6 10M8 18h8"/>',
-};
-const setText = (el,text) => { if (el.textContent !== text) el.textContent = text; };
-
 export function mountInterface(actions) {
   document.body.className = 'follow-mode';
   document.body.innerHTML = `
     <main class="follow-game" aria-label="海岛惊鱼 · 远洋生涯">
       <canvas id="v4-canvas" tabindex="0" aria-label="机帆船驾驶区"></canvas>
-      <header class="follow-brand" aria-label="母港方向，相对船首">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#123b49" stroke="#e9bd73"/>
-          <circle cx="24" cy="24" r="19" stroke="#c4d9d6" stroke-dasharray="1 4" fill="none"/>
-          <g id="v4-home-arrow"><path d="M24 6L33 35 24 30 15 35Z" fill="#ffcf6b"/><path d="M24 6V30L33 35Z" fill="#df8b36"/></g></svg>
-        <div><strong id="v4-home"></strong><div id="v4-course"></div></div>
-      </header>
-      <section class="follow-compass" aria-label="船首航向与操船状态">
-        <svg id="v4-tape" class="follow-tape" viewBox="0 0 432 48" aria-hidden="true">
-          <g id="v4-tape-scroll"></g><path d="M208 1H224L216 13Z" fill="#ffd173" stroke="#925323"/>
-          <g id="v4-lights"></g></svg>
-        <div><strong id="v4-heading"></strong><span id="v4-helm"></span></div>
-      </section>
-      <section class="follow-weather" aria-label="航况">
-        <div><strong id="v4-clock"></strong><span id="v4-climate"></span></div>
-        <div id="v4-weather"></div><div><span id="v4-condition"></span><span id="v4-wallet"></span></div>
-      </section>
-      <div id="v4-markers" class="follow-markers" aria-hidden="true"></div>
-      <section class="follow-guide" aria-label="方向与操作">
-        <button id="v4-prompt" type="button" hidden></button><div id="v4-rod" hidden></div>
-      </section>
-      <section class="follow-alerts" role="status" aria-live="polite"><p id="v4-warning"></p><p id="v4-notice"></p></section>
-      <footer class="follow-footer">
-        <button id="v4-chart" type="button">海图 <kbd>M</kbd></button>
-        <div id="v4-stock" class="follow-stocks" aria-label="船上库存"></div>
-        <button id="v4-menu" type="button">菜单 <kbd>Esc</kbd></button>
-      </footer>
+      <div id="v4-hud"></div>
       <dialog id="v4-dialog" aria-labelledby="v4-dialog-title"><div class="follow-sheet"><header><h1 id="v4-dialog-title"></h1><button id="v4-close" type="button" aria-label="关闭">关闭</button></header><div id="v4-sheet-content"></div><p id="v4-sheet-status" role="status" aria-live="polite"></p></div></dialog>
       <div id="v4-loading" class="follow-loading" role="status">正在加载海图和存档</div>
     </main>`;
-  // 三圈连续刻度覆盖接缝。滚动时只平移，不对归一化角度做 CSS 补间。
-  const tape = byId('tape-scroll');
-  const labels = ['N','NE','E','SE','S','SW','W','NW'];
-  const marks = [];
-  for (let a=-360; a<=720; a+=5) {
-    const x = a * 1.2;
-    marks.push(`<path d="M${x} 2v${a%45===0 ? 10 : a%15===0 ? 7 : 4}" stroke="${a%45===0 ? '#ffd588' : '#8cb0b6'}"/>`);
-    if (a%45===0) marks.push(`<text x="${x}" y="28" text-anchor="middle" class="${a%90===0 ? 'major' : ''}">${labels[(a/45+8)%8]}</text>`);
-  }
-  tape.innerHTML = marks.join('');
-  const canvas = byId('canvas'), dialog = byId('dialog'), stock = byId('stock');
-  const notice = byId('notice');
+  const canvas = byId('canvas'), dialog = byId('dialog');
+  const instruments = mountSailingHud(byId('hud'), { ...actions, canTreat }, { continuousHeading, edgePosition });
   let page = null, message = '', noticeTimer;
   const shopPreferences = { key: 'fuel', quantities: Object.create(null), busy: false };
   const line = text => tag('p', text);
@@ -350,12 +327,15 @@ export function mountInterface(actions) {
         break;
       }
       case 'menu': {
-        const back = tag('a', '返回试玩入口'); back.href = '/?view=follow';
-        nodes = [line(actions.blocked() ? '当前窗口暂停，未确认的操作没有覆盖现有存档。' : '船与时间均已暂停。关闭后继续。'),
+        const pending = actions.pending();
+        const back = pending ? button('返回试玩入口', null, true) : tag('a', '返回试玩入口');
+        if (!pending) back.href = '/?view=follow';
+        nodes = [line(pending ? '保存结果待确认，请重试保存。确认前请勿刷新或关闭页面。'
+          : actions.blocked() ? '当前窗口暂停，未确认的操作没有覆盖现有存档。' : '船与时间均已暂停。关闭后继续。'),
           line(actions.lastSaved() ? `最近保存：${new Date(actions.lastSaved()).toLocaleTimeString('zh-CN')}` : '本页尚无新写入。')];
         nodes.push(line('W/S 换档 · A/D 打舵 · Shift 二档提速 · X 空挡 · R 帆 · F 定向舵 · E 交互 · 空格收线 · H 用药 · M 海图'));
         if (!actions.blocked()) nodes.push(button('继续', close, actions.pending(), true), button('呼叫救援', () => open('rescue'), !s.trip || actions.pending()));
-        nodes.push(button('重新读取存档', () => location.reload()), back);
+        nodes.push(button('重新读取存档', () => { if (!actions.pending()) location.reload(); }, pending), back);
         break;
       }
       case 'rescue': nodes = [line(`拖返母港需 ${money(RULES.rescueCents)}，现金不足记账。渔获损失 ${Math.round((1-RULES.rescueShare)*100)}%（${gauge(s.catch.length*RULES.fishKg*(1-RULES.rescueShare))} 千克），保留 ${RULES.rescueShare*100}% 一次结算，预计鱼款 ${money(settlementQuote(s, RULES.rescueShare))}；心愿物保留。`),
@@ -371,12 +351,14 @@ export function mountInterface(actions) {
       shopPreferences.restoreFocus = null;
     } else nextFocus = [...content.querySelectorAll('button,a')].find(b => b.textContent === active && !b.disabled);
     if (dialog.open && nextFocus) nextFocus.focus();
+    else if (dialog.open && !dialog.contains(document.activeElement)) byId('close').focus();
   }
   function open(which) {
     if (!actions.state()) return;
     page = which;
     show(actions.state());
     if (!dialog.open) dialog.showModal();
+    if (which === 'chart') byId('close').focus();
     actions.clearKeys();
   }
   function close() {
@@ -390,97 +372,29 @@ export function mountInterface(actions) {
   byId('close').onclick = close;
   byId('menu').onclick = () => open('menu');
   byId('chart').onclick = () => open('chart');
-  const prompt = byId('prompt'); prompt.onclick = actions.interact;
-  function bin(key, name) {
-    const el = key === 'medicine' ? button('', () => actions.act({ type: 'treat' })) : tag('span', '');
-    el.className = 'follow-bin'; el.dataset.item = key; el.title = name;
-    el.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#ffebc0" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${icons[key]}</svg><span>${name}</span><b></b>`;
-    stock.append(el); return el;
-  }
-  const bins = Object.entries(SUPPLIES).map(([key,item]) => [key,bin(key,item.name)]);
-  const hold = bin('hold','鱼舱'), token = bin('wish','心愿物');
-  const dots = new Map();
-  let lastHeading;
   function navigate(s, pose) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    const {heading,home,markers} = navigationFor(s,w,h,pose);
-    setText(byId('heading'),`${compassPoint(heading)} ${headingText(heading)}`);
-    lastHeading = continuousHeading(lastHeading ?? heading,heading);
-    if (lastHeading < -180 || lastHeading > 540) lastHeading = heading;
-    tape.setAttribute('transform',`translate(${216-lastHeading*1.2} 0)`);
-    byId('home-arrow').setAttribute('transform',`rotate(${home.relative} 24 24)`);
-    setText(byId('home'),`${home.approachingBerth ? '母港泊位' : '母港'} ${headingText(home.angle)} · ${Math.round(home.distance)} 格`);
-    setText(byId('helm'),helmText(s.boat));
-    for (const [id,{edge,mark}] of dots) if (!markers.some(m=>m.id===id)) {
-      edge.remove(); mark.remove(); dots.delete(id);
-    }
-    const used = [], ticks = [];
-    for (const {id,screen,relative,name,angle} of markers) {
-      if (!dots.has(id)) {
-        const edge = tag('span',name,'follow-light'); edge.dataset.tower = id;
-        edge.prepend(tag('i','')); byId('markers').append(edge);
-        const mark = document.createElementNS('http://www.w3.org/2000/svg','g');
-        mark.dataset.tower = id;
-        mark.innerHTML = `<title>${name}灯塔</title><path d="M-4 6L-2-3 0-5 2-3 4 6Z M-7-3H-4M4-3H7M0-6V-8" stroke="currentColor" fill="currentColor"/>`;
-        byId('lights').append(mark); dots.set(id,{edge,mark});
-      }
-      const {edge,mark} = dots.get(id);
-      const spot=edgePosition(screen,w,h,used);
-      used.push(spot); edge.style.left=`${spot.x}px`; edge.style.top=`${spot.y}px`;
-      edge.firstChild.style.transform=`rotate(${Math.atan2(-screen.y*h,screen.x*w)}rad)`;
-      const tx = Math.max(9,Math.min(423,216+relative*1.2));
-      const slot = [0,16,-16,32,-32].map(d=>tx+d).find(v=>v>=9 && v<=423 && ticks.every(t=>Math.abs(t-v)>=15)) ?? tx;
-      ticks.push(slot);
-      mark.setAttribute('transform',`translate(${slot} 39)`);
-      setText(mark.firstChild,`${name}灯塔 ${headingText(angle)}`);
-    }
+    instruments.renderNav(navigationFor(s, w, h, pose), w, h);
+    instruments.renderHelm(s.boat, helmReading(s.boat));
   }
-
   function hud(s, env) {
-    const hour = Math.floor(s.clock % 24), minute = Math.floor((s.clock - Math.floor(s.clock)) * 60);
-    byId('clock').textContent = `第 ${Math.floor(s.clock / 24) + 1} 天 · ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-    const hint = env.forecast?.kind === 'storm' ? ` · ${gauge(env.forecast.at - s.clock)} 小时后风暴` : '';
-    setText(byId('climate'),climateText[env.kind]);
-    byId('clock').classList.toggle('dusk',hour>=17 && hour<20);
-    setText(byId('weather'),`来风 ${compassPoint(degrees(env.windFrom))}${hint}`);
-    byId('weather').style.setProperty('--wind',`${env.windFrom}rad`);
-    setText(byId('condition'),`船况 ${gauge(s.condition)}`);
-    setText(byId('wallet'),`${s.wallet.toLocaleString('zh-CN')} 金币`);
-    const goal = island(currentWish(s)?.at), carried = s.wish.taken;
-    setText(byId('course'),s.docked ? '已靠泊' : !carried && goal
-      ? `心愿线索 · ${compassPoint(degrees(bearing(s.boat,goal)))}` : '箭头相对船首');
-    setText(byId('warning'),warningsFor(s, env));
-    for (const [key, el] of bins) {
-      setText(el.lastChild,gauge(s.stocks[key]));
-      const alert = ['fuel','food','water'].includes(key) && low(s,key);
-      el.classList.toggle('is-low',alert); el.title = SUPPLIES[key].name + (alert ? '余量低' : '');
-      if (key === 'medicine') el.disabled = !canTreat(s) || actions.pending() || !!actions.blocked();
-    }
-    setText(hold.lastChild,`${s.catch.length * RULES.fishKg}/${UPGRADES.hold.values[s.upgrades.hold]} 千克`);
-    setText(token.lastChild,`${carried ? '已取得' : ''}${currentWish(s)?.name ?? '已完成'}`);
-    const interaction = interactionFor(s);
-    let text = interaction.text;
-    if (actions.blocked()) text = '按 Esc 打开菜单，重新读取存档';
-    else if (actions.pending()) text = '按 Esc 打开菜单，重试保存';
-    prompt.hidden = !text || !!page; setText(prompt,text);
-    prompt.disabled = !interaction.action || !!actions.blocked() || actions.pending();
-    const r = s.rod, rod = byId('rod');
-    rod.hidden = !r;
-    const lineText = r?.stage === 'waiting' ? '等鱼咬钩…' : r ? r.tension > FISH[r.species].danger - .09 ? '松手 · 拉力过高' : '按住空格收线' : '';
-    if (r && !rod.firstChild) {
-      const meter = document.createElement('progress'); meter.max = 1; meter.setAttribute('aria-label','鱼线拉力');
-      rod.append(tag('span',''), tag('span','拉力'), meter);
-    }
-    if (r) { setText(rod.firstChild,lineText); rod.lastChild.value = r.tension; rod.classList.toggle('danger',lineText.includes('松手')); }
+    const wish = currentWish(s), goal = island(wish?.at);
+    const clue = !s.wish.taken && goal && !s.visited.includes(goal.id) && !s.friends.includes(goal.id)
+      ? compassPoint(degrees(bearing(s.boat, goal))) : null;
+    const locked = actions.blocked() ? '按 Esc 打开菜单，重新读取存档'
+      : actions.pending() ? '按 Esc 打开菜单，重试保存' : '';
+    instruments.renderStatus(s, env, { wish, clue, warnings: warningList(s, env, locked), interaction: interactionFor(s), locked });
   }
 
   return { canvas, hud, navigate, open, close, get page() { return page; }, refresh: show,
     ready() { byId('loading').hidden = true; },
     notify(text) {
       clearTimeout(noticeTimer);
-      message = text; notice.textContent = text; byId('sheet-status').textContent = text;
-      noticeTimer = setTimeout(() => { message = ''; notice.textContent = ''; }, 4200);
+      message = text; instruments.notify(text); byId('sheet-status').textContent = text;
+      // 定时保存可能在菜单打开后才失败，此路径没有操作回调来重建菜单。
+      if (page === 'menu' && (actions.pending() || actions.blocked())) show(actions.state());
+      noticeTimer = setTimeout(() => { message = ''; instruments.notify(''); }, 4200);
     },
     error(text) { const loading = byId('loading'); loading.classList.add('is-error'); loading.replaceChildren(line(text), button('重试连接', () => location.reload()), button('返回主菜单', () => { location.href = '/'; })); },
     pauseHint(text) { canvas.setAttribute('aria-label', text); },

@@ -1,0 +1,258 @@
+.follow-game .hud { position: absolute; inset: 0; pointer-events: none; }
+.hud .follow-footer button { pointer-events: auto; }
+.hud #v4-helm { display: contents; }
+.hud .helm-row .hk-key { flex-shrink: 0; }
+.hud .follow-alerts #v4-warning { display: grid; gap: 2px; }
+.hud #v4-warning:empty { display: none; }
+.hud .bin-icon .hk-icon { display: block; }
+.hud .follow-bin.is-low:not([data-item=medicine]) { padding-right: 16px; }
+.hud .follow-bin .hk-alert { right: 2px; }
+.hud .follow-bin[data-item=medicine]:enabled > .hk-alert { display: none; }
+/* ============ 左上：母港相对指针 ============ */
+.hud .follow-brand { position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 9px; pointer-events: none; white-space: nowrap; }
+.hud .home-dial { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 3px 3px rgba(4,16,30,.6)); }
+.hud .home-text { display: grid; gap: 3px; }
+.hud #v4-home { font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: .03em; }
+.hud #v4-home .hk-num { font-size: 16px; }
+.hud #v4-course { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); letter-spacing: .03em; }
+.hud #v4-course .hk-icon { width: 14px; height: 14px; color: var(--gold); }
+
+/* ============ 顶中：航向刻度带 / 船首基准线 / 操船 ============ */
+.hud .follow-compass { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 520px; padding: 0 0 6px; pointer-events: none; border-radius: 12px 12px 15px 15px; overflow: hidden; }
+.hud .follow-compass::before { left: 50%; margin-left: -17px; }
+.hud .follow-tape { display: block; width: 100%; height: 44px; color: var(--gold); border-bottom: 1px solid rgba(230,183,113,.35);
+ }
+.hud .follow-tape text { font-family: var(--font-ui); font-size: 12px; fill: var(--muted); font-weight: 600; letter-spacing: .04em; }
+.hud .follow-tape .major { font-size: 16px; fill: #FFF2DF; font-weight: 750; }
+.hud .follow-tape .cardinal-n { fill: #FFD98A; }
+.hud #v4-lights [data-tower="home"] { color: #FFE6A5; }
+.hud #v4-lights [data-tower]:not([data-tower="home"]) { color: #FFAC55; }
+.hud .helm-row { display: flex; align-items: center; justify-content: center; gap: 10px; height: 42px; padding: 0 10px; }
+.hud .helm-heading { display: grid; justify-items: center; line-height: 1; min-width: 70px; }
+.hud #v4-heading { font-size: 21px; color: #FFE3A5; }
+.hud .helm-point { font-size: 12px; color: var(--muted); margin-top: 3px; letter-spacing: .08em; }
+.hud .helm-item { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 9px 0 6px; font-size: 13px; color: var(--text); white-space: nowrap; }
+.hud .helm-item .hk-key { height: 20px; min-width: 20px; font-size: 11px; }
+.hud .helm-item .hk-key--wide { min-width: 36px; height: 20px; font-size: 10.5px; }
+.hud .helm-speed strong { font-size: 21px; color: #FFF2DF; }
+.hud .helm-speed { padding-right: 10px; }
+.hud .helm-item[data-on="true"] { color: #FFE3A5; }
+
+/* ============ 右上：游戏钟与天气 / 船况 / 金币 ============ */
+.hud .follow-weather { position: absolute; right: 14px; top: 14px; display: grid; gap: 3px; min-width: 236px; padding: 7px 13px 7px 11px; pointer-events: none; white-space: nowrap; }
+.hud .wx-row { display: flex; align-items: center; gap: 8px; min-height: 20px; }
+.hud .wx-row > .hk-icon { width: 18px; height: 18px; color: var(--gold); }
+.hud #v4-clock { font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+.hud #v4-clock.dusk { color: var(--warning); }
+.hud .wx-kind { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text); }
+.hud .wx-kind .hk-icon { color: #FFE3A5; }
+.hud #v4-weather { font-size: 13px; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+.hud #v4-windicon { color: #9CC7E6;  }
+.hud .wx-wave { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.hud .wx-wave b { font-family: var(--font-num); color: var(--text); font-weight: 700; }
+.hud .wx-forecast { font-size: 12.5px; color: var(--warning); }
+.hud .wx-forecast .hk-icon { width: 16px; height: 16px; color: var(--warning); }
+.hud .wx-status { font-size: 12.5px; color: var(--muted); gap: 7px; }
+.hud .wx-status .hk-meter { width: 62px; }
+.hud .wx-status b { font-family: var(--font-num); font-size: 14px; color: var(--text); font-weight: 700; min-width: 28px; text-align: right; }
+.hud .wx-status .hk-divider { margin: 2px 2px; }
+.hud .wx-wallet { display: inline-flex; align-items: center; gap: 5px; }
+.hud .wx-wallet b { min-width: 0; text-align: left; color: #FFE3A5; }
+.hud .wx-shelter { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 5px; font-size: 11.5px; color: #BFE8D9; background: rgba(63,159,138,.28); border: 1px solid rgba(126,215,182,.45); }
+
+/* ============ 屏边灯标 ============ */
+.hud .follow-markers { position: absolute; inset: 0; pointer-events: none; }
+.hud .follow-light { position: absolute; display: flex; align-items: center; gap: 4px; width: 102px; height: 27px; padding: 0 4px 0 5px; transform: translate(-50%, -50%);
+  border-radius: 14px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: #FFDF96; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(22,47,73,.97), rgba(13,36,59,.97)); border: 1px solid rgba(230,183,113,.6);
+  box-shadow: inset 0 1px 0 var(--hi), 0 2px 0 rgba(9,27,45,.8), 0 6px 12px rgba(5,16,32,.4); }
+.hud .follow-light[data-tower="home"] { color: #FFE6A5; }
+.hud .follow-light[data-tower]:not([data-tower="home"]) { color: #FFC27A; }
+.hud .follow-light i { position: relative; width: 9px; height: 9px; flex: none; background: #FFEEBB; border-radius: 50%; box-shadow: 0 0 5px 2px #FFAF4B, 0 0 11px #FFD593; }
+.hud .follow-light i::after { content: ""; position: absolute; left: 11px; top: -1px; border: 5px solid transparent; border-left: 6px solid #FFD377; border-right: 0; }
+.hud .follow-light .light-icon { margin-left: 7px; display: inline-grid; }
+.hud .follow-light .light-icon .hk-icon { width: 14px; height: 14px; }
+.hud .follow-light .light-name { overflow: hidden; text-overflow: clip; }
+
+/* ============ 中下：唯一当前动作 / 鱼线拉力 ============ */
+.hud .follow-guide { position: absolute; left: 50%; bottom: 73px; transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; pointer-events: none; }
+.hud #v4-prompt { pointer-events: auto; margin: 0; min-height: 44px; font-size: 15px; padding: 0 18px 0 10px; }
+.hud #v4-prompt .hk-key { margin-right: 2px; }
+.hud .hk-button--hint { pointer-events: none; min-height: 36px; font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 0 14px; gap: 8px;
+  background: linear-gradient(180deg, rgba(22,47,73,.96), rgba(13,36,59,.96)); border: 1px solid rgba(185,203,219,.32); border-radius: 10px; box-shadow: inset 0 1px 0 var(--hi), 0 2px 0 rgba(9,27,45,.8), 0 6px 14px rgba(5,16,32,.4); }
+.hud .hk-button--hint .hk-icon { width: 16px; height: 16px; color: #9CC7E6; }
+.hud .hk-button--hint[data-level="warning"] { color: var(--warning); border-color: rgba(255,172,121,.5); }
+.hud .hk-button--hint[data-level="warning"] .hk-icon { color: var(--warning); }
+.hud #v4-rod { display: grid; align-items: center; row-gap: 5px; padding: 8px 14px 9px 12px; min-width: 320px; }
+.hud .rod-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.hud .rod-head .hk-icon { width: 18px; height: 18px; color: #9CC7E6; }
+.hud .rod-head[data-level="danger"] { color: var(--warning); }
+.hud .rod-head[data-level="danger"] .hk-icon { color: var(--warning); }
+.hud .rod-head .hk-key { margin-left: 2px; }
+.hud .rod-head .rod-species { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; }
+.hud .rod-bar { position: relative; width: 260px; height: 12px; border-radius: 6px; background: #0A1C30; box-shadow: inset 0 1px 3px rgba(4,14,26,.9); overflow: visible; }
+.hud .rod-bar .danger-zone { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 0 6px 6px 0; background: repeating-linear-gradient(135deg, rgba(255,172,121,.35) 0 4px, rgba(255,172,121,.12) 4px 8px); border-left: 1px dashed rgba(255,172,121,.85); }
+.hud .rod-bar progress { width: 100%; height: 100%; display: block; appearance: none; border: 0; background: transparent; accent-color: #87D8FD; }
+.hud .rod-bar progress::-webkit-progress-bar { background: transparent; }
+.hud .rod-bar progress::-webkit-progress-value { background: linear-gradient(90deg, #438CBA, #87D8FD); border-radius: 6px; }
+.hud .rod-bar .danger-zone { pointer-events: none; }
+.hud .rod-reel i { transition: none; }
+.hud .rod-bar[data-level="danger"] progress::-webkit-progress-value { background: linear-gradient(90deg, #D9834F, #FFAC79); }
+.hud .rod-reel { width: 260px; margin-top: 6px; }
+.hud .rod-reel i { background: linear-gradient(90deg, #3F9F8A, #7ED7B6); }
+.hud .rod-scale { grid-column: 1 / -1; display: flex; justify-content: space-between; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+.hud .rod-read { font-family: var(--font-num); color: var(--text); font-weight: 700; }
+
+/* ============ 左下：持续告警与短通知 ============ */
+.hud .follow-alerts { position: absolute; left: 14px; bottom: 73px; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; max-width: 248px; pointer-events: none; }
+.hud .alert { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 12px 6px 9px; font-size: 13.5px; line-height: 1.3; color: var(--text);
+  background: linear-gradient(180deg, rgba(22,47,73,.97), rgba(13,36,59,.97)); border: 1px solid rgba(185,203,219,.32); border-left: 3px solid #9CC7E6; border-radius: 8px;
+  box-shadow: inset 0 1px 0 var(--hi), 0 2px 0 rgba(9,27,45,.8), 0 6px 12px rgba(5,16,32,.4); white-space: normal; }
+.hud .alert .hk-icon { width: 18px; height: 18px; color: #9CC7E6; }
+.hud .alert[data-level="warning"] { border-left-color: var(--warning); }
+.hud .alert[data-level="warning"] .hk-icon { color: var(--warning); }
+.hud .alert[data-level="danger"] { border-color: rgba(255,172,121,.55); border-left-color: var(--warning); background: linear-gradient(180deg, rgba(76,67,80,.92), rgba(38,46,67,.97)); }
+.hud .alert .alert-head { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.hud .alert[data-level="warning"] .alert-head, .hud .alert[data-level="danger"] .alert-head { color: var(--warning); }
+.hud .alert .hk-key { margin: 0 1px; }
+.hud .alert--notice { border-left-color: var(--gold); }
+.hud .alert--notice .hk-icon { color: var(--gold); }
+
+/* ============ 底边：海图 M · 九项资源 · 菜单 Esc ============ */
+.hud .follow-footer { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; align-items: stretch; gap: 10px; white-space: nowrap; }
+.hud .follow-footer > .hk-button { min-width: 86px; padding: 0 14px 0 12px; gap: 7px; font-size: 15px; }
+.hud .follow-footer > .hk-button .hk-key { min-width: 24px; }
+.hud .follow-stocks { display: flex; align-items: stretch; padding: 5px 6px; }
+.hud .follow-stocks::before { display: none; }
+.hud .follow-bin { position: relative; display: grid; grid-template-columns: 24px auto; grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 3px 12px; text-align: left; border-radius: 8px; }
+.hud .follow-bin + .follow-bin::before { content: ""; position: absolute; left: -1px; top: 9px; bottom: 9px; width: 1px; background: linear-gradient(180deg, transparent, rgba(185,203,219,.26) 25%, rgba(185,203,219,.26) 75%, transparent); }
+.hud .follow-bin .bin-icon { grid-row: 1 / 3; width: 26px; height: 26px; color: #FFE3A5; filter: drop-shadow(0 2px 1px rgba(4,16,30,.6)); }
+.hud .follow-bin .bin-body { display: grid; grid-template-rows: auto auto; row-gap: 2px; align-items: center; }
+.hud .follow-bin .bin-name { display: flex; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.15; color: var(--muted); letter-spacing: .04em; white-space: nowrap; }
+.hud .follow-bin .bin-value { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-num); font-size: 15px; line-height: 1.1; font-weight: 700; color: var(--text); white-space: nowrap; }
+.hud .follow-bin .bin-value .hk-unit { font-family: var(--font-ui); font-size: 10.5px; margin: 0; }
+.hud .follow-bin .bin-meter { grid-column: 1 / -1; width: 100%; height: 4px; margin-top: 3px; }
+.hud .follow-bin .bin-state { font-family: var(--font-ui); font-size: 10.5px; font-weight: 600; letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; color: var(--muted); background: rgba(185,203,219,.14); border: 1px solid rgba(185,203,219,.22); }
+.hud .follow-bin .bin-state[data-state="taken"] { color: #FFE3A5; border-color: rgba(230,183,113,.55); background: rgba(230,183,113,.16); }
+.hud .follow-bin.is-low .bin-value, .hud .follow-bin.is-low .bin-name, .hud .follow-bin.is-low .bin-icon { color: var(--warning); }
+.hud .follow-bin.is-empty .bin-value { color: var(--warning); }
+.hud .follow-bin .hk-alert { position: absolute; right: 4px; top: 4px; width: 12px; height: 12px; color: var(--warning); }
+.hud .follow-bin .hk-alert .hk-icon { width: 12px; height: 12px; }
+.hud .follow-bin .bin-icon .hk-icon { width: 100%; height: 100%; }
+.hud #v4-condition.is-low { color: var(--warning); }
+.hud .wx-shelter .hk-icon { width: 12px; height: 12px; }
+.hud .alert-body { display: inline; }
+.hud .follow-bin .bin-value .bin-state { font-family: var(--font-ui); }
+.hud button.follow-bin { cursor: default; color: var(--muted); background: transparent; border: 0; font: inherit; appearance: none; -webkit-appearance: none; }
+.hud button.follow-bin:enabled { cursor: pointer; background: rgba(55,124,164,.28); border: 1px solid rgba(230,183,113,.55); padding-right: 34px; }
+.hud button.follow-bin:enabled .bin-value, .hud button.follow-bin:enabled .bin-name { color: #FFE3A5; }
+.hud button.follow-bin:enabled:hover { filter: brightness(1.12); }
+.hud button.follow-bin:enabled:active { transform: translateY(1px); }
+.hud button.follow-bin .bin-key { position: absolute; right: 5px; top: 50%; margin-top: -10px; height: 20px; }
+
+/* ============ 1920×1000：只封顶仪表宽度 ============ */
+.hud--wide .follow-compass { width: 560px; }
+.hud--wide .follow-footer { max-width: 1280px; }
+.hud--wide .follow-weather { min-width: 250px; }
+
+
+/* ============ 960×600：独立紧凑布局（减装饰和留白，不整体缩放） ============ */
+.hud--compact { font-size: 13px; }
+.hud--compact .follow-brand { left: 9px; top: 9px; gap: 8px; padding: 6px 11px 6px 6px; }
+.hud--compact .home-dial { width: 44px; height: 44px; }
+.hud--compact #v4-home { font-size: 13px; }
+.hud--compact #v4-home .hk-num { font-size: 14px; }
+.hud--compact #v4-course { font-size: 11.5px; gap: 4px; }
+.hud--compact .follow-compass { top: 8px; width: 404px; padding-bottom: 4px; }
+.hud--compact .follow-tape { height: 36px; }
+.hud--compact .follow-tape text { font-size: 11px; }
+.hud--compact .follow-tape .major { font-size: 14px; }
+.hud--compact .helm-row { height: 34px; gap: 4px; padding: 0 4px; }
+.hud--compact .helm-heading { min-width: 58px; }
+.hud--compact #v4-heading { font-size: 17px; }
+.hud--compact .helm-point { font-size: 10.5px; margin-top: 2px; }
+.hud--compact .helm-item { height: 26px; padding: 0 7px 0 4px; font-size: 12px; gap: 4px; }
+.hud--compact .helm-item .hk-key { height: 18px; min-width: 18px; font-size: 10.5px; padding: 0 4px; }
+.hud--compact .helm-item .hk-key--wide { min-width: 30px; font-size: 10px; padding: 0 4px; }
+.hud--compact .helm-speed strong { font-size: 17px; }
+.hud--compact .helm-speed { padding-right: 4px; }
+.hud--compact .follow-weather { right: 9px; top: 9px; min-width: 0; padding: 6px 9px 6px 8px; gap: 3px; }
+.hud--compact .wx-row { gap: 6px; min-height: 20px; }
+.hud--compact .wx-row > .hk-icon { width: 15px; height: 15px; }
+.hud--compact #v4-clock { font-size: 13px; }
+.hud--compact .wx-kind { font-size: 12px; gap: 4px; }
+.hud--compact #v4-weather { font-size: 12px; gap: 5px; }
+.hud--compact .wx-wave { font-size: 11.5px; }
+.hud--compact .wx-forecast { font-size: 11.5px; }
+.hud--compact .wx-status { font-size: 11.5px; gap: 5px; }
+.hud--compact .wx-status .hk-meter { width: 44px; }
+.hud--compact .wx-status b { font-size: 12.5px; min-width: 22px; }
+.hud--compact .wx-wallet .hk-unit { display: none; }
+.hud--compact .follow-guide { bottom: 64px; }
+.hud--compact #v4-prompt { min-height: 40px; font-size: 13.5px; padding: 0 12px 0 8px; }
+.hud--compact .hk-button--hint { min-height: 30px; font-size: 12px; padding: 0 10px; }
+.hud--compact #v4-rod { min-width: 280px; padding: 6px 12px 7px 9px; column-gap: 10px; }
+.hud--compact .rod-head { font-size: 12.5px; margin-bottom: 4px; }
+.hud--compact .rod-bar { width: 220px; height: 10px; }
+.hud--compact .rod-reel { width: 220px; }
+.hud--compact .follow-alerts { left: 9px; bottom: 64px; gap: 4px; max-width: 226px; }
+.hud--compact .alert { min-height: 28px; padding: 4px 9px 4px 7px; font-size: 12px; gap: 6px; }
+.hud--compact .alert .hk-icon { width: 15px; height: 15px; }
+.hud--compact .follow-footer { bottom: 8px; gap: 6px; }
+.hud--compact .follow-footer > .hk-button { min-width: 66px; padding: 0 9px 0 8px; gap: 5px; font-size: 13px; }
+.hud--compact .follow-footer > .hk-button .hk-key { min-width: 20px; height: 18px; font-size: 10.5px; }
+.hud--compact .follow-stocks { padding: 4px 3px; }
+.hud--compact .follow-bin { grid-template-columns: 20px auto; column-gap: 5px; padding: 2px 7px; }
+.hud--compact .follow-bin .bin-icon { width: 20px; height: 20px; }
+.hud--compact .follow-bin .bin-name { font-size: 10.5px; }
+.hud--compact .follow-bin .bin-value { font-size: 13px; }
+.hud--compact .follow-bin .bin-value .hk-unit { font-size: 9.5px; }
+.hud--compact .follow-bin .bin-state { font-size: 9.5px; padding: 0 4px; }
+.hud--compact .follow-bin .bin-meter { height: 3px; margin-top: 2px; }
+.hud--compact .follow-bin + .follow-bin::before { top: 7px; bottom: 7px; }
+
+/* 收线时保留船首净空，操作与鱼种在左，双进度条与数字在右。 */
+.hud #v4-rod {
+  grid-template-columns: auto 174px auto; grid-template-rows: 21px 21px; gap: 1px 12px;
+  padding: 4px 12px; background: #102a43fa; border: 1px solid #7696ab; border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--hi), 0 3px 8px #08192a70;
+}
+.hud .rod-head { grid-column: 1; grid-row: 1/3; display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; margin: 0; }
+.hud .rod-head .rod-species { grid-column: 1/3; margin: 0; text-align: center; }
+.hud .rod-bar, .hud .rod-reel { grid-column: 2; width: 100%; margin: 0; }
+.hud .rod-scale { display: contents; }
+.hud .rod-read, .hud .rod-reeltext { grid-column: 3; white-space: nowrap; font-size: 12px; }
+.hud .rod-read { grid-row: 1; }
+.hud .rod-reeltext { grid-row: 2; }
+.hud #v4-prompt:disabled { opacity: 1; cursor: default; filter: none; pointer-events: none; }
+.hud #v4-prompt:enabled { min-height: 44px; }
+.hud .alert--notice { margin: 0; }
+
+.hud--compact #v4-rod { grid-template-columns: auto 134px auto; gap: 1px 8px; }
+.hud--compact .follow-guide { max-width: 470px; width: max-content; }
+.hud--compact #v4-prompt { white-space: normal; }
+
+
+/* 六条持续状态与一条通知同时出现时，保留同侧灯牌的位置。 */
+.hud--compact .follow-alerts:has(#v4-warning > :nth-child(5)) .alert { padding-block: 2px; min-height: 24px; }
+
+.hud .follow-bin .bin-icon { grid-row: 1; }
+.hud .follow-bin .bin-meter { grid-row: 2; }
+.hud .rod-head { white-space: nowrap; }
+.hud .alert[data-level="danger"] .alert-head { color: #ffd5ad; font-weight: 750; }
+.hud .alert[data-level="info"] { border-left-color: #7595ad; }
+.hud .alert[data-level="danger"] .hk-icon { color: #ffbd90; }
+.hud .follow-bin .hk-alert .hk-icon { display: block; }
+.hud .bin-body, .hud .bin-value { min-width: max-content; }
+.hud--compact .follow-bin.is-low:not([data-item=medicine]) { padding-right: 14px; }
+@media (max-width: 930px) {
+  .hud .follow-footer { max-width: 99%; overflow-x: auto; pointer-events: auto; }
+  .hud .follow-brand, .hud .follow-weather { top: 96px; }
+}
+
+.hud .helm-separator { margin: 0 -7px; color: var(--muted); }
+.hud--compact .helm-separator { margin: 0 -3px; }
+.hud .rod-head kbd { margin-inline: 4px; }
+.hud [data-item=wish] .bin-value { font-family: var(--font-ui); }
+.hud [data-item=wish] .bin-value .bin-state { position: absolute; top: 4px; right: 6px; }
+.hud [data-item=wish]:has(.bin-value .bin-state) .bin-name { padding-right: 50px; }

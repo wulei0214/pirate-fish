@@ -1,0 +1,45 @@
+// hud-icons · 24 基格、1.6 圆端笔画的功能图标（原创 SVG，不混 Emoji）。心愿图标随物件变化，缺图用中性礼物符号。
+const P = {
+  fuel: '<path d="M5 9l3-5h8l3 5v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 4v5h6V4"/><path d="M9 13h6v4H9z"/>',
+  food: '<path d="M4 12c0-4 3.5-6 8-6s8 2 8 6c0 2-1.5 3-3 3v4H7v-4c-1.5 0-3-1-3-3z"/><path d="M9 9v3M13 9v3"/>',
+  water: '<path d="M12 3c3.5 4.5 6 7.6 6 10.6A6 6 0 0 1 6 13.6C6 10.6 8.5 7.5 12 3z"/><path d="M9 14a3 3 0 0 0 2 2.5"/>',
+  ice: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  bait: '<path d="M15 3v9a4 4 0 0 1-8 0v-2"/><path d="M7 10l3 2-3 2"/><path d="M16 6c2.5 0 3 2.5 1 3.5s-2 3 1 3.5"/>',
+  medicine: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V4h6v3"/><path d="M12 10.5v6M9 13.5h6"/>',
+  parts: '<path d="M14.5 5.5a4 4 0 0 0-5.3 5.3L4 16l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2-2z"/>',
+  hold: '<path d="M3 12q5-7 12-3l6-3-2 6 2 6-6-3q-7 4-12-3z"/><circle cx="7.5" cy="11.2" r="1" fill="currentColor" stroke="none"/>',
+  wish: '<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M12 10v10M4 14h16"/><path d="M12 10c-2-1-5-1-5-3.5S10 4 12 10c2-6 5-5 5-3.5S14 9 12 10z"/>',
+  shell: '<path d="M12 21l-2-3h4z"/><path d="M12 18C5 18 3 12 3 8a9 9 0 0 1 18 0c0 4-2 10-9 10z"/><path d="M12 18V3.5M12 18L5.2 5.5M12 18l6.8-12.5M12 18L8 4M12 18l4-14"/>',
+  stone: '<path d="M5 16l2-7 6-4 6 4 2 7-4 4H9z"/><path d="M11 6l1 4-3 3 4 2 2-3"/>',
+  starfish: '<path d="M12 3l2.3 5.4 5.7.5-4.3 3.8 1.3 5.6L12 15.6 7 18.3l1.3-5.6L4 8.9l5.7-.5z"/><circle cx="12" cy="11" r=".8" fill="currentColor" stroke="none"/>',
+  bell: '<path d="M6 16h12l-1.5-3V9a4.5 4.5 0 0 0-9 0v4z"/><path d="M10 19a2 2 0 0 0 4 0"/><path d="M12 4.5V3"/>',
+  bottle: '<path d="M10 3h4v3l1.5 2v11a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8L10 6z"/><path d="M8.5 12h7M10 3h4"/>',
+  coin: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+  hull: '<path d="M3 14h18l-3 5H6z"/><path d="M7 14V9h7l4 5"/><path d="M12 9V4l5 3"/>',
+  wind: '<path d="M4 12h14"/><path d="M13 7l5 5-5 5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+  rain: '<path d="M7 15a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 3.5 3.5 0 0 1 17 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>',
+  storm: '<path d="M7 13a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 6.5 3.5 3.5 0 0 1 17 13z"/><path d="M12 13l-2.5 4.5H13L10.5 22"/>',
+  lighthouse: '<path d="M9.5 21L10.5 8h3L14.5 21z"/><path d="M10 8V5.5h4V8"/><path d="M10.5 3.5h3"/><path d="M7 4.5L10 6M17 4.5L14 6M6.5 7.5H9.5M14.5 7.5h3"/><path d="M9.8 15h4.4"/>',
+  warning: '<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.5v.3"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.3"/>',
+  wheel: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>',
+  sail: '<path d="M4 18h16l-2 2.5H6z"/><path d="M12 3v15"/><path d="M12 4c4 3 6 7 6 11H12z"/><path d="M12 6c-2.5 3-4 6-4 9h4z"/>',
+  anchor: '<circle cx="12" cy="5" r="2"/><path d="M12 7v13"/><path d="M8 10h8"/><path d="M4 14a8 8 0 0 0 16 0"/><path d="M4 14l-1.5-2M4 14l2.3-1M20 14l1.5-2M20 14l-2.3-1"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  rose: '<path d="M12 2l3 10-3 10-3-10z"/><path d="M2 12l10-3 10 3-10 3z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chart: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  hook: '<path d="M15 3v10a4 4 0 0 1-8 0v-2"/><path d="M7 10l3 2-3 2"/>',
+  crew: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M14.5 19a4.5 4.5 0 0 1 6-4.2"/>',
+  shelter: '<path d="M3 12h9"/><path d="M9 8l4 4-4 4"/><path d="M16 6v12"/>',
+  flag: '<path d="M6 21V4"/><path d="M6 4h11l-2.5 3.5L17 11H6"/>',
+  rocks: '<path d="M4 20l5-10 3 4 3-6 5 12z"/>',
+  wave: '<path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+};
+const WISH_ICONS = { 蓝贝壳: 'shell', 会发亮的石头: 'stone', 沙洲海星: 'starfish', 旧船铃: 'bell', 漂流的玻璃瓶: 'bottle' };
+export const wishIcon = name => WISH_ICONS[name] ?? 'wish';
+export function icon(name, cls = '') {
+  return `<span class="hk-icon${cls ? ' ' + cls : ''}" aria-hidden="true"><svg viewBox="0 0 24 24">${P[name] ?? ''}</svg></span>`;
+}
