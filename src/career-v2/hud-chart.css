@@ -1,0 +1,104 @@
+/* 复用航行弹窗的标题、关闭按钮与坐标行，不改变其余页面。 */
+#v4-dialog[data-page="chart"] {
+  width: min(86vw, 920px, calc((100dvh - 150px) * 1.6667));
+  max-height: 92dvh;
+  border: 1px solid #9bbace;
+  border-radius: 14px;
+  color: #fff2df;
+  background: linear-gradient(160deg, #274562, #152f49 36%, #11273e 85%);
+  box-shadow: 0 14px 44px #050b18c9, inset 0 0 0 3px #102740, inset 0 0 0 4px #759bb43d;
+}
+#v4-dialog[data-page="chart"]::backdrop { background: #081527b8 }
+#v4-dialog[data-page="chart"] .follow-sheet { padding: 0 }
+#v4-dialog[data-page="chart"] header {
+  justify-content: start;
+  gap: 12px;
+  padding: 12px 14px 11px 18px;
+  border-bottom: 1px solid #a6bfd7;
+  background: radial-gradient(ellipse at 28% -130%, #456885, transparent 80%), linear-gradient(110deg, #203e5b, #193652 70%);
+  box-shadow: inset 0 1px #c5dff19c, inset 0 -3px #1c3653;
+}
+#v4-dialog[data-page="chart"] header::before {
+  content: '';
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #f1cd86;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffdc92' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M12 2l3 10-3 10-3-10zM2 12l10-3 10 3-10 3z'/%3E%3C/svg%3E") center / 74% no-repeat,
+    radial-gradient(circle at 35% 27%, #3b6586, #142d49 58%, #091c32);
+  box-shadow: 0 0 0 2px #9d7140, 0 2px 0 #73512e, 0 4px 8px #132741a0;
+}
+#v4-dialog[data-page="chart"] #v4-dialog-title {
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: .06em;
+  font-weight: 750;
+  color: #fff2d9;
+  text-shadow: 0 2px 0 #0e263c;
+}
+#v4-dialog[data-page="chart"] #v4-dialog-title::before {
+  content: '海图 · 只读';
+  display: block;
+  font-size: 11px;
+  letter-spacing: .16em;
+  color: #ffe1a9;
+  margin-bottom: 2px;
+}
+#v4-dialog[data-page="chart"]:has([data-chart-clue]) #v4-dialog-title::after { content: ' · 有新方向线索' }
+#v4-dialog[data-page="chart"] header::after {
+  content: '北向上 · 东向右 · 两轴等比';
+  margin-left: auto;
+  color: #d3dfe9;
+  letter-spacing: .06em;
+  font-size: 12px;
+}
+#v4-dialog[data-page="chart"] #v4-close {
+  order: 1;
+  margin: 0;
+  min-height: 44px;
+  border: 1px solid #92b7cc;
+  background: linear-gradient(#377ca4, #24567b);
+  box-shadow: inset 0 1px #c5dff180, 0 2px 0 #0d243b;
+}
+#v4-dialog[data-page="chart"] #v4-close:enabled:hover { background: #377ca4; border-color: #ffe3a5 }
+#v4-dialog[data-page="chart"] #v4-close:enabled:active { background: #1c4565; box-shadow: inset 0 2px #0d243b }
+#v4-dialog[data-page="chart"] #v4-close:focus-visible { outline: 3px solid #a6e5ff; outline-offset: 2px }
+#v4-dialog[data-page="chart"] .visual-chart {
+  display: block;
+  width: calc(100% - 32px);
+  height: auto;
+  margin: 10px auto 6px;
+  border-radius: 12px;
+  filter: drop-shadow(0 6px 14px #050f1e80);
+}
+#v4-dialog[data-page="chart"] #v4-chart-position {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 8px 18px 12px;
+  border-top: 1px solid #7895af;
+  background: linear-gradient(#2c4760, #1a344e);
+  color: #e2ebf2;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#v4-dialog[data-page="chart"] #v4-chart-position::after {
+  content: 'M 或 Esc 关闭海图 · 焦点回到画布';
+  color: #b9cbdb;
+  font-size: 12px;
+}
+@media (max-width: 1050px), (max-height: 680px) {
+  #v4-dialog[data-page="chart"] { width: min(94vw, 920px, calc((100dvh - 128px) * 1.6667)); max-height: 94dvh }
+  #v4-dialog[data-page="chart"] header { padding: 8px 10px 8px 12px; gap: 9px }
+  #v4-dialog[data-page="chart"] header::before { width: 32px; height: 32px }
+  #v4-dialog[data-page="chart"] #v4-dialog-title::before { display: none }
+  #v4-dialog[data-page="chart"] #v4-dialog-title { font-size: 17px }
+  #v4-dialog[data-page="chart"] #v4-close { min-height: 36px }
+  #v4-dialog[data-page="chart"] .visual-chart { width: calc(100% - 20px); margin: 6px auto 2px }
+  #v4-dialog[data-page="chart"] #v4-chart-position { padding: 6px 12px 9px; font-size: 12px }
+  #v4-dialog[data-page="chart"] header::after,
+  #v4-dialog[data-page="chart"] #v4-chart-position::after { font-size: 11px }
+}
