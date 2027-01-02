@@ -21,13 +21,22 @@ function cycleWeather(s, i) {
 
 function weatherSegment(s, hour) {
   const clockSegment = segment(hour);
-  if (s.trip?.id === 1) return { key: clockSegment, kind: 'fair', from: 'fair', start: clockSegment * RULES.forecastHours };
-  const onset = s.trip?.id === 2 ? s.trip.start + RULES.forecastHours : null;
-  if (onset !== null) {
-    if (hour < onset) return { key: clockSegment, kind: 'fair', from: 'fair', start: clockSegment * RULES.forecastHours };
+  if (s.trip?.id === 1 || (!s.trip && s.docked === 'home')) {
+    return { key: clockSegment, kind: 'fair', from: 'fair', start: clockSegment * RULES.forecastHours };
+  }
+  if (s.trip?.id === 2) {
+    // 第二航次的天气段从离港时刻对齐，而不是被绝对时钟的 00:00/08:00 边界切断。
+    const relativeSegment = Math.floor((hour - s.trip.start) / RULES.forecastHours);
+    const baseKey = Math.floor(s.trip.start / RULES.forecastHours);
+    const key = baseKey + Math.max(0, relativeSegment);
+    const start = s.trip.start + Math.max(0, relativeSegment) * RULES.forecastHours;
+    const onset = s.trip.start + RULES.forecastHours;
     const end = onset + RULES.forecastHours;
-    if (hour < end) return { key: segment(onset), kind: 'storm', from: 'fair', start: onset };
-    if (hour < (segment(end) + 1) * RULES.forecastHours) return { key: segment(end), kind: cycleWeather(s, segment(end)), from: 'storm', start: end };
+    if (hour < onset) return { key, kind: 'fair', from: 'fair', start };
+    if (hour < end) return { key, kind: 'storm', from: 'fair', start: onset };
+    // 风暴后的首个完整天气段固定为平静，避免在非整点结束后立刻跳进随机天气。
+    if (hour < end + RULES.forecastHours) return { key, kind: 'fair', from: 'storm', start: end };
+    return { key, kind: cycleWeather(s, key), from: cycleWeather(s, key - 1), start };
   }
   return { key: clockSegment, kind: cycleWeather(s, clockSegment), from: cycleWeather(s, clockSegment - 1), start: clockSegment * RULES.forecastHours };
 }
@@ -46,13 +55,15 @@ export function weatherFor(s, clock = s.clock) {
     const distance = Math.hypot(dx, dz) - shore;
     return distance >= 0 && distance <= RULES.shelterDistance && dx * Math.sin(windFrom) + dz * Math.cos(windFrom) < 0;
   });
-  const wave = (WAVES[part.from] + (WAVES[part.kind] - WAVES[part.from]) * dt) * (sheltered ? RULES.shelterFactor : 1);
-  const next = (part.key + 1) * RULES.forecastHours;
+  const wave = Math.round((WAVES[part.from] + (WAVES[part.kind] - WAVES[part.from]) * dt)
+    * (sheltered ? RULES.shelterFactor : 1) * 1e12) / 1e12;
+  const next = part.start + RULES.forecastHours;
   const onset = s.trip?.id === 2 ? s.trip.start + RULES.forecastHours : null;
   const forcedEnd = onset === null ? null : onset + RULES.forecastHours;
   const forecastAt = onset !== null && clock < onset ? onset
     : forcedEnd !== null && clock < forcedEnd ? forcedEnd : next;
-  const forecast = s.trip?.id === 1 ? null : { at: forecastAt, kind: weatherSegment(s, forecastAt).kind };
+  const forecast = s.trip?.id === 1 || (!s.trip && s.docked === 'home') ? null
+    : { at: forecastAt, kind: weatherSegment(s, forecastAt).kind };
   return { kind: part.kind, rain: part.kind !== 'fair', storm, wave, windFrom, sheltered, forecast,
     flowX: Math.sin(currentAngle) * current, flowZ: Math.cos(currentAngle) * current };
 }

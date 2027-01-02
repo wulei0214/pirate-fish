@@ -63,7 +63,7 @@ function pointPush(p) {
   if (!insideWorld(p)) {
     const margins = [p.x - WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX - p.x, p.z - WORLD_BOUNDS.minZ, WORLD_BOUNDS.maxZ - p.z];
     const i = margins.indexOf(Math.min(...margins));
-    mark([-1, 1, 0, 0][i], [0, 0, -1, 1][i], -margins[i]);
+    mark([1, -1, 0, 0][i], [0, 0, 1, -1][i], -margins[i]);
   }
   const shore = shorePush(p);
   if (shore) mark(shore.nx, shore.nz, shore.depth);
@@ -143,8 +143,9 @@ function stepPhase(boat, rudder, env, dt, hazards, target, fuelRate, boost = fal
   // 正面顶住、推完几乎没动的，按原来的停住处理：船速清零，位置与艏向不动，等玩家倒车或打舵走开。
   const slid = slideAlong(next);
   const moved = slid ? Math.hypot(slid.x - boat.x, slid.z - boat.z) : 0;
-  // 只看操船自己这一步的位移（水流不算）：顶住时推进分量很小，切向只要还留下一点就让它滑。
-  if (slid && moved > Math.abs(meanSpeed) * dt * SLIDE_MIN) {
+  // 推进方向与推出方向相同，说明正在离障。起步时海流可能抵消位移，仍要让船速积累到足以克服海流。
+  const separating = slid && meanSpeed * ((slid.x - x) * Math.sin(midpoint) + (slid.z - z) * Math.cos(midpoint)) > 0;
+  if (slid && (separating || moved > Math.abs(meanSpeed) * dt * SLIDE_MIN)) {
     return { ...next, x: slid.x, z: slid.z, actualSpeed: moved / dt, contact: true, hit: damaging,
       contactSeconds: damaging ? 0 : time + dt, condition };
   }
